@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MEKA FIT CLUB · 背景系统 V2 预览</title>
+<style>
+  /* ===== Design tokens ===== */
+  :root {
+    --color-surface: #14171C;
+    --color-surface-2: #1C2028;
+    --color-border: #262B35;
+    --color-text: #F3F5F8;
+    --color-text-muted: #8A93A3;
+    --color-primary: #C6FF3D;
+    --color-primary-contrast: #0B0D10;
+    --color-danger: #FF5C5C;
+    --color-fire: #FF7A1A;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #000; }
+  body {
+    color: var(--color-text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+    min-height: 100vh;
+  }
+
+  /* 手机宽度容器：桌面预览时居中，手机上满宽 */
+  .app { position: relative; max-width: 430px; margin: 0 auto; min-height: 100vh; background: #000; overflow: hidden; }
+
+  /* ===== BackgroundScene（挂载一次，不随页面内容拉伸） ===== */
+  .scene {
+    position: absolute; top: 0; left: 0; width: 100%;
+    aspect-ratio: 936 / 1680;           /* 保持原始宽高比，禁止拉伸 */
+    background: #000; overflow: hidden; pointer-events: none; z-index: 0;
+  }
+  /* Layer 01：基础背景图（两张叠放用于 Crossfade，只改 opacity） */
+  .scene img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: fill; user-select: none; -webkit-user-drag: none;
+    transition: opacity var(--fade, 600ms) ease;
+  }
+  .scene img.hidden { opacity: 0; }
+  /* Layer 02：天气色调（全图轻微） */
+  .l2 { position: absolute; inset: 0; background: rgba(20,28,38,0); transition: background 600ms ease; }
+  .scene.rainy .l2 { background: rgba(20,28,38,.12); }
+  /* Layer 03：Canvas 雨水（只在窗户遮罩内绘制） */
+  .scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* Layer 04：窗光（CSS 动画，只动 transform / opacity） */
+  .l4 {
+    position: absolute; left: 0; right: 0; top: 6%; height: 40%;
+    background: linear-gradient(105deg, transparent 20%, var(--light-color, rgba(255,240,200,.5)) 40%, transparent 60%);
+    mix-blend-mode: screen; opacity: var(--light-opacity, .12);
+    animation: sweep 16s ease-in-out infinite alternate; will-change: transform, opacity;
+  }
+  @keyframes sweep {
+    from { transform: translateX(-12%); }
+    to   { transform: translateX(12%); }
+  }
+  /* Layer 05：底部渐变至纯黑（独立图层，不修改原图） */
+  .l5 {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 32%;
+    background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.7) 55%, #000 100%);
+  }
+  .scene.anim .l4 { display: block; }
+  .scene:not(.anim) .l4 { animation: none; display: var(--light-display, block); }
+  .scene.nolight .l4 { display: none; }
+
+  .l6top { position: absolute; left: 0; right: 0; top: 0; height: 18%; background: linear-gradient(180deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 100%); }
+  /* Layer 06：应用 UI（不拦截背景事件） */
+  .ui { position: relative; z-index: 2; padding: 0 16px 48px; }
+  .ui-top { padding-top: 56px; }
+  .glass {
+    background: rgba(20,23,28,.72);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: var(--radius-lg); padding: 16px; margin-bottom: 12px;
+  }
+  .lowfx .glass { background: var(--color-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .title { font-size: 26px; font-weight: 800; text-shadow: 0 2px 12px rgba(0,0,0,.6); }
+  .sub { color: var(--color-text-muted); font-size: 13px; }
+  .label { font-size: 12px; color: var(--color-text-muted); margin-bottom: 6px; }
+  .btn {
+    min-height: 46px; border: 0; border-radius: var(--radius-md); font-size: 16px; font-weight: 700;
+    padding: 10px 16px; background: var(--color-primary); color: var(--color-primary-contrast); width: 100%;
+    box-shadow: 0 0 24px rgba(198,255,61,.25);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    flex: 1 1 auto; min-height: 36px; padding: 6px 10px; border-radius: 999px; font-size: 13px;
+    background: rgba(255,255,255,.08); color: var(--color-text); border: 1px solid transparent; white-space: nowrap;
+  }
+  .chip.on { background: rgba(198,255,61,.18); color: var(--color-primary); border-color: rgba(198,255,61,.5); font-weight: 700; }
+  .stat { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--color-border); font-size: 14px; }
+  .stat:last-child { border-bottom: 0; }
+  .fire { color: var(--color-fire); font-weight: 700; }
+  .info { font-size: 12px; color: var(--color-text-muted); line-height: 1.7; }
+  .info b { color: var(--color-text); }
+  .tabbar {
+    position: sticky; bottom: 0; z-index: 3; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0;
+    padding: 10px 8px 16px; background: rgba(12,14,18,.78);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    border-top: 1px solid rgba(255,255,255,.08); font-size: 11px; color: var(--color-text-muted); text-align: center;
+  }
+  .tabbar .on { color: var(--color-primary); font-weight: 700; }
+  .tabbar .plus { width: 50px; height: 50px; margin: -22px auto 0; border-radius: 50%; background: var(--color-primary); color: var(--color-primary-contrast); display: grid; place-items: center; font-size: 26px; font-weight: 800; box-shadow: 0 0 24px rgba(198,255,61,.35); }
+  .spacer { height: 620px; }
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- ===== BackgroundScene ===== -->
+  <div class="scene" id="scene" aria-hidden="true">
+    <img id="imgA" src="../public/assets/backgrounds/gym/gym-morning.webp" alt="">
+    <img id="imgB" class="hidden" src="" alt="">
+    <div class="l2"></div>
+    <canvas id="rain"></canvas>
+    <div class="l4"></div>
+    <div class="l5"></div>
+    <div class="l6top"></div>
+  </div>
+
+  <!-- ===== UI ===== -->
+  <div class="ui">
+    <div class="ui-top">
+      <div class="sub" id="dateText">2026 年 12 月 21 日 · 周一</div>
+      <div class="title">你好，阿明</div>
+    </div>
+
+    <div style="height:300px;"></div>
+
+    <section class="glass">
+      <div class="label">今日计划</div>
+      <div style="font-size:18px;font-weight:700;margin-bottom:12px;">力量训练 · 19:00</div>
+      <button class="btn">开始训练</button>
+    </section>
+
+    <section class="glass">
+      <div class="stat"><span>本周力量</span><span>3 / 4</span></div>
+      <div class="stat"><span>连续达标</span><span class="fire">🔥 3 周</span></div>
+      <div class="stat"><span>本周排名</span><span>第 2 / 6</span></div>
+      <div class="stat"><span>本月游戏币变动</span><span style="color:var(--color-danger)">-200</span></div>
+    </section>
+
+    <section class="glass">
+      <div class="label">时间主题</div>
+      <div class="chips" data-group="theme">
+        <button class="chip" data-value="auto">Auto</button>
+        <button class="chip" data-value="morning">Morning</button>
+        <button class="chip" data-value="afternoon">Afternoon</button>
+        <button class="chip" data-value="sunset">Sunset</button>
+        <button class="chip" data-value="night">Night</button>
+      </div>
+      <div class="label" style="margin-top:12px;">天气</div>
+      <div class="chips" data-group="weather">
+        <button class="chip" data-value="sunny">Sunny</button>
+        <button class="chip" data-value="rainy">Rainy</button>
+      </div>
+      <div class="label" style="margin-top:12px;">动效</div>
+      <div class="chips" data-group="motion">
+        <button class="chip" data-value="animated">Animated</button>
+        <button class="chip" data-value="static">Static</button>
+        <button class="chip" data-value="off">Off</button>
+      </div>
+      <div class="info" id="status" style="margin-top:12px;"></div>
+    </section>
+
+    <section class="glass info">
+      <b>图层顺序</b>：01 背景图 → 02 天气色调 → 03 雨水（Canvas + 窗户遮罩）→ 04 窗光 → 05 底部渐变 → 06 UI。<br>
+      所有参数（时间范围、窗户遮罩、雨水、光影、过渡）集中在脚本顶部的 CONFIG 中。
+    </section>
+
+    <div class="spacer"></div>
+  </div>
+
+  <nav class="tabbar">
+    <div class="on">Home</div><div>Schedule</div><div><div class="plus">+</div></div><div>Ranking</div><div>Profile</div>
+  </nav>
+</div>
+
+<script>
+(() => {
+  // =====================================================================
+  // CONFIG：所有背景参数集中在这里（对应 config/scene.ts，未来正式化时搬过去）
+  // 坐标基于原始素材 936 × 1680 像素
+  // =====================================================================
+  const CONFIG = {
+    source: { width: 936, height: 1680 },
+    basePath: '../public/assets/backgrounds/gym/',
+    images: { morning: 'gym-morning.webp', afternoon: 'gym-afternoon.webp', sunset: 'gym-sunset.webp', night: 'gym-night.webp' },
+    // 时间主题（Asia/Kuala_Lumpur）：小时区间，含起点不含终点
+    timeRanges: [
+      { theme: 'morning',   from: 6,  to: 12 },
+      { theme: 'afternoon', from: 12, to: 18 },
+      { theme: 'sunset',    from: 18, to: 20 },
+      { theme: 'night',     from: 20, to: 6  },   // 跨零点
+    ],
+    transitionMs: 600,
+    // 窗户可见区域（矩形 x0,y0,x1,y1，单位：源素材像素）。避开窗框和遮挡器械。
+    windowMask: [
+      { x0: 0,   y0: 160, x1: 158, y1: 540 },   // 左侧窗格（避开单车）
+      { x0: 185, y0: 180, x1: 478, y1: 700 },   // 中左窗格
+      { x0: 500, y0: 225, x1: 660, y1: 700 },   // 中右窗格（避开拉力器）
+      { x0: 660, y0: 225, x1: 715, y1: 390 },   // 右侧窄条
+      { x0: 745, y0: 255, x1: 893, y1: 390 },   // 最右窗格上部
+    ],
+    rain: {
+      density: 90,            // 最多 100
+      speedY: [420, 620],     // 像素/秒（源素材坐标系）
+      slant: 0.18,            // 倾斜比例
+      length: [12, 20],
+      color: 'rgba(215,230,245,0.55)',
+      lineWidth: 1,
+      maxFps: 30,
+    },
+    windowTint: 'rgba(40,52,66,0.30)',   // 雨天窗外阴天色调
+    lighting: {
+      morning:   { color: 'rgba(255,214,150,.55)', opacity: .14 },
+      afternoon: { color: 'rgba(255,255,240,.50)', opacity: .10 },
+      sunset:    { color: 'rgba(255,150,100,.60)', opacity: .18 },
+      night:     { color: 'rgba(150,190,255,.40)', opacity: .10 },
+    },
+  };
+  const KEY = 'meka.scene.v2';
+
+  // =====================================================================
+  // 状态与持久化（SceneSettings）
+  // =====================================================================
+  const defaults = {
+    theme: 'auto',                        // auto | morning | afternoon | sunset | night
+    weather: 'sunny',                     // sunny | rainy
+    motion: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'static' : 'animated', // animated | static | off
+  };
+  let settings = { ...defaults, ...(JSON.parse(localStorage.getItem(KEY) || '{}')) };
+  const save = () => localStorage.setItem(KEY, JSON.stringify(settings));
+
+  const scene = document.getElementById('scene');
+  const app = document.getElementById('app');
+  const canvas = document.getElementById('rain');
+  const ctx = canvas.getContext('2d');
+  const imgs = [document.getElementById('imgA'), document.getElementById('imgB')];
+  let front = 0;                          // 当前显示的图片索引
+  let currentTheme = null;
+  let scale = 1;                          // 屏幕像素 / 源素材像素
+  let drops = [];
+  let rafId = null, lastT = 0, acc = 0;
+  let lowPower = (navigator.hardwareConcurrency || 8) <= 4;
+
+  // =====================================================================
+  // ThemeController：时间 → 主题（Auto 模式）
+  // =====================================================================
+  function hourInKL() {
+    const h = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kuala_Lumpur', hour: '2-digit', hour12: false }).format(new Date());
+    return parseInt(h, 10) % 24;
+  }
+  function themeByTime(hour) {
+    for (const r of CONFIG.timeRanges) {
+      const inside = r.from < r.to ? (hour >= r.from && hour < r.to) : (hour >= r.from || hour < r.to);
+      if (inside) return r.theme;
+    }
+    return 'morning';
+  }
+  const resolveTheme = () => settings.theme === 'auto' ? themeByTime(hourInKL()) : settings.theme;
+
+  // 预加载全部主题背景（素材较小，四张都缓存，切换不闪烁）
+  const preloaded = {};
+  for (const [k, f] of Object.entries(CONFIG.images)) {
+    const i = new Image(); i.src = CONFIG.basePath + f; preloaded[k] = i;
+  }
+
+  function showTheme(theme, instant) {
+    if (theme === currentTheme) return;
+    currentTheme = theme;
+    const next = 1 - front;
+    imgs[next].src = CONFIG.basePath + CONFIG.images[theme];
+    const fade = instant ? 0 : CONFIG.transitionMs;
+    scene.style.setProperty('--fade', fade + 'ms');
+    imgs[next].classList.remove('hidden');
+    imgs[front].classList.add('hidden');
+    front = next;
+    const l = CONFIG.lighting[theme];
+    scene.style.setProperty('--light-color', l.color);
+    scene.style.setProperty('--light-opacity', l.opacity);
+  }
+
+  // =====================================================================
+  // WindowMask：把源素材坐标映射到屏幕坐标（随容器宽度缩放）
+  // =====================================================================
+  function maskPath() {
+    const p = new Path2D();
+    for (const r of CONFIG.windowMask) {
+      p.rect(r.x0 * scale, r.y0 * scale, (r.x1 - r.x0) * scale, (r.y1 - r.y0) * scale);
+    }
+    return p;
+  }
+
+  function resize() {
+    const w = scene.clientWidth, h = scene.clientHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    scale = w / CONFIG.source.width;
+    const n = Math.min(CONFIG.rain.density, 100);
+    drops = Array.from({ length: n }, () => newDrop(true));
+  }
+  function newDrop(initial) {
+    const R = CONFIG.rain;
+    return { x: Math.random() * CONFIG.source.width, y: initial ? Math.random() * CONFIG.source.height : -30,
+             len: R.length[0] + Math.random() * (R.length[1] - R.length[0]),
+             speed: R.speedY[0] + Math.random() * (R.speedY[1] - R.speedY[0]) };
+  }
+
+  // =====================================================================
+  // RainCanvas：只在窗户遮罩内绘制；背景图本身不动
+  // =====================================================================
+  function drawFrame(dt) {
+    const w = scene.clientWidth, h = scene.clientHeight;
+    ctx.clearRect(0, 0, w, h);
+    if (settings.weather !== 'rainy' || settings.motion === 'off') return;
+    ctx.save();
+    ctx.clip(maskPath());
+    ctx.fillStyle = CONFIG.windowTint;
+    ctx.fillRect(0, 0, w, h);
+    const R = CONFIG.rain;
+    ctx.strokeStyle = R.color; ctx.lineWidth = R.lineWidth;
+    ctx.beginPath();
+    for (const d of drops) {
+      if (dt > 0) {
+        d.y += d.speed * dt / 1000;
+        d.x -= d.speed * R.slant * dt / 1000;
+        if (d.y > CONFIG.source.height || d.x < -20) Object.assign(d, newDrop(false), { x: Math.random() * CONFIG.source.width });
+      }
+      const x = d.x * scale, y = d.y * scale, l = d.len * scale;
+      ctx.moveTo(x, y); ctx.lineTo(x + R.slant * l, y + l);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function loop(now) {
+    rafId = requestAnimationFrame(loop);
+    const dt = now - lastT; lastT = now;
+    acc += dt;
+    if (acc < 1000 / CONFIG.rain.maxFps) return;     // 帧率上限
+    acc = 0;
+    drawFrame(Math.min(dt, 100));
+  }
+
+  // =====================================================================
+  // 应用设置：只改 CSS 类与循环状态，不重新挂载背景
+  // =====================================================================
+  function applyMotion() {
+    const m = settings.motion;
+    const animate = m === 'animated' && !document.hidden && !lowPower;
+    scene.classList.toggle('anim', animate);
+    scene.classList.toggle('nolight', m === 'off');
+    scene.classList.toggle('rainy', settings.weather === 'rainy' && m !== 'off');
+    app.classList.toggle('lowfx', lowPower || m !== 'animated');
+
+    // 雨水循环：Animated 持续运行；Static 绘制一帧后停止；Off 清空
+    if (settings.weather === 'rainy' && m === 'animated' && !document.hidden) {
+      if (!rafId) { lastT = performance.now(); acc = 0; rafId = requestAnimationFrame(loop); }
+    } else {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      drawFrame(0);                              // Static 保留当前画面，Off 清空
+    }
+
+    const eff = m === 'off' ? '关闭（仅静态背景）' : m === 'static' ? '静态' : (lowPower ? '动效（低性能设备，已自动降级为静态）' : '动效');
+    document.getElementById('status').innerHTML =
+      `当前：<b>${currentTheme}</b> · 天气 <b>${settings.weather === 'rainy' ? 'Rainy' : 'Sunny'}</b> · 动效 <b>${eff}</b>` +
+      (settings.theme === 'auto' ? `<br>自动模式：马来西亚时间 ${String(hourInKL()).padStart(2,'0')}:00` : '');
+  }
+
+  function refreshTheme(instant) {
+    showTheme(resolveTheme(), instant);
+    applyMotion();
+  }
+
+  // =====================================================================
+  // 控件
+  // =====================================================================
+  function markChips() {
+    document.querySelectorAll('.chips').forEach(group => {
+      const g = group.dataset.group;
+      group.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', settings[g] === c.dataset.value));
+    });
+  }
+  document.querySelectorAll('.chips').forEach(group => {
+    group.addEventListener('click', e => {
+      const b = e.target.closest('.chip'); if (!b) return;
+      settings[group.dataset.group] = b.dataset.value;
+      save(); markChips();
+      if (group.dataset.group === 'theme') refreshTheme(false);
+      else applyMotion();
+    });
+  });
+
+  // 后台暂停 / 回到前台恢复
+  document.addEventListener('visibilitychange', applyMotion);
+
+  // 日期显示
+  document.getElementById('dateText').textContent =
+    new Intl.DateTimeFormat('zh-Hans', { timeZone: 'Asia/Kuala_Lumpur', year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' }).format(new Date());
+
+  // 尺寸变化：重新计算遮罩和雨滴
+  window.addEventListener('resize', () => { resize(); drawFrame(0); });
+
+  // 时间主题自动切换（每分钟检查一次）
+  setInterval(() => { if (settings.theme === 'auto') refreshTheme(false); }, 60 * 1000);
+
+  // 启动
+  resize();
+  showTheme(resolveTheme(), true);
+  markChips();
+  applyMotion();
+  // 让图片加载后再计算一次（确保 scene 尺寸已确定）
+  imgs[front].addEventListener('load', () => { resize(); drawFrame(0); });
+})();
+</script>
+</body>
+</html>

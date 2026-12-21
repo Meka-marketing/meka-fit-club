@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MEKA FIT CLUB · V1.1 UI 预览</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<style>
+  /* =====================================================================
+     Design Tokens（集中管理，对应 DESIGN_SYSTEM.md）
+     ===================================================================== */
+  :root {
+    --color-primary: #C4FF32;
+    --color-primary-contrast: #0A0C08;
+    --color-bg: #000000;
+    --color-text: #F5F7FA;
+    --color-text-2: #929BA8;
+    --color-blue: #7CC8FF;
+    --color-danger: #FF6B6B;
+    --color-fire: #FF8A3D;
+
+    --card-bg: rgba(16, 18, 22, 0.72);
+    --card-bg-strong: rgba(16, 18, 22, 0.86);
+    --card-border: rgba(255, 255, 255, 0.09);
+    --card-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+    --card-blur: 8px;
+    --color-gold: #FFC93C;
+    --color-gold-soft: #FFE38A;
+
+    --radius-card: 22px;
+    --radius-chip: 999px;
+    --radius-nav: 36px;
+    --page-px: 16px;
+    --gap: 12px;
+
+    --font-sans: "Inter", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+
+    --ease: cubic-bezier(0.2, 0, 0, 1);
+    --dur-fast: 120ms;
+    --dur-base: 220ms;
+
+    --app-w: min(100vw, 430px);
+    --scene-h: calc(var(--app-w) * 1.7949);   /* 936 : 1680 原始比例 */
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--color-bg); }
+  body {
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+  /* ===================== App 外框 ===================== */
+  .app {
+    position: relative; max-width: 430px; margin: 0 auto;
+    min-height: 100vh; background: var(--color-bg); overflow: hidden;
+  }
+
+  /* ===================== BackgroundScene（沿用 v2，不改） ===================== */
+  .scene {
+    position: absolute; top: 0; left: 0; width: 100%;
+    aspect-ratio: 936 / 1680; background: #000; overflow: hidden; pointer-events: none; z-index: 0;
+  }
+  .scene img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: fill; user-select: none; -webkit-user-drag: none;
+    transition: opacity var(--fade, 600ms) ease;
+  }
+  .scene img.hidden { opacity: 0; }
+  .l2 { position: absolute; inset: 0; background: rgba(20,28,38,0); transition: background 600ms ease; }
+  .scene.rainy .l2 { background: rgba(20,28,38,.12); }
+  .scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .l4 {
+    position: absolute; left: 0; right: 0; top: 6%; height: 40%;
+    background: linear-gradient(105deg, transparent 20%, var(--light-color, rgba(255,240,200,.5)) 40%, transparent 60%);
+    mix-blend-mode: screen; opacity: var(--light-opacity, .12);
+    animation: sweep 16s ease-in-out infinite alternate; will-change: transform, opacity;
+  }
+  @keyframes sweep { from { transform: translateX(-12%); } to { transform: translateX(12%); } }
+  .scene:not(.anim) .l4 { animation: none; }
+  .scene.nolight .l4 { display: none; }
+  .l5 {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 32%;
+    background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.7) 55%, #000 100%);
+  }
+  .l6top { position: absolute; left: 0; right: 0; top: 0; height: 22%; background: linear-gradient(180deg, rgba(0,0,0,.6) 0%, rgba(0,0,0,0) 100%); }
+
+  /* ===================== 视图 ===================== */
+  .view { position: relative; z-index: 2; display: none; padding-bottom: 150px; animation: viewIn var(--dur-base) var(--ease); }
+  .view.active { display: block; }
+  @keyframes viewIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* ===================== 顶部 ===================== */
+  .topbar { padding: calc(env(safe-area-inset-top) + 18px) var(--page-px) 0; }
+  .top-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .me { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .avatar {
+    width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
+    display: grid; place-items: center; font-weight: 700; font-size: 17px;
+    background: linear-gradient(135deg, #1F2630, #2E3744); color: var(--color-primary);
+    border: 2px solid rgba(196,255,50,.55);
+  }
+  .date { font-size: 12px; color: var(--color-text-2); letter-spacing: .02em; }
+  .greet { font-size: 20px; font-weight: 700; text-shadow: 0 2px 10px rgba(0,0,0,.6); white-space: nowrap; }
+  .icon-btn {
+    position: relative; width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+    display: grid; place-items: center; background: var(--card-bg); color: var(--color-text);
+    border: 1px solid var(--card-border); -webkit-backdrop-filter: blur(var(--card-blur)); backdrop-filter: blur(var(--card-blur));
+    transition: transform var(--dur-fast) var(--ease);
+  }
+  .icon-btn:active { transform: scale(.94); }
+  .icon-btn .dot { position: absolute; top: 9px; right: 10px; width: 8px; height: 8px; border-radius: 50%; background: var(--color-primary); box-shadow: 0 0 0 2px #000; }
+  .status-row { display: flex; gap: 8px; margin-top: 14px; overflow-x: auto; scrollbar-width: none; }
+  .status-row::-webkit-scrollbar { display: none; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+    height: 32px; padding: 0 12px; border-radius: var(--radius-chip);
+    background: var(--card-bg); border: 1px solid var(--card-border);
+    -webkit-backdrop-filter: blur(var(--card-blur)); backdrop-filter: blur(var(--card-blur));
+    font-size: 13px; color: var(--color-text-2);
+  }
+  .pill b { color: var(--color-text); font-weight: 600; }
+  .pill svg.i { width: 15px; height: 15px; }
+  .pill.fire svg.i { color: var(--color-fire); }
+  .pill.fire b { color: var(--color-fire); }
+
+  /* ===================== Scene Display（独立区域，未来放角色） ===================== */
+  .scene-display {
+    position: relative; height: calc(var(--scene-h) * 0.34); min-height: 150px; margin-top: 4px;
+    /* 预留：角色立绘、待机动画挂载点 */
+    /* data-slot="character" */
+  }
+
+  /* ===================== 内容卡片 ===================== */
+  .content { padding: 0 var(--page-px); display: flex; flex-direction: column; gap: var(--gap); }
+  .glass {
+    background: var(--card-bg);
+    -webkit-backdrop-filter: blur(var(--card-blur)) saturate(120%); backdrop-filter: blur(var(--card-blur)) saturate(120%);
+    border: 1px solid var(--card-border); border-radius: var(--radius-card);
+    box-shadow: var(--card-shadow); padding: 16px;
+  }
+  .lowfx .glass, .lowfx .pill, .lowfx .icon-btn, .lowfx .floating-nav { background: var(--card-bg-strong); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .eyebrow { font-size: 12px; color: var(--color-text-2); letter-spacing: .04em; }
+  .card-title { font-size: 16px; font-weight: 700; }
+  .muted { color: var(--color-text-2); }
+
+  /* 今日训练卡片（紧凑） */
+  .train { display: flex; flex-direction: column; gap: 10px; padding: 14px; }
+  .train-head { display: flex; align-items: center; justify-content: space-between; }
+  .train-type { display: flex; align-items: center; gap: 10px; }
+  .train-icon {
+    width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+    background: rgba(196,255,50,.12); color: var(--color-primary); border: 1px solid rgba(196,255,50,.25);
+  }
+  .train-name { font-size: 18px; font-weight: 700; }
+  .tag { font-size: 12px; padding: 4px 9px; border-radius: var(--radius-chip); background: rgba(255,255,255,.07); color: var(--color-text-2); white-space: nowrap; }
+  .train-meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .meta-cell { background: rgba(255,255,255,.04); border-radius: 12px; padding: 6px 8px; }
+  .meta-cell .k { font-size: 11px; color: var(--color-text-2); display: flex; align-items: center; gap: 4px; }
+  .meta-cell .v { font-size: 14px; font-weight: 600; margin-top: 2px; }
+  .btn-primary {
+    width: 100%; min-height: 44px; border: 0; border-radius: 14px;
+    background: var(--color-primary); color: var(--color-primary-contrast);
+    font: inherit; font-size: 16px; font-weight: 700; letter-spacing: .01em;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: transform var(--dur-fast) var(--ease), filter var(--dur-fast) var(--ease);
+  }
+  .btn-primary:active { transform: scale(.98); filter: brightness(.94); }
+
+  /* 双圆环 */
+  .rings-card { display: flex; flex-direction: column; gap: 14px; }
+  .rings-head { display: flex; align-items: baseline; justify-content: space-between; }
+  .rings { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .ring-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .ring { position: relative; width: 112px; height: 112px; }
+  .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring .track { fill: none; stroke: rgba(255,255,255,.08); stroke-width: 9; }
+  .ring .bar { fill: none; stroke-width: 9; stroke-linecap: round; transition: stroke-dashoffset 900ms var(--ease); }
+  .ring .bar.strength { stroke: var(--color-primary); }
+  .ring .bar.cardio { stroke: var(--color-blue); }
+  .ring .center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .ring .num { font-size: 22px; font-weight: 800; line-height: 1; }
+  .ring .num small { font-size: 13px; color: var(--color-text-2); font-weight: 600; }
+  .ring-label { font-size: 13px; color: var(--color-text-2); }
+  .ring-label b { color: var(--color-text); font-weight: 600; }
+  .overall { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--card-border); }
+  .overall .big { font-size: 24px; font-weight: 800; }
+  .overall .big span { color: var(--color-primary); }
+
+  /* 三个数据卡 */
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); }
+  .stat {
+    padding: 12px; border-radius: var(--radius-card); min-width: 0;
+    background: var(--card-bg); border: 1px solid var(--card-border); box-shadow: var(--card-shadow);
+    -webkit-backdrop-filter: blur(var(--card-blur)); backdrop-filter: blur(var(--card-blur));
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .stat .ico { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: rgba(255,255,255,.06); }
+  .stat .ico svg.i { width: 17px; height: 17px; }
+  .stat .val { font-size: 20px; font-weight: 800; line-height: 1.1; white-space: nowrap; }
+  .stat .lab { font-size: 11px; color: var(--color-text-2); line-height: 1.3; }
+  .stat.streak .ico { color: var(--color-fire); }
+  .stat.rank .ico { color: var(--color-primary); }
+  .stat.coin .ico { color: var(--color-blue); }
+  .stat.coin .val.neg { color: var(--color-danger); }
+
+  /* 团队进度 */
+  .team { display: flex; flex-direction: column; gap: 10px; }
+  .team-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .team-head .nums { font-size: 14px; color: var(--color-text-2); }
+  .team-head .nums b { color: var(--color-text); font-weight: 700; }
+  .progress { height: 10px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; }
+  .progress > span { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--color-blue), var(--color-primary)); transition: width 900ms var(--ease); }
+  .team-foot { display: flex; justify-content: space-between; font-size: 12px; color: var(--color-text-2); }
+
+  /* ===================== 设置页（Profile） ===================== */
+  .page-head { padding: calc(env(safe-area-inset-top) + 18px) var(--page-px) 0; }
+  .page-title { font-size: 26px; font-weight: 800; }
+  .profile-card { display: flex; align-items: center; gap: 14px; }
+  .profile-card .avatar { width: 56px; height: 56px; font-size: 22px; }
+  .list { display: flex; flex-direction: column; }
+  .list-item { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--card-border); font-size: 15px; color: var(--color-text); }
+  .list-item:last-child { border-bottom: 0; }
+  .list-item .r { color: var(--color-text-2); display: flex; align-items: center; gap: 6px; font-size: 14px; }
+  .section-title { font-size: 13px; color: var(--color-text-2); margin: 4px 2px 8px; letter-spacing: .03em; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    min-height: 36px; padding: 0 14px; border-radius: var(--radius-chip); font: inherit; font-size: 13px;
+    background: rgba(255,255,255,.06); color: var(--color-text-2); border: 1px solid transparent;
+    transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  }
+  .chip.on { background: rgba(196,255,50,.14); color: var(--color-primary); border-color: rgba(196,255,50,.45); font-weight: 600; }
+  .setting-group + .setting-group { margin-top: 16px; }
+  .info { font-size: 12px; color: var(--color-text-2); line-height: 1.6; }
+  .info b { color: var(--color-text); font-weight: 600; }
+
+  .placeholder { text-align: center; padding: 40px 16px; color: var(--color-text-2); }
+  .placeholder h2 { color: var(--color-text); font-size: 20px; margin-bottom: 8px; }
+
+  /* ===================== Club Management（V1.2 原型） ===================== */
+  .switch { position: relative; display: inline-block; width: 44px; height: 26px; flex-shrink: 0; }
+  .switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .switch i { position: absolute; inset: 0; border-radius: 999px; background: rgba(255,255,255,.14); transition: background var(--dur-base) var(--ease); }
+  .switch i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #F5F7FA; transition: transform var(--dur-base) var(--ease); }
+  .switch input:checked + i { background: var(--color-primary); }
+  .switch input:checked + i::after { transform: translateX(18px); background: #0A0C08; }
+  .switch input:disabled + i { opacity: .4; }
+  .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+  .field > label { font-size: 13px; color: var(--color-text-2); }
+  .inp-row { display: flex; align-items: center; gap: 8px; }
+  .unit { font-size: 13px; color: var(--color-text-2); white-space: nowrap; }
+  .inp { width: 100%; min-height: 44px; border-radius: 12px; border: 1px solid var(--card-border); background: rgba(255,255,255,.05); color: var(--color-text); padding: 0 12px; font: inherit; font-size: 16px; color-scheme: dark; min-width: 0; }
+  .inp:focus { outline: none; border-color: rgba(196,255,50,.6); }
+  select.inp option { background: #111; color: #F5F7FA; }
+  .frow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--card-border); font-size: 14px; }
+  .frow small { display: block; color: var(--color-text-2); font-size: 12px; margin-top: 2px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+  .mg-item { min-height: 80px; border-radius: 16px; border: 1px solid var(--card-border); background: rgba(255,255,255,.04); color: var(--color-text); font: inherit; font-size: 13px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px; transition: transform var(--dur-fast) var(--ease); }
+  .mg-item:active { transform: scale(.96); }
+  .mg-item svg.i { color: var(--color-primary); width: 22px; height: 22px; }
+  .mg-item small { color: var(--color-text-2); font-size: 10.5px; font-weight: 400; }
+  .mini { min-height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--card-border); background: rgba(255,255,255,.06); color: var(--color-text); font: inherit; font-size: 12px; }
+  .mini.warn { color: var(--color-danger); border-color: rgba(255,107,107,.35); }
+  .mini.ok { color: var(--color-primary); border-color: rgba(196,255,50,.4); }
+  .mrow { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--card-border); }
+  .mrow:last-child { border-bottom: 0; }
+  .mrow .grow { flex: 1; min-width: 0; }
+  .mrow .acts { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .mrow .avatar { width: 36px; height: 36px; font-size: 14px; }
+  .badge2 { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.08); color: var(--color-text-2); margin-left: 6px; white-space: nowrap; }
+  .badge2.g { background: rgba(196,255,50,.15); color: var(--color-primary); }
+  .badge2.y { background: rgba(255,178,36,.15); color: #FFB224; }
+  .badge2.r { background: rgba(255,107,107,.15); color: var(--color-danger); }
+  .sec-h { font-size: 13px; color: var(--color-text-2); margin: 16px 0 8px; letter-spacing: .03em; }
+  .note-box { font-size: 12px; color: var(--color-text-2); line-height: 1.6; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.04); margin-bottom: 10px; }
+  .btn-save { margin-top: 16px; }
+  .seg2 { display: inline-flex; background: rgba(255,255,255,.06); border-radius: 999px; padding: 3px; }
+  .seg2 button { border: 0; background: none; color: var(--color-text-2); min-height: 30px; padding: 0 12px; border-radius: 999px; font: inherit; font-size: 13px; }
+  .seg2 button.on { background: rgba(196,255,50,.18); color: var(--color-primary); font-weight: 600; }
+  .role-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .row-note { font-size: 12px; color: var(--color-text-2); }
+  .toast {
+    position: fixed; z-index: 90; top: calc(14px + env(safe-area-inset-top)); left: 50%;
+    transform: translate(-50%, -16px); opacity: 0; pointer-events: none;
+    transition: opacity 250ms var(--ease), transform 250ms var(--ease);
+    background: rgba(20,23,28,.96); border: 1px solid rgba(196,255,50,.35); color: var(--color-text);
+    padding: 10px 16px; border-radius: 999px; font-size: 13px; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .sheet .sheet-head .card-title { font-size: 17px; }
+
+  /* ===================== 顶部操作区 + 游戏币胶囊 ===================== */
+  .top-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .wallet-pill {
+    height: 40px; padding: 0 12px 0 6px; border-radius: var(--radius-chip); font: inherit;
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(16,18,22,.55); border: 1px solid rgba(255,201,60,.22); color: var(--color-gold);
+    -webkit-backdrop-filter: blur(var(--card-blur)); backdrop-filter: blur(var(--card-blur));
+    transition: transform var(--dur-fast) var(--ease);
+  }
+  .wallet-pill:active { transform: scale(.96); }
+  .wallet-pill .coin-ico {
+    width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+    background: radial-gradient(circle at 35% 30%, #FFE38A, #C98F12); color: #3B2A03;
+  }
+  .wallet-pill .coin-ico svg.i { width: 15px; height: 15px; stroke-width: 2.4; }
+  .wallet-pill .amt { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--color-gold-soft); white-space: nowrap; }
+  @media (max-width: 359px) { .wallet-pill .amt { font-size: 13px; } .wallet-pill { padding-right: 9px; } }
+
+  /* ===================== 游戏币钱包 Bottom Sheet ===================== */
+  .sheet-mask {
+    position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,.55);
+    opacity: 0; pointer-events: none; transition: opacity var(--dur-base) var(--ease);
+  }
+  .sheet-mask.open { opacity: 1; pointer-events: auto; }
+  .sheet {
+    position: fixed; z-index: 71; left: 50%; bottom: 0; width: min(100vw, 430px);
+    max-height: 84vh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    transform: translate(-50%, 102%); transition: transform 280ms var(--ease);
+    background: rgba(12,14,18,.96); border: 1px solid var(--card-border); border-bottom: 0;
+    border-radius: 24px 24px 0 0; padding: 10px 16px calc(24px + env(safe-area-inset-bottom));
+    box-shadow: 0 -12px 40px rgba(0,0,0,.5);
+  }
+  .sheet.open { transform: translate(-50%, 0); }
+  .grab { width: 40px; height: 4px; border-radius: 999px; background: rgba(255,255,255,.18); margin: 0 auto 12px; }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .close-btn { min-height: 34px; padding: 0 12px; border-radius: var(--radius-chip); border: 1px solid var(--card-border); background: rgba(255,255,255,.05); color: var(--color-text-2); font: inherit; font-size: 13px; }
+  .balance-card { text-align: center; padding: 16px 12px; border-radius: 18px; background: rgba(255,201,60,.07); border: 1px solid rgba(255,201,60,.18); }
+  .balance-card .bal { display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 34px; font-weight: 800; color: var(--color-gold); font-variant-numeric: tabular-nums; }
+  .balance-card .bal .coin-ico { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #FFE38A, #C98F12); color: #3B2A03; }
+  .balance-card .bal .coin-ico svg.i { width: 17px; height: 17px; stroke-width: 2.4; }
+  .flow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .flow .cell { padding: 12px; border-radius: 16px; background: rgba(255,255,255,.04); border: 1px solid var(--card-border); }
+  .flow .cell .k { font-size: 12px; color: var(--color-text-2); }
+  .flow .cell .v { font-size: 20px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .flow .cell .v.plus { color: var(--color-primary); }
+  .flow .cell .v.minus { color: var(--color-danger); }
+  .net-note { font-size: 12px; color: var(--color-text-2); margin-top: 8px; text-align: center; }
+  .net-note b { color: var(--color-text); font-weight: 600; }
+  .tx-title { font-size: 14px; font-weight: 700; margin: 18px 0 6px; }
+  .tx-list { list-style: none; }
+  .tx { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--card-border); }
+  .tx:last-child { border-bottom: 0; }
+  .tx .why { font-size: 14px; font-weight: 600; }
+  .tx .date { font-size: 12px; color: var(--color-text-2); margin-top: 2px; }
+  .tx .amt { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tx .amt.plus { color: var(--color-primary); }
+  .tx .amt.minus { color: var(--color-danger); }
+
+  /* ===================== 悬浮式底部导航 ===================== */
+  .floating-nav {
+    position: fixed; z-index: 50; left: 50%; transform: translateX(-50%);
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    width: min(calc(min(100vw, 430px) - 32px), 398px); height: 64px;
+    border-radius: var(--radius-nav);
+    display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
+    background: rgba(14, 16, 20, 0.62);
+    -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%);
+    border: 1px solid rgba(255,255,255,.10);
+    box-shadow: 0 14px 34px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.05);
+  }
+  .nav-item {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    height: 100%; background: none; border: 0; font: inherit; font-size: 10.5px; color: var(--color-text-2);
+    transition: transform var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  }
+  .nav-item:active { transform: scale(.94); }
+  .nav-item.on { color: var(--color-primary); }
+  .nav-item svg.i { width: 22px; height: 22px; }
+  .nav-item.checkin { color: var(--color-primary-contrast); }
+  .fab {
+    width: 56px; height: 56px; border-radius: 50%; margin-top: -26px;
+    display: grid; place-items: center; background: var(--color-primary); color: var(--color-primary-contrast);
+    box-shadow: 0 6px 16px rgba(196,255,50,.22), 0 0 0 4px rgba(0,0,0,.55);
+    transition: transform var(--dur-fast) var(--ease);
+  }
+  .fab svg.i { width: 26px; height: 26px; stroke-width: 2.4; }
+  .nav-item.checkin:active .fab, .fab:active { transform: scale(.94); }
+  .nav-item.checkin.on .fab { box-shadow: 0 6px 16px rgba(196,255,50,.3), 0 0 0 4px rgba(0,0,0,.55); }
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- ===================== BackgroundScene（挂载一次，不随视图重新加载） ===================== -->
+  <div class="scene" id="scene" aria-hidden="true">
+    <img id="imgA" src="../public/assets/backgrounds/gym/gym-morning.webp" alt="">
+    <img id="imgB" class="hidden" src="" alt="">
+    <div class="l2"></div>
+    <canvas id="rain"></canvas>
+    <div class="l4"></div>
+    <div class="l5"></div>
+    <div class="l6top"></div>
+  </div>
+
+  <!-- ===================== 首页 ===================== -->
+  <div class="view active" id="view-home">
+    <header class="topbar">
+      <div class="top-row">
+        <div class="me">
+          <div class="avatar" aria-hidden="true">阿</div>
+          <div style="min-width:0;">
+            <div class="date" id="dateText"></div>
+            <div class="greet" id="greet">你好，阿明</div>
+          </div>
+        </div>
+        <div class="top-actions">
+        <button class="wallet-pill" id="walletBtn" aria-label="游戏币钱包，余额 2800">
+          <span class="coin-ico"><svg class="i" viewBox="0 0 24 24"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg></span>
+          <span class="amt" id="walletAmt">2,800</span>
+        </button>
+        <button class="icon-btn" aria-label="通知">
+          <svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <span class="dot"></span>
+        </button>
+        </div>
+      </div>
+      <div class="status-row">
+        <span class="pill"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><b id="pillTheme">下午</b></span>
+        <span class="pill"><svg class="i" viewBox="0 0 24 24" id="pillWeatherIcon"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 14v6M8 14v6M12 16v6"/></svg><b id="pillWeather">晴天</b></span>
+        <span class="pill fire"><svg class="i" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg><b id="pillStreak">连续达标 3 周</b></span>
+      </div>
+    </header>
+
+    <!-- Scene Display：独立的场景展示区，响应式高度，未来放角色 -->
+    <section class="scene-display" id="sceneDisplay" aria-label="场景展示区"></section>
+
+    <div class="content">
+      <!-- 今日训练 -->
+      <section class="glass train">
+        <div class="train-head">
+          <div class="eyebrow">今日训练</div>
+        </div>
+        <div class="train-type">
+          <div class="train-icon"><svg class="i" viewBox="0 0 24 24"><path d="M14.4 14.4 9.6 9.6"/><path d="M18.66 21.49a2 2 0 1 1-2.83-2.83l-1.77 1.77a2 2 0 1 1-2.83-2.83l6.36-6.36a2 2 0 1 1 2.83 2.83l-1.77 1.77a2 2 0 1 1 2.83 2.83z"/><path d="M6.4 12.77a2 2 0 1 1-2.83-2.83l1.77-1.77a2 2 0 1 1-2.83-2.83l6.36-6.36a2 2 0 1 1 2.83 2.83l-1.77 1.77a2 2 0 1 1 2.83 2.83z"/></svg></div>
+          <div>
+            <div class="train-name">力量训练</div>
+            <div class="muted" style="font-size:12px;">胸 · 背 · 核心</div>
+          </div>
+        </div>
+        <div class="train-meta">
+          <div class="meta-cell"><div class="k"><svg class="i" viewBox="0 0 24 24" style="width:12px;height:12px;"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>时间</div><div class="v">19:00</div></div>
+          <div class="meta-cell"><div class="k"><svg class="i" viewBox="0 0 24 24" style="width:12px;height:12px;"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg>时长</div><div class="v">约 60 分钟</div></div>
+          <div class="meta-cell"><div class="k"><svg class="i" viewBox="0 0 24 24" style="width:12px;height:12px;"><path d="M6.5 6.5h11M6.5 17.5h11M4 9v6M20 9v6M2 11v2M22 11v2"/></svg>部位</div><div class="v">胸 · 背</div></div>
+        </div>
+        <button class="btn-primary" id="btnStart">
+          <svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px;"><path d="M5 3l14 9-14 9V3z" fill="currentColor" stroke="none"/></svg>
+          开始训练
+        </button>
+      </section>
+
+      <!-- 双圆环 -->
+      <section class="glass rings-card">
+        <div class="rings-head">
+          <div class="card-title">本周训练进度</div>
+          <div class="muted" style="font-size:12px;">周一至周日</div>
+        </div>
+        <div class="rings">
+          <div class="ring-wrap">
+            <div class="ring">
+              <svg viewBox="0 0 120 120">
+                <circle class="track" cx="60" cy="60" r="50"/>
+                <circle class="bar strength" id="ringStrength" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+              </svg>
+              <div class="center"><div class="num" id="numStrength">0<small>/4</small></div></div>
+            </div>
+            <div class="ring-label"><b>力量训练</b> · 目标 4 次</div>
+          </div>
+          <div class="ring-wrap">
+            <div class="ring">
+              <svg viewBox="0 0 120 120">
+                <circle class="track" cx="60" cy="60" r="50"/>
+                <circle class="bar cardio" id="ringCardio" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+              </svg>
+              <div class="center"><div class="num" id="numCardio">0<small>/1</small></div></div>
+            </div>
+            <div class="ring-label"><b>有氧训练</b> · 目标 1 次</div>
+          </div>
+        </div>
+        <div class="overall">
+          <span class="muted" style="font-size:13px;">本周整体完成率</span>
+          <span class="big"><span id="overallRate">0%</span></span>
+        </div>
+      </section>
+
+      <!-- 三个个人数据卡 -->
+      <section class="stats">
+        <div class="stat streak">
+          <div class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></div>
+          <div class="val" id="statStreak">3 周</div>
+          <div class="lab">连续达标</div>
+        </div>
+        <div class="stat rank">
+          <div class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></div>
+          <div class="val" id="statRank">第 2 名</div>
+          <div class="lab">本周排行 · 共 6 人</div>
+        </div>
+        <div class="stat coin">
+          <div class="ico"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 0c0 2.5-5 2.5-5 5a2.5 2.5 0 0 0 5 0"/><path d="M12 6v1.5M12 16.5V18"/></svg></div>
+          <div class="val neg" id="statCoin">-200</div>
+          <div class="lab">本月游戏币变动</div>
+        </div>
+      </section>
+
+      <!-- 团队进度 -->
+      <section class="glass team">
+        <div class="team-head">
+          <div class="card-title">团队本周目标</div>
+          <div class="nums"><b id="teamDone">18</b> / <span id="teamTarget">24</span> 次</div>
+        </div>
+        <div class="progress"><span id="teamBar"></span></div>
+        <div class="team-foot">
+          <span>已完成 <b id="teamDone2" style="color:var(--color-text)">18</b> 次</span>
+          <span>还差 <b id="teamLeft" style="color:var(--color-primary)">6</b> 次达成目标</span>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ===================== Profile（含 Appearance & Scene Settings） ===================== -->
+  <div class="view" id="view-profile">
+    <div class="page-head"><div class="page-title">个人中心</div></div>
+    <div style="padding: 16px var(--page-px) 0; display:flex; flex-direction:column; gap: var(--gap);">
+      <section class="glass profile-card">
+        <div class="avatar">阿</div>
+        <div>
+          <div class="card-title">阿明</div>
+          <div class="muted" style="font-size:13px;">力量 4 次 · 有氧 1 次 / 周</div>
+        </div>
+      </section>
+
+      <section class="glass">
+        <div class="section-title" style="margin-top:0;">Appearance &amp; Scene Settings</div>
+        <div class="setting-group">
+          <div class="muted" style="font-size:12px;margin-bottom:8px;">时间主题</div>
+          <div class="chips" data-group="theme">
+            <button class="chip" data-value="auto">Auto</button>
+            <button class="chip" data-value="morning">Morning</button>
+            <button class="chip" data-value="afternoon">Afternoon</button>
+            <button class="chip" data-value="sunset">Sunset</button>
+            <button class="chip" data-value="night">Night</button>
+          </div>
+        </div>
+        <div class="setting-group">
+          <div class="muted" style="font-size:12px;margin-bottom:8px;">天气</div>
+          <div class="chips" data-group="weather">
+            <button class="chip" data-value="sunny">Sunny</button>
+            <button class="chip" data-value="rainy">Rainy</button>
+          </div>
+        </div>
+        <div class="setting-group">
+          <div class="muted" style="font-size:12px;margin-bottom:8px;">动效</div>
+          <div class="chips" data-group="motion">
+            <button class="chip" data-value="animated">Animated</button>
+            <button class="chip" data-value="static">Static</button>
+            <button class="chip" data-value="off">Off</button>
+          </div>
+        </div>
+        <div class="info" id="sceneStatus" style="margin-top:14px;"></div>
+      </section>
+
+      <!-- 原型测试：角色切换（正式版删除） -->
+      <section class="glass role-card">
+        <div>
+          <div class="eyebrow">原型测试 · 当前角色</div>
+          <div class="row-note">正式版删除此开关，角色由后端账号决定</div>
+        </div>
+        <div class="seg2" id="roleSeg">
+          <button data-role="owner">Owner</button>
+          <button data-role="member">Member</button>
+        </div>
+      </section>
+
+      <!-- Owner 专属：Club Management（Member 不渲染） -->
+      <section class="glass" id="clubMgmt">
+        <div class="eyebrow">主账号专属</div>
+        <div class="card-title" style="margin-top:2px;">Club Management</div>
+        <div class="mg-grid">
+          <button class="mg-item" data-mod="members"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1"/><path d="M16 3.1a4 4 0 0 1 0 7.8M22 21v-1a6 6 0 0 0-4-5.6"/></svg>成员<small>Members</small></button>
+          <button class="mg-item" data-mod="rules"><svg class="i" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>规则<small>Fitness Rules</small></button>
+          <button class="mg-item" data-mod="schedule"><svg class="i" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>时间表<small>Schedule</small></button>
+          <button class="mg-item" data-mod="currency"><svg class="i" viewBox="0 0 24 24"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/></svg>游戏币<small>MEKA COINS</small></button>
+          <button class="mg-item" data-mod="penalty"><svg class="i" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>罚款<small>Penalty</small></button>
+          <button class="mg-item" data-mod="attendance"><svg class="i" viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>考勤审核<small>Attendance</small></button>
+          <button class="mg-item" data-mod="ranking"><svg class="i" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>排行奖励<small>Ranking</small></button>
+          <button class="mg-item" data-mod="club"><svg class="i" viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>俱乐部<small>Club</small></button>
+          <button class="mg-item" data-mod="audit"><svg class="i" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>审计日志<small>Audit Logs</small></button>
+        </div>
+      </section>
+
+      <section class="glass">
+        <div class="list">
+          <div class="list-item"><span>我的游戏币记录</span><span class="r">›</span></div>
+          <div class="list-item"><span>历史打卡</span><span class="r">›</span></div>
+          <div class="list-item"><span>申请记录</span><span class="r">›</span></div>
+          <div class="list-item"><span>修改密码</span><span class="r">›</span></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ===================== 其他页面占位（V1.1 只做首页与设置） ===================== -->
+  <div class="view" id="view-schedule"><div class="placeholder"><h2>Schedule</h2>时间表页面（下一轮设计）</div></div>
+  <div class="view" id="view-checkin"><div class="placeholder"><h2>Check-in</h2>打卡页面（下一轮设计）</div></div>
+  <div class="view" id="view-ranking"><div class="placeholder"><h2>Ranking</h2>排行榜页面（下一轮设计）</div></div>
+
+</div>
+
+<!-- ===================== 游戏币钱包 Bottom Sheet（模拟数据，未接数据库） ===================== -->
+<div class="sheet-mask" id="sheetMask"></div>
+<section class="sheet" id="wallet" role="dialog" aria-modal="true" aria-label="游戏币钱包">
+  <div class="grab"></div>
+  <div class="sheet-head">
+    <div class="card-title">游戏币钱包</div>
+    <button class="close-btn" id="walletClose">关闭</button>
+  </div>
+  <div class="balance-card">
+    <div class="eyebrow">当前余额</div>
+    <div class="bal"><span class="coin-ico"><svg class="i" viewBox="0 0 24 24"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg></span><span id="walletBig">2,800</span></div>
+  </div>
+  <div class="flow">
+    <div class="cell"><div class="k">本月获得</div><div class="v plus" id="monthIn">+300</div></div>
+    <div class="cell"><div class="k">本月扣除</div><div class="v minus" id="monthOut">-500</div></div>
+  </div>
+  <div class="net-note">本月净变动 <b id="monthNet">-200</b>（获得 + 扣除，仅用于本月统计，不等于余额）</div>
+  <div class="tx-title">交易记录</div>
+  <ul class="tx-list" id="txList"></ul>
+</section>
+
+<!-- ===================== Club Management 管理面板（Bottom Sheet，模拟数据） ===================== -->
+<section class="sheet" id="mgmtSheet" role="dialog" aria-modal="true" aria-label="Club Management">
+  <div class="grab"></div>
+  <div class="sheet-head">
+    <div class="card-title" id="mgmtTitle">Club Management</div>
+    <button class="close-btn" id="mgmtClose">关闭</button>
+  </div>
+  <div id="mgmtBody"></div>
+</section>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ===================== 悬浮式底部导航（不在 .app 内，固定于屏幕） ===================== -->
+<nav class="floating-nav" id="nav" aria-label="主导航">
+  <button class="nav-item on" data-view="home">
+    <svg class="i" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .71-1.53l7-6a2 2 0 0 1 2.58 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+    <span>Home</span>
+  </button>
+  <button class="nav-item" data-view="schedule">
+    <svg class="i" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+    <span>Schedule</span>
+  </button>
+  <button class="nav-item checkin" data-view="checkin" aria-label="Check-in">
+    <span class="fab"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></span>
+  </button>
+  <button class="nav-item" data-view="ranking">
+    <svg class="i" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+    <span>Ranking</span>
+  </button>
+  <button class="nav-item" data-view="profile">
+    <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg>
+    <span>Profile</span>
+  </button>
+</nav>
+
+<script>
+(() => {
+  // =====================================================================
+  // CONFIG（背景参数，沿用 v2，不改动）
+  // =====================================================================
+  const CONFIG = {
+    source: { width: 936, height: 1680 },
+    basePath: '../public/assets/backgrounds/gym/',
+    images: { morning: 'gym-morning.webp', afternoon: 'gym-afternoon.webp', sunset: 'gym-sunset.webp', night: 'gym-night.webp' },
+    themeNames: { morning: '早晨', afternoon: '下午', sunset: '黄昏', night: '深夜' },
+    timeRanges: [
+      { theme: 'morning',   from: 6,  to: 12 },
+      { theme: 'afternoon', from: 12, to: 18 },
+      { theme: 'sunset',    from: 18, to: 20 },
+      { theme: 'night',     from: 20, to: 6  },
+    ],
+    transitionMs: 600,
+    windowMask: [
+      { x0: 0,   y0: 160, x1: 158, y1: 540 },
+      { x0: 185, y0: 180, x1: 478, y1: 700 },
+      { x0: 500, y0: 225, x1: 660, y1: 700 },
+      { x0: 660, y0: 225, x1: 715, y1: 390 },
+      { x0: 745, y0: 255, x1: 893, y1: 390 },
+    ],
+    rain: {
+      density: 90, speedY: [420, 620], slant: 0.18, length: [12, 20],
+      color: 'rgba(215,230,245,0.55)', lineWidth: 1, maxFps: 30,
+    },
+    windowTint: 'rgba(40,52,66,0.30)',
+    lighting: {
+      morning:   { color: 'rgba(255,214,150,.55)', opacity: .14 },
+      afternoon: { color: 'rgba(255,255,240,.50)', opacity: .10 },
+      sunset:    { color: 'rgba(255,150,100,.60)', opacity: .18 },
+      night:     { color: 'rgba(150,190,255,.40)', opacity: .10 },
+    },
+  };
+  const KEY = 'meka.scene.v2';   // 沿用 v2 的存储键，保证设置不丢失
+
+  // =====================================================================
+  // 业务数据（占位，将来来自数据库）
+  // =====================================================================
+  const DATA = {
+    strength: { done: 3, target: 4 },
+    cardio:   { done: 0, target: 1 },
+    streakWeeks: 3,
+    rank: 2, rankTotal: 6,
+    monthCoins: -200,
+    team: { done: 18, target: 24 },
+  };
+
+  // =====================================================================
+  // SceneSettings（持久化）
+  // =====================================================================
+  const defaults = {
+    theme: 'auto', weather: 'sunny',
+    motion: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'static' : 'animated',
+  };
+  let settings = { ...defaults, ...(JSON.parse(localStorage.getItem(KEY) || '{}')) };
+  const save = () => localStorage.setItem(KEY, JSON.stringify(settings));
+
+  const scene = document.getElementById('scene');
+  const app = document.getElementById('app');
+  const canvas = document.getElementById('rain');
+  const ctx = canvas.getContext('2d');
+  const imgs = [document.getElementById('imgA'), document.getElementById('imgB')];
+  let front = 0, currentTheme = null, scale = 1, drops = [];
+  let rafId = null, lastT = 0, acc = 0;
+  const lowPower = (navigator.hardwareConcurrency || 8) <= 4;
+
+  // =====================================================================
+  // ThemeController（Asia/Kuala_Lumpur）
+  // =====================================================================
+  function hourInKL() {
+    const h = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kuala_Lumpur', hour: '2-digit', hour12: false }).format(new Date());
+    return parseInt(h, 10) % 24;
+  }
+  function themeByTime(hour) {
+    for (const r of CONFIG.timeRanges) {
+      const inside = r.from < r.to ? (hour >= r.from && hour < r.to) : (hour >= r.from || hour < r.to);
+      if (inside) return r.theme;
+    }
+    return 'morning';
+  }
+  const resolveTheme = () => settings.theme === 'auto' ? themeByTime(hourInKL()) : settings.theme;
+
+  for (const f of Object.values(CONFIG.images)) { const i = new Image(); i.src = CONFIG.basePath + f; }
+
+  function showTheme(theme, instant) {
+    if (theme === currentTheme) return;
+    currentTheme = theme;
+    const next = 1 - front;
+    imgs[next].src = CONFIG.basePath + CONFIG.images[theme];
+    scene.style.setProperty('--fade', (instant ? 0 : CONFIG.transitionMs) + 'ms');
+    imgs[next].classList.remove('hidden');
+    imgs[front].classList.add('hidden');
+    front = next;
+    const l = CONFIG.lighting[theme];
+    scene.style.setProperty('--light-color', l.color);
+    scene.style.setProperty('--light-opacity', l.opacity);
+  }
+
+  // =====================================================================
+  // WindowMask + RainCanvas（沿用 v2）
+  // =====================================================================
+  function maskPath() {
+    const p = new Path2D();
+    for (const r of CONFIG.windowMask) p.rect(r.x0 * scale, r.y0 * scale, (r.x1 - r.x0) * scale, (r.y1 - r.y0) * scale);
+    return p;
+  }
+  function newDrop(initial) {
+    const R = CONFIG.rain;
+    return { x: Math.random() * CONFIG.source.width, y: initial ? Math.random() * CONFIG.source.height : -30,
+             len: R.length[0] + Math.random() * (R.length[1] - R.length[0]),
+             speed: R.speedY[0] + Math.random() * (R.speedY[1] - R.speedY[0]) };
+  }
+  function resize() {
+    const w = scene.clientWidth, h = scene.clientHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    scale = w / CONFIG.source.width;
+    drops = Array.from({ length: Math.min(CONFIG.rain.density, 100) }, () => newDrop(true));
+  }
+  function drawFrame(dt) {
+    const w = scene.clientWidth, h = scene.clientHeight;
+    ctx.clearRect(0, 0, w, h);
+    if (settings.weather !== 'rainy' || settings.motion === 'off') return;
+    ctx.save();
+    ctx.clip(maskPath());
+    ctx.fillStyle = CONFIG.windowTint;
+    ctx.fillRect(0, 0, w, h);
+    const R = CONFIG.rain;
+    ctx.strokeStyle = R.color; ctx.lineWidth = R.lineWidth;
+    ctx.beginPath();
+    for (const d of drops) {
+      if (dt > 0) {
+        d.y += d.speed * dt / 1000;
+        d.x -= d.speed * R.slant * dt / 1000;
+        if (d.y > CONFIG.source.height || d.x < -20) Object.assign(d, newDrop(false), { x: Math.random() * CONFIG.source.width });
+      }
+      const x = d.x * scale, y = d.y * scale, l = d.len * scale;
+      ctx.moveTo(x, y); ctx.lineTo(x + R.slant * l, y + l);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+  function loop(now) {
+    rafId = requestAnimationFrame(loop);
+    const dt = now - lastT; lastT = now;
+    acc += dt;
+    if (acc < 1000 / CONFIG.rain.maxFps) return;
+    acc = 0;
+    drawFrame(Math.min(dt, 100));
+  }
+
+  // =====================================================================
+  // 应用动效与天气（只改类名与循环状态）
+  // =====================================================================
+  const THEME_ZH = CONFIG.themeNames;
+  function applyMotion() {
+    const m = settings.motion;
+    const animate = m === 'animated' && !document.hidden && !lowPower;
+    scene.classList.toggle('anim', animate);
+    scene.classList.toggle('nolight', m === 'off');
+    scene.classList.toggle('rainy', settings.weather === 'rainy' && m !== 'off');
+    app.classList.toggle('lowfx', lowPower);
+
+    if (settings.weather === 'rainy' && m === 'animated' && !document.hidden && !lowPower) {
+      if (!rafId) { lastT = performance.now(); acc = 0; rafId = requestAnimationFrame(loop); }
+    } else {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      drawFrame(0);
+    }
+
+    // 首页状态胶囊
+    document.getElementById('pillTheme').textContent = THEME_ZH[currentTheme] || '';
+    document.getElementById('pillWeather').textContent = settings.weather === 'rainy' ? '雨天' : '晴天';
+    document.getElementById('pillWeatherIcon').innerHTML = settings.weather === 'rainy'
+      ? '<path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 14v6M8 14v6M12 16v6"/>'
+      : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>';
+
+    // 设置页状态文字
+    const eff = m === 'off' ? '关闭（仅静态背景）' : m === 'static' ? '静态' : (lowPower ? '动效（低性能设备，已降级为静态）' : '动效');
+    document.getElementById('sceneStatus').innerHTML =
+      `当前：<b>${THEME_ZH[currentTheme] || ''}</b> · 天气 <b>${settings.weather === 'rainy' ? '雨天' : '晴天'}</b> · 动效 <b>${eff}</b>` +
+      (settings.theme === 'auto' ? `<br>自动模式：马来西亚时间 ${String(hourInKL()).padStart(2, '0')}:00` : '');
+  }
+  function refreshTheme(instant) { showTheme(resolveTheme(), instant); applyMotion(); }
+
+  // 设置页芯片
+  function markChips() {
+    document.querySelectorAll('.chips').forEach(group => {
+      const g = group.dataset.group;
+      group.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', settings[g] === c.dataset.value));
+    });
+  }
+  document.querySelectorAll('.chips').forEach(group => {
+    group.addEventListener('click', e => {
+      const b = e.target.closest('.chip'); if (!b) return;
+      settings[group.dataset.group] = b.dataset.value;
+      save(); markChips();
+      if (group.dataset.group === 'theme') refreshTheme(false); else applyMotion();
+    });
+  });
+
+  // =====================================================================
+  // 首页数据与双圆环（完成率按真实目标计算，每类别封顶到目标）
+  // =====================================================================
+  const C = 2 * Math.PI * 50;                      // 圆周长（r=50）
+  function renderHome() {
+    const s = DATA.strength, c = DATA.cardio;
+    const sDone = Math.min(s.done, s.target), cDone = Math.min(c.done, c.target);
+    const overall = Math.round((sDone + cDone) / (s.target + c.target) * 100);
+
+    document.getElementById('numStrength').innerHTML = `${s.done}<small>/${s.target}</small>`;
+    document.getElementById('numCardio').innerHTML = `${c.done}<small>/${c.target}</small>`;
+    document.getElementById('overallRate').textContent = overall + '%';
+
+    // 圆环从 0 动画到目标值
+    const ringS = document.getElementById('ringStrength'), ringC = document.getElementById('ringCardio');
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      ringS.style.strokeDashoffset = C * (1 - sDone / s.target);
+      ringC.style.strokeDashoffset = C * (1 - cDone / c.target);
+      // 进度为 0 时不显示圆头小点
+      ringS.style.strokeLinecap = sDone > 0 ? 'round' : 'butt';
+      ringC.style.strokeLinecap = cDone > 0 ? 'round' : 'butt';
+    }));
+
+    document.getElementById('statStreak').textContent = DATA.streakWeeks + ' 周';
+    document.getElementById('pillStreak').textContent = `连续达标 ${DATA.streakWeeks} 周`;
+    document.getElementById('statRank').textContent = `第 ${DATA.rank} 名`;
+    const coin = document.getElementById('statCoin');
+    coin.textContent = (DATA.monthCoins > 0 ? '+' : '') + DATA.monthCoins;
+    coin.classList.toggle('neg', DATA.monthCoins < 0);
+
+    const t = DATA.team;
+    const tDone = Math.min(t.done, t.target);
+    document.getElementById('teamDone').textContent = tDone;
+    document.getElementById('teamDone2').textContent = tDone;
+    document.getElementById('teamTarget').textContent = t.target;
+    document.getElementById('teamLeft').textContent = Math.max(t.target - tDone, 0);
+    requestAnimationFrame(() => {
+      document.getElementById('teamBar').style.width = (tDone / t.target * 100) + '%';
+    });
+  }
+
+  // 问候语与日期（马来西亚时间）
+  function renderGreeting() {
+    const h = hourInKL();
+    const g = h < 12 ? '早上好' : h < 18 ? '下午好' : '晚上好';
+    document.getElementById('greet').textContent = `${g}，阿明`;
+    document.getElementById('dateText').textContent =
+      new Intl.DateTimeFormat('zh-Hans', { timeZone: 'Asia/Kuala_Lumpur', year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' }).format(new Date());
+  }
+
+  // =====================================================================
+  // 导航：切换视图（淡入动画），Check-in 与其他页面占位
+  // =====================================================================
+  const nav = document.getElementById('nav');
+  function showView(name) {
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
+    nav.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('on', b.dataset.view === name));
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+  nav.addEventListener('click', e => {
+    const b = e.target.closest('.nav-item'); if (!b) return;
+    showView(b.dataset.view);
+  });
+  document.getElementById('btnStart').addEventListener('click', () => {
+    // 演示：开始训练按钮在 V1.1 仅展示交互反馈，不写入数据
+    const btn = document.getElementById('btnStart');
+    btn.textContent = '训练进行中（演示）';
+    setTimeout(() => { btn.innerHTML = '<svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px;"><path d="M5 3l14 9-14 9V3z" fill="currentColor" stroke="none"/></svg>开始训练'; }, 1600);
+  });
+
+  // =====================================================================
+  // 游戏币钱包（模拟数据；余额与本月统计分开计算，未来独立为 coin ledger）
+  // amount：正数=获得，负数=扣除。余额 = 历史累计，这里用 2800 作为模拟当前余额
+  // =====================================================================
+  const WALLET = {
+    balance: 2800,
+    transactions: [
+      { date: '12/21', why: '力量训练缺席 · 第 4 次未完成', amount: -100 },
+      { date: '12/17', why: '管理员调整 · 伤病豁免返还', amount: 200 },
+      { date: '12/16', why: '力量训练缺席 · 第 3 次未完成', amount: -100 },
+      { date: '12/13', why: '力量训练缺席 · 第 2 次未完成', amount: -100 },
+      { date: '12/10', why: '管理员调整 · 请假返还', amount: 100 },
+      { date: '12/09', why: '力量训练缺席 · 第 1 次未完成', amount: -100 },
+      { date: '12/03', why: '力量训练缺席 · 上周未完成', amount: -100 },
+    ],
+  };
+  function fmt(n) { return (n > 0 ? '+' : n < 0 ? '-' : '') + Math.abs(n).toLocaleString('en-US'); }
+  function renderWallet() {
+    const tx = WALLET.transactions;
+    const inSum = tx.filter(t => t.amount > 0).reduce((a, t) => a + t.amount, 0);
+    const outSum = tx.filter(t => t.amount < 0).reduce((a, t) => a + t.amount, 0);
+    const net = inSum + outSum;
+    document.getElementById('walletAmt').textContent = WALLET.balance.toLocaleString('en-US');
+    document.getElementById('walletBig').textContent = WALLET.balance.toLocaleString('en-US');
+    document.getElementById('monthIn').textContent = fmt(inSum);
+    document.getElementById('monthOut').textContent = fmt(outSum);
+    document.getElementById('monthNet').textContent = fmt(net);
+    document.getElementById('txList').innerHTML = tx.map(t =>
+      `<li class="tx"><div><div class="why">${t.why}</div><div class="date">${t.date}</div></div>` +
+      `<span class="amt ${t.amount > 0 ? 'plus' : 'minus'}">${fmt(t.amount)}</span></li>`).join('');
+  }
+  const sheet = document.getElementById('wallet');
+  const sheetMask = document.getElementById('sheetMask');
+  function openWallet() { sheet.classList.add('open'); sheetMask.classList.add('open'); }
+  function closeWallet() { sheet.classList.remove('open'); sheetMask.classList.remove('open'); }
+  document.getElementById('walletBtn').addEventListener('click', openWallet);
+  document.getElementById('walletClose').addEventListener('click', closeWallet);
+  sheetMask.addEventListener('click', closeWallet);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeWallet(); });
+  renderWallet();
+
+  // =====================================================================
+  // Club Management（原型：模拟数据。权限只在前端演示，正式版必须由后端校验）
+  // =====================================================================
+  const ROLE_KEY = 'meka.role.v5', CLUB_KEY = 'meka.club.v5';
+  let role = localStorage.getItem(ROLE_KEY) || 'owner';
+  const ME = '阿明';
+  const DAYS = ['一', '二', '三', '四', '五', '六', '日'];
+  const nowStr = () => new Intl.DateTimeFormat('zh-Hans', { timeZone: 'Asia/Kuala_Lumpur', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
+
+  let MEMBERS = [
+    { id: 1, name: '阿明', role: 'owner',  active: true,  sessions: 12, coins: 2800, editing: false },
+    { id: 2, name: '小李', role: 'member', active: true,  sessions: 9,  coins: 1400, editing: false },
+    { id: 3, name: '小王', role: 'member', active: true,  sessions: 6,  coins: 900,  editing: false },
+    { id: 4, name: '阿华', role: 'member', active: true,  sessions: 11, coins: 2100, editing: false },
+    { id: 5, name: 'Sam',  role: 'member', active: false, sessions: 4,  coins: 600,  editing: false },
+  ];
+  const RULES = { strengthTarget: 4, cardioTarget: 1, minMinutes: 30, windowStart: '05:00', windowEnd: '23:59',
+                  photoRequired: true, reviewRequired: true, allowBackfill: true, allowLeave: true,
+                  settleDay: '日', settleTime: '23:59', effectiveFrom: '2026-12-22' };
+  const CURRENCY = { initialBalance: 1000, strengthReward: 20, cardioReward: 10, weeklyBonus: 100,
+                     strengthMiss: -100, cardioMiss: 0 };
+  const PENALTY = { enabled: true, perMiss: 100, cycle: '每周', leaveWaive: true, sickWaive: true };
+  const RANKING = { method: '完成率优先', period: '每周', teamTarget: 24, teamReward: '老板请喝奶茶',
+                    titleName: '打卡王', titleRule: '本周完成率最高' };
+  const CLUB = JSON.parse(localStorage.getItem(CLUB_KEY) || 'null') || {
+    name: 'MEKA FIT CLUB', logo: 'M', defaultTheme: 'auto', defaultWeather: 'sunny', defaultMotion: 'animated',
+    modCoins: true, modPenalty: true, modRanking: true, modSchedule: true,
+  };
+  let AUDIT = [
+    { t: '12/20 21:10', actor: ME, action: '规则修改', detail: '力量目标 3 → 4（下一周期生效）' },
+    { t: '12/18 09:02', actor: ME, action: '游戏币调整', detail: '小王 +200 · 伤病豁免返还' },
+  ];
+  let PENDING = [
+    { id: 1, type: '补卡', member: '小李', date: '12/18', note: '力量 · 45 分钟', status: '待审核' },
+    { id: 2, type: '请假', member: 'Sam', date: '12/25', note: '出国 · 力量 2 次', status: '待审核' },
+    { id: 3, type: '豁免', member: '小王', date: '12/18', note: '伤病（原因仅管理员可见）', status: '待审核' },
+  ];
+  let RECORDS = [
+    { m: '小李', d: '12/20', t: '力量 · 45 分钟', s: '有效' },
+    { m: '阿华', d: '12/19', t: '有氧 · 60 分钟', s: '待审核' },
+    { m: 'Sam',  d: '12/18', t: '力量 · 20 分钟', s: '时长不足' },
+  ];
+  let ADJ = [{ t: '12/18 09:02', member: '小王', amount: 200, reason: '伤病豁免返还', operator: ME }];
+  let PEN_ROWS = [
+    { member: '小王', reason: '力量缺席 3 次', amount: 300, status: '未缴纳' },
+    { member: '小李', reason: '力量缺席 1 次', amount: 100, status: '已缴纳' },
+  ];
+  let CONSENT = [{ m: '阿明', ok: true }, { m: '小李', ok: true }, { m: '小王', ok: false }];
+  let SCHEDULE = [ { day: '一', time: '19:00', type: '力量' }, { day: '三', time: '19:00', type: '力量' },
+                   { day: '五', time: '19:00', type: '力量' }, { day: '六', time: '08:00', type: '有氧' } ];
+  let TEAM = [ { date: '2026-12-26', time: '08:00', type: '有氧', name: '爬山（全员）' } ];
+  let REST = { '日': true };
+
+  function pushAudit(action, detail) { AUDIT.unshift({ t: nowStr(), actor: ME + '（Owner）', action, detail }); }
+
+  // ---------- 表单控件 ----------
+  const F = {
+    num: (k, l, v, u = '') => `<div class="field"><label>${l}</label><div class="inp-row"><input class="inp" type="number" inputmode="decimal" data-key="${k}" data-label="${l}" value="${v}">${u ? `<span class="unit">${u}</span>` : ''}</div></div>`,
+    tx:  (k, l, v) => `<div class="field"><label>${l}</label><input class="inp" type="text" data-key="${k}" data-label="${l}" value="${v}"></div>`,
+    tm:  (k, l, v) => `<div class="field"><label>${l}</label><input class="inp" type="time" data-key="${k}" data-label="${l}" value="${v}"></div>`,
+    dt:  (k, l, v) => `<div class="field"><label>${l}</label><input class="inp" type="date" data-key="${k}" data-label="${l}" value="${v}"></div>`,
+    sel: (k, l, opts, v) => `<div class="field"><label>${l}</label><select class="inp" data-key="${k}" data-label="${l}">${opts.map(o => `<option value="${o.v}" ${String(o.v) === String(v) ? 'selected' : ''}>${o.t}</option>`).join('')}</select></div>`,
+    sw:  (k, l, v, hint = '') => `<div class="frow"><div>${l}${hint ? `<small>${hint}</small>` : ''}</div><span class="switch"><input type="checkbox" data-key="${k}" data-label="${l}" ${v ? 'checked' : ''}><i></i></span></div>`,
+  };
+  const saveBtn = `<button class="btn-primary btn-save" data-save>保存设置</button>`;
+  const opt = arr => arr.map(x => ({ v: x, t: x }));
+  const fmtN = n => (n > 0 ? '+' : n < 0 ? '-' : '') + Math.abs(n).toLocaleString('en-US');
+
+  // ---------- 各管理页面 ----------
+  function membersHTML() {
+    const rows = MEMBERS.map(m => `
+      <div class="mrow">
+        <span class="avatar">${m.name.charAt(0)}</span>
+        <div class="grow">
+          <div style="font-weight:700;">${m.name}${m.role === 'owner' ? '<span class="badge2 g">Owner</span>' : '<span class="badge2">Member</span>'}${m.active ? '' : '<span class="badge2 r">已停用</span>'}</div>
+          <div class="row-note">训练 ${m.sessions} 次 · ${m.coins.toLocaleString('en-US')} MC</div>
+          ${m.editing ? `<div style="display:flex;gap:6px;margin-top:8px;"><input class="inp" id="mname-${m.id}" value="${m.name}" style="min-height:36px;"><button class="mini ok" data-act="saveMember" data-id="${m.id}">保存</button></div>` : ''}
+          <div class="acts">
+            <button class="mini" data-act="editMember" data-id="${m.id}">编辑资料</button>
+            <button class="mini" data-act="resetPwd" data-id="${m.id}">重置密码</button>
+            <button class="mini" data-act="viewRecords" data-id="${m.id}">查看记录</button>
+          </div>
+        </div>
+        <label class="switch" title="启用 / 停用账号"><input type="checkbox" data-member-active="${m.id}" ${m.active ? 'checked' : ''} ${m.role === 'owner' ? 'disabled' : ''}><i></i></label>
+      </div>`).join('');
+    return `<div class="note-box">停用账号后成员无法登入。Owner 账号不能被停用。成员角色不能由成员自行修改。</div>
+      ${rows}
+      <div class="sec-h">新增成员账号</div>
+      <div class="grid2">
+        <div class="field"><label>昵称</label><input class="inp" id="newName" type="text" placeholder="例如：阿强"></div>
+        <div class="field"><label>角色</label><select class="inp" id="newRole"><option value="member">Member</option></select></div>
+      </div>
+      <button class="btn-primary" data-act="addMember">创建账号</button>
+      <div class="row-note" style="margin-top:8px;">初始密码由系统生成，成员首次登入需修改密码（原型不显示密码）。</div>`;
+  }
+
+  function rulesHTML() {
+    return `<div class="note-box">规则修改默认从下一个统计周期生效，已结算的历史记录不会被覆盖。</div>
+      <div class="sec-h">训练目标</div>
+      ${F.num('strengthTarget', '每周力量训练目标', RULES.strengthTarget, '次')}
+      ${F.num('cardioTarget', '每周有氧训练目标', RULES.cardioTarget, '次')}
+      ${F.num('minMinutes', '最低有效训练时长', RULES.minMinutes, '分钟')}
+      <div class="sec-h">打卡规则</div>
+      <div class="grid2">${F.tm('windowStart', '有效打卡开始', RULES.windowStart)}${F.tm('windowEnd', '有效打卡结束', RULES.windowEnd)}</div>
+      ${F.sw('photoRequired', '是否需要上传照片', RULES.photoRequired)}
+      ${F.sw('reviewRequired', '是否需要管理员审核', RULES.reviewRequired)}
+      ${F.sw('allowBackfill', '是否允许补卡', RULES.allowBackfill)}
+      ${F.sw('allowLeave', '是否允许请假及豁免', RULES.allowLeave)}
+      <div class="sec-h">结算与生效</div>
+      ${F.sel('settleDay', '每周结算星期', DAYS.map(d => ({ v: d, t: '星期' + d })), RULES.settleDay)}
+      ${F.tm('settleTime', '每周结算时间', RULES.settleTime)}
+      ${F.dt('effectiveFrom', '规则生效日期', RULES.effectiveFrom)}
+      ${saveBtn}`;
+  }
+
+  function scheduleHTML() {
+    const personal = SCHEDULE.map((s, i) => `<div class="frow"><div>周${s.day} ${s.time}<small>${s.type}</small></div><button class="mini warn" data-act="delSchedule" data-id="${i}">删除</button></div>`).join('');
+    const team = TEAM.map((s, i) => `<div class="frow"><div>${s.date} ${s.time}<small>${s.name} · ${s.type}</small></div><button class="mini warn" data-act="delTeam" data-id="${i}">删除</button></div>`).join('');
+    const rest = DAYS.map(d => `<label class="frow" style="justify-content:flex-start;gap:10px;"><span class="switch"><input type="checkbox" data-rest="${d}" ${REST[d] ? 'checked' : ''}><i></i></span><span>周${d}${REST[d] ? ' · 休息日' : ''}</span></label>`).join('');
+    return `<div class="sec-h">个人训练时间表</div>
+      <div class="grid2">
+        <div class="field"><label>星期</label><select class="inp" id="schDay">${DAYS.map(d => `<option value="${d}">周${d}</option>`).join('')}</select></div>
+        <div class="field"><label>时间</label><input class="inp" id="schTime" type="time" value="19:00"></div>
+      </div>
+      <div class="field"><label>训练类型</label><select class="inp" id="schType"><option>力量</option><option>有氧</option></select></div>
+      <button class="mini ok" data-act="addSchedule" style="margin-bottom:6px;">+ 添加到个人计划</button>
+      ${personal}
+      <div class="sec-h">团队训练安排</div>
+      <div class="grid2">
+        <div class="field"><label>日期</label><input class="inp" id="teamDate" type="date" value="2026-12-26"></div>
+        <div class="field"><label>时间</label><input class="inp" id="teamTime" type="time" value="08:00"></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>活动名称</label><input class="inp" id="teamName" type="text" placeholder="例如：周末跑步"></div>
+        <div class="field"><label>类型</label><select class="inp" id="teamType"><option>有氧</option><option>力量</option></select></div>
+      </div>
+      <button class="mini ok" data-act="addTeam" style="margin-bottom:6px;">+ 添加团队活动</button>
+      ${team}
+      <div class="sec-h">休息日</div>
+      ${rest}`;
+  }
+
+  function currencyHTML() {
+    const adj = ADJ.map(a => `<div class="frow"><div>${a.reason}<small>${a.t} · ${a.member} · 操作人 ${a.operator}</small></div><span style="font-weight:700;color:${a.amount > 0 ? 'var(--color-primary)' : 'var(--color-danger)'}">${fmtN(a.amount)} MC</span></div>`).join('');
+    const memberOpts = MEMBERS.map(m => `<option value="${m.name}">${m.name}</option>`).join('');
+    return `<div class="note-box">MEKA COINS（MC）仅为内部虚拟积分，不支持充值、提现或真实货币兑换。每一次调整都会记录原因、时间、操作人和数量。</div>
+      <div class="sec-h">基础设置</div>
+      ${F.num('initialBalance', '新成员初始余额', CURRENCY.initialBalance, 'MC')}
+      <div class="sec-h">奖励与扣除</div>
+      ${F.num('strengthReward', '完成力量训练奖励', CURRENCY.strengthReward, 'MC')}
+      ${F.num('cardioReward', '完成有氧训练奖励', CURRENCY.cardioReward, 'MC')}
+      ${F.num('weeklyBonus', '完成每周目标额外奖励', CURRENCY.weeklyBonus, 'MC')}
+      ${F.num('strengthMiss', '力量未完成每次扣除', CURRENCY.strengthMiss, 'MC')}
+      ${F.num('cardioMiss', '有氧未完成每次扣除', CURRENCY.cardioMiss, 'MC')}
+      ${saveBtn}
+      <div class="sec-h">手动增加 / 扣除</div>
+      <div class="field"><label>成员</label><select class="inp" id="adjMember">${memberOpts}</select></div>
+      <div class="field"><label>数量（正数增加，负数扣除）</label><input class="inp" id="adjAmount" type="number" placeholder="例如 -50 或 100"></div>
+      <div class="field"><label>原因（必填）</label><input class="inp" id="adjReason" type="text" placeholder="例如：活动奖励"></div>
+      <button class="mini ok" data-act="adjustCoin" style="margin-bottom:6px;">提交调整</button>
+      <div class="sec-h">调整记录</div>
+      ${adj}`;
+  }
+
+  function penaltyHTML() {
+    const rows = PEN_ROWS.map((p, i) => `<div class="frow"><div>${p.member} · ${p.reason}<small>${p.amount} RM</small></div>
+        <select class="inp" data-pen="${i}" style="width:auto;min-height:34px;font-size:13px;"><option ${p.status === '未缴纳' ? 'selected' : ''}>未缴纳</option><option ${p.status === '已缴纳' ? 'selected' : ''}>已缴纳</option><option ${p.status === '已取消' ? 'selected' : ''}>已取消</option></select></div>`).join('');
+    const consent = CONSENT.map(c => `<div class="frow"><div>${c.m}</div><span class="badge2 ${c.ok ? 'g' : 'y'}">${c.ok ? '已同意' : '未同意'}</span></div>`).join('');
+    return `<div class="note-box">真实罚款与游戏币扣除是两个独立模块，可分别开启或关闭。真实罚款须经参与成员自愿同意，不与工资扣除挂钩。</div>
+      ${F.sw('enabled', '启用真实罚款', PENALTY.enabled, '关闭后不产生新的罚款记录')}
+      ${F.num('perMiss', '每缺少一次训练的罚款金额', PENALTY.perMiss, 'RM')}
+      ${F.sel('cycle', '罚款结算周期', opt(['每周', '每月']), PENALTY.cycle)}
+      ${F.sw('leaveWaive', '请假可豁免', PENALTY.leaveWaive)}
+      ${F.sw('sickWaive', '伤病 / 身体不适可豁免', PENALTY.sickWaive, '原因仅管理员可见')}
+      ${saveBtn}
+      <div class="sec-h">罚款状态</div>
+      ${rows}
+      <div class="sec-h">成员自愿同意</div>
+      ${consent}`;
+  }
+
+  function attendanceHTML() {
+    const pend = PENDING.map((p, i) => `<div class="mrow"><div class="grow">
+        <div style="font-weight:700;">${p.type} · ${p.member}<span class="badge2 ${p.status === '待审核' ? 'y' : p.status === '已通过' ? 'g' : 'r'}">${p.status}</span></div>
+        <div class="row-note">${p.date} · ${p.note}</div>
+        <div class="acts">
+          ${p.status === '待审核' ? `<button class="mini ok" data-act="approve" data-id="${i}">通过</button><button class="mini warn" data-act="reject" data-id="${i}">驳回</button>` : ''}
+          <button class="mini" data-act="photo">查看照片</button>
+        </div></div></div>`).join('');
+    const recs = RECORDS.map((r, i) => `<div class="frow"><div>${r.m} · ${r.d}<small>${r.t}</small></div>
+        <select class="inp" data-rec="${i}" style="width:auto;min-height:34px;font-size:13px;">${['有效', '待审核', '时长不足', '已修正'].map(s => `<option ${r.s === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>`).join('');
+    return `<div class="sec-h">待审核（补卡 / 请假 / 豁免）</div>${pend}
+      <div class="sec-h">打卡记录（异常可直接修正）</div>${recs}
+      <div class="row-note" style="margin-top:8px;">健身照片只有 Owner 可见，保留 30 天后自动删除。</div>`;
+  }
+
+  function rankingHTML() {
+    return `<div class="note-box">排名依据固定为：完成率 → 有效次数 → 连续达标周数。不以体重或重量作为排名标准。</div>
+      ${F.sel('period', '统计周期', opt(['每周', '每月', '每周 + 每月']), RANKING.period)}
+      <div class="sec-h">团队目标与奖励</div>
+      ${F.num('teamTarget', '团队本周目标次数', RANKING.teamTarget, '次')}
+      ${F.tx('teamReward', '团队达标奖励', RANKING.teamReward)}
+      <div class="sec-h">每周称号</div>
+      ${F.tx('titleName', '称号名称', RANKING.titleName)}
+      ${F.tx('titleRule', '获得条件', RANKING.titleRule)}
+      <div class="row-note">其他称号（如"本周踩点大师""本周幸运之星"）保留待讨论，暂不加入。</div>
+      ${saveBtn}`;
+  }
+
+  function clubHTML() {
+    return `<div class="note-box">俱乐部默认设置用于所有成员的初始体验。成员个人外观设置（个人中心 → Appearance）可以覆盖这些默认值，两者分开管理。</div>
+      <div class="sec-h">基本信息</div>
+      ${F.tx('name', '软件名称', CLUB.name)}
+      ${F.tx('logo', 'Logo 文字（正式版改为上传图片）', CLUB.logo)}
+      <div class="sec-h">默认外观</div>
+      ${F.sel('defaultTheme', '默认时间主题', opt(['auto', 'morning', 'afternoon', 'sunset', 'night']), CLUB.defaultTheme)}
+      ${F.sel('defaultWeather', '默认天气', opt(['sunny', 'rainy']), CLUB.defaultWeather)}
+      ${F.sel('defaultMotion', '默认动效模式', opt(['animated', 'static', 'off']), CLUB.defaultMotion)}
+      <div class="sec-h">基础功能模块</div>
+      ${F.sw('modCoins', '游戏币系统', CLUB.modCoins)}
+      ${F.sw('modPenalty', '真实罚款', CLUB.modPenalty)}
+      ${F.sw('modRanking', '排行榜与称号', CLUB.modRanking)}
+      ${F.sw('modSchedule', '时间表', CLUB.modSchedule)}
+      ${saveBtn}`;
+  }
+
+  function auditHTML() {
+    return `<div class="note-box">记录所有重要管理操作：规则修改、游戏币调整、罚款调整、考勤修改、成员账号修改。</div>` +
+      AUDIT.map(a => `<div class="frow"><div>${a.action}<small>${a.t} · ${a.actor}</small></div><div class="row-note" style="text-align:right;max-width:55%;">${a.detail}</div></div>`).join('');
+  }
+
+  const MODS = {
+    members:    { title: '成员管理', html: membersHTML },
+    rules:      { title: 'Fitness Rules', html: rulesHTML, store: RULES, audit: '规则修改', after: () => {} },
+    schedule:   { title: 'Schedule Management', html: scheduleHTML },
+    currency:   { title: 'Game Currency Settings', html: currencyHTML, store: CURRENCY, audit: '游戏币设置' },
+    penalty:    { title: 'Penalty Settings', html: penaltyHTML, store: PENALTY, audit: '罚款设置' },
+    attendance: { title: 'Attendance & Approval', html: attendanceHTML },
+    ranking:    { title: 'Ranking & Rewards', html: rankingHTML, store: RANKING, audit: '排行与奖励设置' },
+    club:       { title: 'Club Settings', html: clubHTML, store: CLUB, audit: '俱乐部设置', after: () => localStorage.setItem(CLUB_KEY, JSON.stringify(CLUB)) },
+    audit:      { title: 'Audit Logs', html: auditHTML },
+  };
+  let CTX = null;
+
+  const mgmtSheet = document.getElementById('mgmtSheet');
+  const mgmtBody = document.getElementById('mgmtBody');
+  const toastEl = document.getElementById('toast');
+  let toastTimer = null;
+  function showToast(msg) {
+    toastEl.textContent = msg; toastEl.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
+  }
+
+  function renderMgmt() {
+    const y = mgmtBody.scrollTop;
+    mgmtBody.innerHTML = MODS[CTX.mod].html();
+    mgmtBody.scrollTop = y;
+  }
+  function openMgmt(mod) {
+    if (role !== 'owner') { showToast('仅 Owner 可以使用 Club Management'); return; }
+    CTX = { mod };
+    document.getElementById('mgmtTitle').textContent = MODS[mod].title;
+    renderMgmt();
+    mgmtBody.scrollTop = 0;
+    mgmtSheet.classList.add('open'); sheetMask.classList.add('open');
+  }
+  function closeMgmt() { mgmtSheet.classList.remove('open'); if (!sheet.classList.contains('open')) sheetMask.classList.remove('open'); }
+  document.getElementById('mgmtClose').addEventListener('click', closeMgmt);
+  sheetMask.addEventListener('click', closeMgmt);
+
+  // 读取表单中带 data-key 的字段，写回配置，并记录旧值 → 新值
+  function readOne(el) {
+    if (el.type === 'checkbox') return el.checked;
+    if (el.type === 'number') return Number(el.value);
+    return el.value;
+  }
+  function saveSection() {
+    const mod = MODS[CTX.mod];
+    const changes = [];
+    mgmtBody.querySelectorAll('[data-key]').forEach(el => {
+      const k = el.dataset.key, nv = readOne(el), ov = mod.store[k];
+      if (String(ov) !== String(nv)) { changes.push(`${el.dataset.label}：${ov} → ${nv}`); mod.store[k] = nv; }
+    });
+    if (!changes.length) { showToast('没有需要保存的变更'); return; }
+    pushAudit(mod.audit, changes.join('；'));
+    if (mod.after) mod.after();
+    renderMgmt();
+    showToast(`已保存 ${changes.length} 项${CTX.mod === 'rules' ? ' · 下一统计周期生效' : ''}`);
+  }
+
+  // 成员 / 考勤 / 游戏币 / 时间表 / 罚款 的操作
+  mgmtBody.addEventListener('click', e => {
+    if (e.target.closest('[data-save]')) { saveSection(); return; }
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const act = b.dataset.act, id = b.dataset.id;
+    if (act === 'editMember') { const m = MEMBERS.find(x => x.id == id); m.editing = !m.editing; renderMgmt(); }
+    if (act === 'saveMember') {
+      const m = MEMBERS.find(x => x.id == id), v = document.getElementById('mname-' + id).value.trim();
+      if (!v) { showToast('昵称不能为空'); return; }
+      pushAudit('成员账号修改', `${m.name} → ${v}（资料修改）`); m.name = v; m.editing = false; renderMgmt(); showToast('成员资料已保存');
+    }
+    if (act === 'resetPwd') {
+      const m = MEMBERS.find(x => x.id == id);
+      pushAudit('成员账号修改', `${m.name}：重置密码`); showToast(`已重置 ${m.name} 的密码，下次登入需修改`);
+    }
+    if (act === 'viewRecords') { openMgmt('attendance'); }
+    if (act === 'addMember') {
+      const name = document.getElementById('newName').value.trim();
+      if (!name) { showToast('请填写昵称'); return; }
+      MEMBERS.push({ id: Date.now(), name, role: 'member', active: true, sessions: 0, coins: CURRENCY.initialBalance, editing: false });
+      pushAudit('成员账号修改', `新增成员：${name}`); renderMgmt(); showToast(`已创建 ${name}`);
+    }
+    if (act === 'approve' || act === 'reject') {
+      const p = PENDING[id]; p.status = act === 'approve' ? '已通过' : '已驳回';
+      pushAudit('考勤审核', `${p.type}（${p.member} · ${p.date}）${p.status}`); renderMgmt(); showToast(p.status);
+    }
+    if (act === 'photo') showToast('健身照片仅 Owner 可见（原型占位）');
+    if (act === 'adjustCoin') {
+      const member = document.getElementById('adjMember').value;
+      const amount = Number(document.getElementById('adjAmount').value);
+      const reason = document.getElementById('adjReason').value.trim();
+      if (!amount) { showToast('请填写数量'); return; }
+      if (!reason) { showToast('请填写原因'); return; }
+      const m = MEMBERS.find(x => x.name === member); m.coins += amount;
+      ADJ.unshift({ t: nowStr(), member, amount, reason, operator: ME });
+      pushAudit('游戏币调整', `${member} ${fmtN(amount)} MC · ${reason}`);
+      renderMgmt(); showToast(`已${amount > 0 ? '增加' : '扣除'} ${Math.abs(amount)} MC`);
+    }
+    if (act === 'addSchedule') {
+      SCHEDULE.push({ day: document.getElementById('schDay').value, time: document.getElementById('schTime').value, type: document.getElementById('schType').value });
+      pushAudit('时间表修改', `新增个人计划：周${SCHEDULE.at(-1).day} ${SCHEDULE.at(-1).time}`); renderMgmt(); showToast('已添加');
+    }
+    if (act === 'delSchedule') { const s = SCHEDULE[id]; SCHEDULE.splice(id, 1); pushAudit('时间表修改', `删除个人计划：周${s.day} ${s.time}`); renderMgmt(); }
+    if (act === 'addTeam') {
+      const name = document.getElementById('teamName').value.trim();
+      if (!name) { showToast('请填写活动名称'); return; }
+      TEAM.push({ date: document.getElementById('teamDate').value, time: document.getElementById('teamTime').value, type: document.getElementById('teamType').value, name });
+      pushAudit('时间表修改', `新增团队活动：${name}`); renderMgmt(); showToast('已添加团队活动');
+    }
+    if (act === 'delTeam') { const t = TEAM[id]; TEAM.splice(id, 1); pushAudit('时间表修改', `删除团队活动：${t.name}`); renderMgmt(); }
+  });
+
+  mgmtBody.addEventListener('change', e => {
+    const t = e.target;
+    if (t.dataset.memberActive) {
+      const m = MEMBERS.find(x => x.id == t.dataset.memberActive), old = m.active;
+      m.active = t.checked;
+      pushAudit('成员账号修改', `${m.name}：${old ? '启用' : '停用'} → ${m.active ? '启用' : '停用'}`);
+      renderMgmt(); showToast(`${m.name} 已${m.active ? '启用' : '停用'}`);
+    }
+    if (t.dataset.rest) { REST[t.dataset.rest] = t.checked; pushAudit('时间表修改', `周${t.dataset.rest} 休息日：${t.checked ? '开启' : '关闭'}`); renderMgmt(); }
+    if (t.dataset.pen !== undefined) {
+      const p = PEN_ROWS[t.dataset.pen], old = p.status; p.status = t.value;
+      pushAudit('罚款调整', `${p.member} · ${p.reason}：${old} → ${p.status}`); showToast('罚款状态已更新');
+    }
+    if (t.dataset.rec !== undefined) {
+      const r = RECORDS[t.dataset.rec], old = r.s; r.s = t.value;
+      pushAudit('考勤记录修改', `${r.m} ${r.d}：${old} → ${r.s}`); showToast('记录已修正');
+    }
+  });
+
+  // Owner 才显示 Club Management；原型角色切换（正式版删除）
+  function applyRole() {
+    document.getElementById('clubMgmt').style.display = role === 'owner' ? '' : 'none';
+    document.querySelectorAll('#roleSeg button').forEach(b => b.classList.toggle('on', b.dataset.role === role));
+    const sub = document.querySelector('#view-profile .profile-card .muted');
+    if (sub) sub.textContent = role === 'owner' ? 'Owner · 主账号' : 'Member · 力量 4 次 · 有氧 1 次 / 周';
+    if (role !== 'owner') closeMgmt();
+  }
+  document.querySelectorAll('#roleSeg button').forEach(b => b.addEventListener('click', () => {
+    role = b.dataset.role; localStorage.setItem(ROLE_KEY, role); applyRole();
+    showToast(`已切换为 ${role === 'owner' ? 'Owner' : 'Member'}（原型测试）`);
+  }));
+  document.querySelectorAll('.mg-item[data-mod]').forEach(b => b.addEventListener('click', () => openMgmt(b.dataset.mod)));
+  applyRole();
+
+  document.addEventListener('visibilitychange', applyMotion);
+  window.addEventListener('resize', () => { resize(); drawFrame(0); });
+  setInterval(() => { if (settings.theme === 'auto') refreshTheme(false); }, 60 * 1000);
+
+  // 启动
+  resize();
+  showTheme(resolveTheme(), true);
+  markChips();
+  renderGreeting();
+  renderHome();
+  applyMotion();
+  imgs[front].addEventListener('load', () => { resize(); drawFrame(0); });
+})();
+</script>
+</body>
+</html>

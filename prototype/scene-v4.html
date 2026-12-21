@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MEKA FIT CLUB · V1.1 UI 预览</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<style>
+  /* =====================================================================
+     Design Tokens（集中管理，对应 DESIGN_SYSTEM.md）
+     ===================================================================== */
+  :root {
+    --color-primary: #C4FF32;
+    --color-primary-contrast: #0A0C08;
+    --color-bg: #000000;
+    --color-text: #F5F7FA;
+    --color-text-2: #929BA8;
+    --color-blue: #7CC8FF;
+    --color-danger: #FF6B6B;
+    --color-fire: #FF8A3D;
+
+    --card-bg: rgba(16, 18, 22, 0.72);
+    --card-bg-strong: rgba(16, 18, 22, 0.86);
+    --card-border: rgba(255, 255, 255, 0.09);
+    --card-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+    --card-blur: 8px;
+    --color-gold: #FFC93C;
+    --color-gold-soft: #FFE38A;
+
+    --radius-card: 22px;
+    --radius-chip: 999px;
+    --radius-nav: 36px;
+    --page-px: 16px;
+    --gap: 12px;
+
+    --font-sans: "Inter", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+
+    --ease: cubic-bezier(0.2, 0, 0, 1);
+    --dur-fast: 120ms;
+    --dur-base: 220ms;
+
+    --app-w: min(100vw, 430px);
+    --scene-h: calc(var(--app-w) * 1.7949);   /* 936 : 1680 原始比例 */
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--color-bg); }
+  body {
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+  /* ===================== App 外框 ===================== */
+  .app {
+    position: relative; max-width: 430px; margin: 0 auto;
+    min-height: 100vh; background: var(--color-bg); overflow: hidden;
+  }
+
+  /* ===================== BackgroundScene（沿用 v2，不改） ===================== */
+  .scene {
+    position: absolute; top: 0; left: 0; width: 100%;
+    aspect-ratio: 936 / 1680; background: #000; overflow: hidden; pointer-events: none; z-index: 0;
+  }
+  .scene img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: fill; user-select: none; -webkit-user-drag: none;
+    transition: opacity var(--fade, 600ms) ease;
+  }
+  .scene img.hidden { opacity: 0; }
+  .l2 { position: absolute; inset: 0; background: rgba(20,28,38,0); transition: background 600ms ease; }
+  .scene.rainy .l2 { background: rgba(20,28,38,.12); }
+  .scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .l4 {
+    position: absolute; left: 0; right: 0; top: 6%; height: 40%;
+    background: linear-gradient(105deg, transparent 20%, var(--light-color, rgba(255,240,200,.5)) 40%, transparent 60%);
+    mix-blend-mode: screen; opacity: var(--light-opacity, .12);
+    animation: sweep 16s ease-in-out infinite alternate; will-change: transform, opacity;
+  }
+  @keyframes sweep { from { transform: translateX(-12%); } to { transform: translateX(12%); } }
+  .scene:not(.anim) .l4 { animation: none; }
+  .scene.nolight .l4 { display: none; }
+  .l5 {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 32%;
+    background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.7) 55%, #000 100%);
+  }
+  .l6top { position: absolute; left: 0; right: 0; top: 0; height: 22%; background: linear-gradient(180deg, rgba(0,0,0,.6) 0%, rgba(0,0,0,0) 100%); }
+
+  /* ===================== 视图 ===================== */
+  .view { position: relative; z-index: 2; display: none; padding-bottom: 150px; animation: viewIn var(--dur-base) var(--ease); }
+  .view.active { display: block; }
+  @keyframes viewIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* ===================== 顶部 ===================== */
+  .topbar { padding: calc(env(safe-area-inset-top) + 18px) var(--page-px) 0; }
+  .top-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .me { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .avatar {
+    width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
+    display: grid; place-items: center; font-weight: 700; font-size: 17px;
+    background: linear-gradient(135deg, #1F2630, #2E3744); color: var(--color-primary);
+    border: 2px solid rgba(196,255,50,.55);
+  }
+  .date { font-size: 12px; color: var(--color-text-2); letter-spacing: .02em; }
+  .greet { font-size: 20px; font-weight: 700; text-shadow: 0 2px 10px rgba(0,0,0,.6); white-space: nowrap; }
+  .icon-btn {
+    position: relative; width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+    display: grid; place-items: center; background: var(--card-bg); color: var(--color-text);
+    border: 1px solid var(--card-border); -webkit-backdrop-filter: blur(var(--card-blur)); backdrop-filter: blur(var(--card-blur));
+    transition: transform var(--dur-fast) var(--ease);
+  }
+  .icon-btn:active { transform: scale(.94); }
+  .icon-btn .dot { position: absolute; top: 9px; right: 10px; width: 8px; height: 8px; border-radius: 50%; background: var(--color-primary); box-shadow: 0 0 0 2px #000; }
+  .status-row { display: flex; gap: 8px; margin-top: 14px; overflow-x: auto; scrollbar-width: none; }
+  .status-row::-webkit-scrollbar { display: none; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+    height: 32px; padding: 0 12px; border-radius: var(--radius-chip);
+    background: var(--card-bg); border: 1px solid var(--card-border);
+    -webkit-backdrop-filter: blur(var(--card-blur)); backdrop-filter: blur(var(--card-blur));
+    font-size: 13px; color: var(--color-text-2);
+  }
+  .pill b { color: var(--color-text); font-weight: 600; }
+  .pill svg.i { width: 15px; height: 15px; }
+  .pill.fire svg.i { color: var(--color-fire); }
+  .pill.fire b { color: var(--color-fire); }
+
+  /* ===================== Scene Display（独立区域，未来放角色） ===================== */
+  .scene-display {
+    position: relative; height: calc(var(--scene-h) * 0.34); min-height: 150px; margin-top: 4px;
+    /* 预留：角色立绘、待机动画挂载点 */
+    /* data-slot="character" */
+  }
+
+  /* ===================== 内容卡片 ===================== */
+  .content { padding: 0 var(--page-px); display: flex; flex-direction: column; gap: var(--gap); }
+  .glass {
+    background: var(--card-bg);
+    -webkit-backdrop-filter: blur(var(--card-blur)) saturate(120%); backdrop-filter: blur(var(--card-blur)) saturate(120%);
+    border: 1px solid var(--card-border); border-radius: var(--radius-card);
+    box-shadow: var(--card-shadow); padding: 16px;
+  }
+  .lowfx .glass, .lowfx .pill, .lowfx .icon-btn, .lowfx .floating-nav { background: var(--card-bg-strong); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .eyebrow { font-size: 12px; color: var(--color-text-2); letter-spacing: .04em; }
+  .card-title { font-size: 16px; font-weight: 700; }
+  .muted { color: var(--color-text-2); }
+
+  /* 今日训练卡片（紧凑） */
+  .train { display: flex; flex-direction: column; gap: 10px; padding: 14px; }
+  .train-head { display: flex; align-items: center; justify-content: space-between; }
+  .train-type { display: flex; align-items: center; gap: 10px; }
+  .train-icon {
+    width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+    background: rgba(196,255,50,.12); color: var(--color-primary); border: 1px solid rgba(196,255,50,.25);
+  }
+  .train-name { font-size: 18px; font-weight: 700; }
+  .tag { font-size: 12px; padding: 4px 9px; border-radius: var(--radius-chip); background: rgba(255,255,255,.07); color: var(--color-text-2); white-space: nowrap; }
+  .train-meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .meta-cell { background: rgba(255,255,255,.04); border-radius: 12px; padding: 6px 8px; }
+  .meta-cell .k { font-size: 11px; color: var(--color-text-2); display: flex; align-items: center; gap: 4px; }
+  .meta-cell .v { font-size: 14px; font-weight: 600; margin-top: 2px; }
+  .btn-primary {
+    width: 100%; min-height: 44px; border: 0; border-radius: 14px;
+    background: var(--color-primary); color: var(--color-primary-contrast);
+    font: inherit; font-size: 16px; font-weight: 700; letter-spacing: .01em;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: transform var(--dur-fast) var(--ease), filter var(--dur-fast) var(--ease);
+  }
+  .btn-primary:active { transform: scale(.98); filter: brightness(.94); }
+
+  /* 双圆环 */
+  .rings-card { display: flex; flex-direction: column; gap: 14px; }
+  .rings-head { display: flex; align-items: baseline; justify-content: space-between; }
+  .rings { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .ring-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .ring { position: relative; width: 112px; height: 112px; }
+  .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring .track { fill: none; stroke: rgba(255,255,255,.08); stroke-width: 9; }
+  .ring .bar { fill: none; stroke-width: 9; stroke-linecap: round; transition: stroke-dashoffset 900ms var(--ease); }
+  .ring .bar.strength { stroke: var(--color-primary); }
+  .ring .bar.cardio { stroke: var(--color-blue); }
+  .ring .center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .ring .num { font-size: 22px; font-weight: 800; line-height: 1; }
+  .ring .num small { font-size: 13px; color: var(--color-text-2); font-weight: 600; }
+  .ring-label { font-size: 13px; color: var(--color-text-2); }
+  .ring-label b { color: var(--color-text); font-weight: 600; }
+  .overall { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--card-border); }
+  .overall .big { font-size: 24px; font-weight: 800; }
+  .overall .big span { color: var(--color-primary); }
+
+  /* 三个数据卡 */
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); }
+  .stat {
+    padding: 12px; border-radius: var(--radius-card); min-width: 0;
+    background: var(--card-bg); border: 1px solid var(--card-border); box-shadow: var(--card-shadow);
+    -webkit-backdrop-filter: blur(var(--card-blur)); backdrop-filter: blur(var(--card-blur));
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .stat .ico { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: rgba(255,255,255,.06); }
+  .stat .ico svg.i { width: 17px; height: 17px; }
+  .stat .val { font-size: 20px; font-weight: 800; line-height: 1.1; white-space: nowrap; }
+  .stat .lab { font-size: 11px; color: var(--color-text-2); line-height: 1.3; }
+  .stat.streak .ico { color: var(--color-fire); }
+  .stat.rank .ico { color: var(--color-primary); }
+  .stat.coin .ico { color: var(--color-blue); }
+  .stat.coin .val.neg { color: var(--color-danger); }
+
+  /* 团队进度 */
+  .team { display: flex; flex-direction: column; gap: 10px; }
+  .team-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .team-head .nums { font-size: 14px; color: var(--color-text-2); }
+  .team-head .nums b { color: var(--color-text); font-weight: 700; }
+  .progress { height: 10px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; }
+  .progress > span { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--color-blue), var(--color-primary)); transition: width 900ms var(--ease); }
+  .team-foot { display: flex; justify-content: space-between; font-size: 12px; color: var(--color-text-2); }
+
+  /* ===================== 设置页（Profile） ===================== */
+  .page-head { padding: calc(env(safe-area-inset-top) + 18px) var(--page-px) 0; }
+  .page-title { font-size: 26px; font-weight: 800; }
+  .profile-card { display: flex; align-items: center; gap: 14px; }
+  .profile-card .avatar { width: 56px; height: 56px; font-size: 22px; }
+  .list { display: flex; flex-direction: column; }
+  .list-item { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--card-border); font-size: 15px; color: var(--color-text); }
+  .list-item:last-child { border-bottom: 0; }
+  .list-item .r { color: var(--color-text-2); display: flex; align-items: center; gap: 6px; font-size: 14px; }
+  .section-title { font-size: 13px; color: var(--color-text-2); margin: 4px 2px 8px; letter-spacing: .03em; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    min-height: 36px; padding: 0 14px; border-radius: var(--radius-chip); font: inherit; font-size: 13px;
+    background: rgba(255,255,255,.06); color: var(--color-text-2); border: 1px solid transparent;
+    transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  }
+  .chip.on { background: rgba(196,255,50,.14); color: var(--color-primary); border-color: rgba(196,255,50,.45); font-weight: 600; }
+  .setting-group + .setting-group { margin-top: 16px; }
+  .info { font-size: 12px; color: var(--color-text-2); line-height: 1.6; }
+  .info b { color: var(--color-text); font-weight: 600; }
+
+  .placeholder { text-align: center; padding: 40px 16px; color: var(--color-text-2); }
+  .placeholder h2 { color: var(--color-text); font-size: 20px; margin-bottom: 8px; }
+
+  /* ===================== 顶部操作区 + 游戏币胶囊 ===================== */
+  .top-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .wallet-pill {
+    height: 40px; padding: 0 12px 0 6px; border-radius: var(--radius-chip); font: inherit;
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(16,18,22,.55); border: 1px solid rgba(255,201,60,.22); color: var(--color-gold);
+    -webkit-backdrop-filter: blur(var(--card-blur)); backdrop-filter: blur(var(--card-blur));
+    transition: transform var(--dur-fast) var(--ease);
+  }
+  .wallet-pill:active { transform: scale(.96); }
+  .wallet-pill .coin-ico {
+    width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+    background: radial-gradient(circle at 35% 30%, #FFE38A, #C98F12); color: #3B2A03;
+  }
+  .wallet-pill .coin-ico svg.i { width: 15px; height: 15px; stroke-width: 2.4; }
+  .wallet-pill .amt { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--color-gold-soft); white-space: nowrap; }
+  @media (max-width: 359px) { .wallet-pill .amt { font-size: 13px; } .wallet-pill { padding-right: 9px; } }
+
+  /* ===================== 游戏币钱包 Bottom Sheet ===================== */
+  .sheet-mask {
+    position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,.55);
+    opacity: 0; pointer-events: none; transition: opacity var(--dur-base) var(--ease);
+  }
+  .sheet-mask.open { opacity: 1; pointer-events: auto; }
+  .sheet {
+    position: fixed; z-index: 71; left: 50%; bottom: 0; width: min(100vw, 430px);
+    max-height: 84vh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    transform: translate(-50%, 102%); transition: transform 280ms var(--ease);
+    background: rgba(12,14,18,.96); border: 1px solid var(--card-border); border-bottom: 0;
+    border-radius: 24px 24px 0 0; padding: 10px 16px calc(24px + env(safe-area-inset-bottom));
+    box-shadow: 0 -12px 40px rgba(0,0,0,.5);
+  }
+  .sheet.open { transform: translate(-50%, 0); }
+  .grab { width: 40px; height: 4px; border-radius: 999px; background: rgba(255,255,255,.18); margin: 0 auto 12px; }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .close-btn { min-height: 34px; padding: 0 12px; border-radius: var(--radius-chip); border: 1px solid var(--card-border); background: rgba(255,255,255,.05); color: var(--color-text-2); font: inherit; font-size: 13px; }
+  .balance-card { text-align: center; padding: 16px 12px; border-radius: 18px; background: rgba(255,201,60,.07); border: 1px solid rgba(255,201,60,.18); }
+  .balance-card .bal { display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 34px; font-weight: 800; color: var(--color-gold); font-variant-numeric: tabular-nums; }
+  .balance-card .bal .coin-ico { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #FFE38A, #C98F12); color: #3B2A03; }
+  .balance-card .bal .coin-ico svg.i { width: 17px; height: 17px; stroke-width: 2.4; }
+  .flow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .flow .cell { padding: 12px; border-radius: 16px; background: rgba(255,255,255,.04); border: 1px solid var(--card-border); }
+  .flow .cell .k { font-size: 12px; color: var(--color-text-2); }
+  .flow .cell .v { font-size: 20px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .flow .cell .v.plus { color: var(--color-primary); }
+  .flow .cell .v.minus { color: var(--color-danger); }
+  .net-note { font-size: 12px; color: var(--color-text-2); margin-top: 8px; text-align: center; }
+  .net-note b { color: var(--color-text); font-weight: 600; }
+  .tx-title { font-size: 14px; font-weight: 700; margin: 18px 0 6px; }
+  .tx-list { list-style: none; }
+  .tx { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--card-border); }
+  .tx:last-child { border-bottom: 0; }
+  .tx .why { font-size: 14px; font-weight: 600; }
+  .tx .date { font-size: 12px; color: var(--color-text-2); margin-top: 2px; }
+  .tx .amt { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tx .amt.plus { color: var(--color-primary); }
+  .tx .amt.minus { color: var(--color-danger); }
+
+  /* ===================== 悬浮式底部导航 ===================== */
+  .floating-nav {
+    position: fixed; z-index: 50; left: 50%; transform: translateX(-50%);
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    width: min(calc(min(100vw, 430px) - 32px), 398px); height: 64px;
+    border-radius: var(--radius-nav);
+    display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
+    background: rgba(14, 16, 20, 0.62);
+    -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%);
+    border: 1px solid rgba(255,255,255,.10);
+    box-shadow: 0 14px 34px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.05);
+  }
+  .nav-item {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    height: 100%; background: none; border: 0; font: inherit; font-size: 10.5px; color: var(--color-text-2);
+    transition: transform var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  }
+  .nav-item:active { transform: scale(.94); }
+  .nav-item.on { color: var(--color-primary); }
+  .nav-item svg.i { width: 22px; height: 22px; }
+  .nav-item.checkin { color: var(--color-primary-contrast); }
+  .fab {
+    width: 56px; height: 56px; border-radius: 50%; margin-top: -26px;
+    display: grid; place-items: center; background: var(--color-primary); color: var(--color-primary-contrast);
+    box-shadow: 0 6px 16px rgba(196,255,50,.22), 0 0 0 4px rgba(0,0,0,.55);
+    transition: transform var(--dur-fast) var(--ease);
+  }
+  .fab svg.i { width: 26px; height: 26px; stroke-width: 2.4; }
+  .nav-item.checkin:active .fab, .fab:active { transform: scale(.94); }
+  .nav-item.checkin.on .fab { box-shadow: 0 6px 16px rgba(196,255,50,.3), 0 0 0 4px rgba(0,0,0,.55); }
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- ===================== BackgroundScene（挂载一次，不随视图重新加载） ===================== -->
+  <div class="scene" id="scene" aria-hidden="true">
+    <img id="imgA" src="../public/assets/backgrounds/gym/gym-morning.webp" alt="">
+    <img id="imgB" class="hidden" src="" alt="">
+    <div class="l2"></div>
+    <canvas id="rain"></canvas>
+    <div class="l4"></div>
+    <div class="l5"></div>
+    <div class="l6top"></div>
+  </div>
+
+  <!-- ===================== 首页 ===================== -->
+  <div class="view active" id="view-home">
+    <header class="topbar">
+      <div class="top-row">
+        <div class="me">
+          <div class="avatar" aria-hidden="true">阿</div>
+          <div style="min-width:0;">
+            <div class="date" id="dateText"></div>
+            <div class="greet" id="greet">你好，阿明</div>
+          </div>
+        </div>
+        <div class="top-actions">
+        <button class="wallet-pill" id="walletBtn" aria-label="游戏币钱包，余额 2800">
+          <span class="coin-ico"><svg class="i" viewBox="0 0 24 24"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg></span>
+          <span class="amt" id="walletAmt">2,800</span>
+        </button>
+        <button class="icon-btn" aria-label="通知">
+          <svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <span class="dot"></span>
+        </button>
+        </div>
+      </div>
+      <div class="status-row">
+        <span class="pill"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><b id="pillTheme">下午</b></span>
+        <span class="pill"><svg class="i" viewBox="0 0 24 24" id="pillWeatherIcon"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 14v6M8 14v6M12 16v6"/></svg><b id="pillWeather">晴天</b></span>
+        <span class="pill fire"><svg class="i" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg><b id="pillStreak">连续达标 3 周</b></span>
+      </div>
+    </header>
+
+    <!-- Scene Display：独立的场景展示区，响应式高度，未来放角色 -->
+    <section class="scene-display" id="sceneDisplay" aria-label="场景展示区"></section>
+
+    <div class="content">
+      <!-- 今日训练 -->
+      <section class="glass train">
+        <div class="train-head">
+          <div class="eyebrow">今日训练</div>
+        </div>
+        <div class="train-type">
+          <div class="train-icon"><svg class="i" viewBox="0 0 24 24"><path d="M14.4 14.4 9.6 9.6"/><path d="M18.66 21.49a2 2 0 1 1-2.83-2.83l-1.77 1.77a2 2 0 1 1-2.83-2.83l6.36-6.36a2 2 0 1 1 2.83 2.83l-1.77 1.77a2 2 0 1 1 2.83 2.83z"/><path d="M6.4 12.77a2 2 0 1 1-2.83-2.83l1.77-1.77a2 2 0 1 1-2.83-2.83l6.36-6.36a2 2 0 1 1 2.83 2.83l-1.77 1.77a2 2 0 1 1 2.83 2.83z"/></svg></div>
+          <div>
+            <div class="train-name">力量训练</div>
+            <div class="muted" style="font-size:12px;">胸 · 背 · 核心</div>
+          </div>
+        </div>
+        <div class="train-meta">
+          <div class="meta-cell"><div class="k"><svg class="i" viewBox="0 0 24 24" style="width:12px;height:12px;"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>时间</div><div class="v">19:00</div></div>
+          <div class="meta-cell"><div class="k"><svg class="i" viewBox="0 0 24 24" style="width:12px;height:12px;"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg>时长</div><div class="v">约 60 分钟</div></div>
+          <div class="meta-cell"><div class="k"><svg class="i" viewBox="0 0 24 24" style="width:12px;height:12px;"><path d="M6.5 6.5h11M6.5 17.5h11M4 9v6M20 9v6M2 11v2M22 11v2"/></svg>部位</div><div class="v">胸 · 背</div></div>
+        </div>
+        <button class="btn-primary" id="btnStart">
+          <svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px;"><path d="M5 3l14 9-14 9V3z" fill="currentColor" stroke="none"/></svg>
+          开始训练
+        </button>
+      </section>
+
+      <!-- 双圆环 -->
+      <section class="glass rings-card">
+        <div class="rings-head">
+          <div class="card-title">本周训练进度</div>
+          <div class="muted" style="font-size:12px;">周一至周日</div>
+        </div>
+        <div class="rings">
+          <div class="ring-wrap">
+            <div class="ring">
+              <svg viewBox="0 0 120 120">
+                <circle class="track" cx="60" cy="60" r="50"/>
+                <circle class="bar strength" id="ringStrength" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+              </svg>
+              <div class="center"><div class="num" id="numStrength">0<small>/4</small></div></div>
+            </div>
+            <div class="ring-label"><b>力量训练</b> · 目标 4 次</div>
+          </div>
+          <div class="ring-wrap">
+            <div class="ring">
+              <svg viewBox="0 0 120 120">
+                <circle class="track" cx="60" cy="60" r="50"/>
+                <circle class="bar cardio" id="ringCardio" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+              </svg>
+              <div class="center"><div class="num" id="numCardio">0<small>/1</small></div></div>
+            </div>
+            <div class="ring-label"><b>有氧训练</b> · 目标 1 次</div>
+          </div>
+        </div>
+        <div class="overall">
+          <span class="muted" style="font-size:13px;">本周整体完成率</span>
+          <span class="big"><span id="overallRate">0%</span></span>
+        </div>
+      </section>
+
+      <!-- 三个个人数据卡 -->
+      <section class="stats">
+        <div class="stat streak">
+          <div class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></div>
+          <div class="val" id="statStreak">3 周</div>
+          <div class="lab">连续达标</div>
+        </div>
+        <div class="stat rank">
+          <div class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></div>
+          <div class="val" id="statRank">第 2 名</div>
+          <div class="lab">本周排行 · 共 6 人</div>
+        </div>
+        <div class="stat coin">
+          <div class="ico"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 0c0 2.5-5 2.5-5 5a2.5 2.5 0 0 0 5 0"/><path d="M12 6v1.5M12 16.5V18"/></svg></div>
+          <div class="val neg" id="statCoin">-200</div>
+          <div class="lab">本月游戏币变动</div>
+        </div>
+      </section>
+
+      <!-- 团队进度 -->
+      <section class="glass team">
+        <div class="team-head">
+          <div class="card-title">团队本周目标</div>
+          <div class="nums"><b id="teamDone">18</b> / <span id="teamTarget">24</span> 次</div>
+        </div>
+        <div class="progress"><span id="teamBar"></span></div>
+        <div class="team-foot">
+          <span>已完成 <b id="teamDone2" style="color:var(--color-text)">18</b> 次</span>
+          <span>还差 <b id="teamLeft" style="color:var(--color-primary)">6</b> 次达成目标</span>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ===================== Profile（含 Appearance & Scene Settings） ===================== -->
+  <div class="view" id="view-profile">
+    <div class="page-head"><div class="page-title">个人中心</div></div>
+    <div style="padding: 16px var(--page-px) 0; display:flex; flex-direction:column; gap: var(--gap);">
+      <section class="glass profile-card">
+        <div class="avatar">阿</div>
+        <div>
+          <div class="card-title">阿明</div>
+          <div class="muted" style="font-size:13px;">力量 4 次 · 有氧 1 次 / 周</div>
+        </div>
+      </section>
+
+      <section class="glass">
+        <div class="section-title" style="margin-top:0;">Appearance &amp; Scene Settings</div>
+        <div class="setting-group">
+          <div class="muted" style="font-size:12px;margin-bottom:8px;">时间主题</div>
+          <div class="chips" data-group="theme">
+            <button class="chip" data-value="auto">Auto</button>
+            <button class="chip" data-value="morning">Morning</button>
+            <button class="chip" data-value="afternoon">Afternoon</button>
+            <button class="chip" data-value="sunset">Sunset</button>
+            <button class="chip" data-value="night">Night</button>
+          </div>
+        </div>
+        <div class="setting-group">
+          <div class="muted" style="font-size:12px;margin-bottom:8px;">天气</div>
+          <div class="chips" data-group="weather">
+            <button class="chip" data-value="sunny">Sunny</button>
+            <button class="chip" data-value="rainy">Rainy</button>
+          </div>
+        </div>
+        <div class="setting-group">
+          <div class="muted" style="font-size:12px;margin-bottom:8px;">动效</div>
+          <div class="chips" data-group="motion">
+            <button class="chip" data-value="animated">Animated</button>
+            <button class="chip" data-value="static">Static</button>
+            <button class="chip" data-value="off">Off</button>
+          </div>
+        </div>
+        <div class="info" id="sceneStatus" style="margin-top:14px;"></div>
+      </section>
+
+      <section class="glass">
+        <div class="list">
+          <div class="list-item"><span>我的游戏币记录</span><span class="r">›</span></div>
+          <div class="list-item"><span>历史打卡</span><span class="r">›</span></div>
+          <div class="list-item"><span>申请记录</span><span class="r">›</span></div>
+          <div class="list-item"><span>修改密码</span><span class="r">›</span></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ===================== 其他页面占位（V1.1 只做首页与设置） ===================== -->
+  <div class="view" id="view-schedule"><div class="placeholder"><h2>Schedule</h2>时间表页面（下一轮设计）</div></div>
+  <div class="view" id="view-checkin"><div class="placeholder"><h2>Check-in</h2>打卡页面（下一轮设计）</div></div>
+  <div class="view" id="view-ranking"><div class="placeholder"><h2>Ranking</h2>排行榜页面（下一轮设计）</div></div>
+
+</div>
+
+<!-- ===================== 游戏币钱包 Bottom Sheet（模拟数据，未接数据库） ===================== -->
+<div class="sheet-mask" id="sheetMask"></div>
+<section class="sheet" id="wallet" role="dialog" aria-modal="true" aria-label="游戏币钱包">
+  <div class="grab"></div>
+  <div class="sheet-head">
+    <div class="card-title">游戏币钱包</div>
+    <button class="close-btn" id="walletClose">关闭</button>
+  </div>
+  <div class="balance-card">
+    <div class="eyebrow">当前余额</div>
+    <div class="bal"><span class="coin-ico"><svg class="i" viewBox="0 0 24 24"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg></span><span id="walletBig">2,800</span></div>
+  </div>
+  <div class="flow">
+    <div class="cell"><div class="k">本月获得</div><div class="v plus" id="monthIn">+300</div></div>
+    <div class="cell"><div class="k">本月扣除</div><div class="v minus" id="monthOut">-500</div></div>
+  </div>
+  <div class="net-note">本月净变动 <b id="monthNet">-200</b>（获得 + 扣除，仅用于本月统计，不等于余额）</div>
+  <div class="tx-title">交易记录</div>
+  <ul class="tx-list" id="txList"></ul>
+</section>
+
+<!-- ===================== 悬浮式底部导航（不在 .app 内，固定于屏幕） ===================== -->
+<nav class="floating-nav" id="nav" aria-label="主导航">
+  <button class="nav-item on" data-view="home">
+    <svg class="i" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .71-1.53l7-6a2 2 0 0 1 2.58 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+    <span>Home</span>
+  </button>
+  <button class="nav-item" data-view="schedule">
+    <svg class="i" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+    <span>Schedule</span>
+  </button>
+  <button class="nav-item checkin" data-view="checkin" aria-label="Check-in">
+    <span class="fab"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></span>
+  </button>
+  <button class="nav-item" data-view="ranking">
+    <svg class="i" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+    <span>Ranking</span>
+  </button>
+  <button class="nav-item" data-view="profile">
+    <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg>
+    <span>Profile</span>
+  </button>
+</nav>
+
+<script>
+(() => {
+  // =====================================================================
+  // CONFIG（背景参数，沿用 v2，不改动）
+  // =====================================================================
+  const CONFIG = {
+    source: { width: 936, height: 1680 },
+    basePath: '../public/assets/backgrounds/gym/',
+    images: { morning: 'gym-morning.webp', afternoon: 'gym-afternoon.webp', sunset: 'gym-sunset.webp', night: 'gym-night.webp' },
+    themeNames: { morning: '早晨', afternoon: '下午', sunset: '黄昏', night: '深夜' },
+    timeRanges: [
+      { theme: 'morning',   from: 6,  to: 12 },
+      { theme: 'afternoon', from: 12, to: 18 },
+      { theme: 'sunset',    from: 18, to: 20 },
+      { theme: 'night',     from: 20, to: 6  },
+    ],
+    transitionMs: 600,
+    windowMask: [
+      { x0: 0,   y0: 160, x1: 158, y1: 540 },
+      { x0: 185, y0: 180, x1: 478, y1: 700 },
+      { x0: 500, y0: 225, x1: 660, y1: 700 },
+      { x0: 660, y0: 225, x1: 715, y1: 390 },
+      { x0: 745, y0: 255, x1: 893, y1: 390 },
+    ],
+    rain: {
+      density: 90, speedY: [420, 620], slant: 0.18, length: [12, 20],
+      color: 'rgba(215,230,245,0.55)', lineWidth: 1, maxFps: 30,
+    },
+    windowTint: 'rgba(40,52,66,0.30)',
+    lighting: {
+      morning:   { color: 'rgba(255,214,150,.55)', opacity: .14 },
+      afternoon: { color: 'rgba(255,255,240,.50)', opacity: .10 },
+      sunset:    { color: 'rgba(255,150,100,.60)', opacity: .18 },
+      night:     { color: 'rgba(150,190,255,.40)', opacity: .10 },
+    },
+  };
+  const KEY = 'meka.scene.v2';   // 沿用 v2 的存储键，保证设置不丢失
+
+  // =====================================================================
+  // 业务数据（占位，将来来自数据库）
+  // =====================================================================
+  const DATA = {
+    strength: { done: 3, target: 4 },
+    cardio:   { done: 0, target: 1 },
+    streakWeeks: 3,
+    rank: 2, rankTotal: 6,
+    monthCoins: -200,
+    team: { done: 18, target: 24 },
+  };
+
+  // =====================================================================
+  // SceneSettings（持久化）
+  // =====================================================================
+  const defaults = {
+    theme: 'auto', weather: 'sunny',
+    motion: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'static' : 'animated',
+  };
+  let settings = { ...defaults, ...(JSON.parse(localStorage.getItem(KEY) || '{}')) };
+  const save = () => localStorage.setItem(KEY, JSON.stringify(settings));
+
+  const scene = document.getElementById('scene');
+  const app = document.getElementById('app');
+  const canvas = document.getElementById('rain');
+  const ctx = canvas.getContext('2d');
+  const imgs = [document.getElementById('imgA'), document.getElementById('imgB')];
+  let front = 0, currentTheme = null, scale = 1, drops = [];
+  let rafId = null, lastT = 0, acc = 0;
+  const lowPower = (navigator.hardwareConcurrency || 8) <= 4;
+
+  // =====================================================================
+  // ThemeController（Asia/Kuala_Lumpur）
+  // =====================================================================
+  function hourInKL() {
+    const h = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kuala_Lumpur', hour: '2-digit', hour12: false }).format(new Date());
+    return parseInt(h, 10) % 24;
+  }
+  function themeByTime(hour) {
+    for (const r of CONFIG.timeRanges) {
+      const inside = r.from < r.to ? (hour >= r.from && hour < r.to) : (hour >= r.from || hour < r.to);
+      if (inside) return r.theme;
+    }
+    return 'morning';
+  }
+  const resolveTheme = () => settings.theme === 'auto' ? themeByTime(hourInKL()) : settings.theme;
+
+  for (const f of Object.values(CONFIG.images)) { const i = new Image(); i.src = CONFIG.basePath + f; }
+
+  function showTheme(theme, instant) {
+    if (theme === currentTheme) return;
+    currentTheme = theme;
+    const next = 1 - front;
+    imgs[next].src = CONFIG.basePath + CONFIG.images[theme];
+    scene.style.setProperty('--fade', (instant ? 0 : CONFIG.transitionMs) + 'ms');
+    imgs[next].classList.remove('hidden');
+    imgs[front].classList.add('hidden');
+    front = next;
+    const l = CONFIG.lighting[theme];
+    scene.style.setProperty('--light-color', l.color);
+    scene.style.setProperty('--light-opacity', l.opacity);
+  }
+
+  // =====================================================================
+  // WindowMask + RainCanvas（沿用 v2）
+  // =====================================================================
+  function maskPath() {
+    const p = new Path2D();
+    for (const r of CONFIG.windowMask) p.rect(r.x0 * scale, r.y0 * scale, (r.x1 - r.x0) * scale, (r.y1 - r.y0) * scale);
+    return p;
+  }
+  function newDrop(initial) {
+    const R = CONFIG.rain;
+    return { x: Math.random() * CONFIG.source.width, y: initial ? Math.random() * CONFIG.source.height : -30,
+             len: R.length[0] + Math.random() * (R.length[1] - R.length[0]),
+             speed: R.speedY[0] + Math.random() * (R.speedY[1] - R.speedY[0]) };
+  }
+  function resize() {
+    const w = scene.clientWidth, h = scene.clientHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    scale = w / CONFIG.source.width;
+    drops = Array.from({ length: Math.min(CONFIG.rain.density, 100) }, () => newDrop(true));
+  }
+  function drawFrame(dt) {
+    const w = scene.clientWidth, h = scene.clientHeight;
+    ctx.clearRect(0, 0, w, h);
+    if (settings.weather !== 'rainy' || settings.motion === 'off') return;
+    ctx.save();
+    ctx.clip(maskPath());
+    ctx.fillStyle = CONFIG.windowTint;
+    ctx.fillRect(0, 0, w, h);
+    const R = CONFIG.rain;
+    ctx.strokeStyle = R.color; ctx.lineWidth = R.lineWidth;
+    ctx.beginPath();
+    for (const d of drops) {
+      if (dt > 0) {
+        d.y += d.speed * dt / 1000;
+        d.x -= d.speed * R.slant * dt / 1000;
+        if (d.y > CONFIG.source.height || d.x < -20) Object.assign(d, newDrop(false), { x: Math.random() * CONFIG.source.width });
+      }
+      const x = d.x * scale, y = d.y * scale, l = d.len * scale;
+      ctx.moveTo(x, y); ctx.lineTo(x + R.slant * l, y + l);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+  function loop(now) {
+    rafId = requestAnimationFrame(loop);
+    const dt = now - lastT; lastT = now;
+    acc += dt;
+    if (acc < 1000 / CONFIG.rain.maxFps) return;
+    acc = 0;
+    drawFrame(Math.min(dt, 100));
+  }
+
+  // =====================================================================
+  // 应用动效与天气（只改类名与循环状态）
+  // =====================================================================
+  const THEME_ZH = CONFIG.themeNames;
+  function applyMotion() {
+    const m = settings.motion;
+    const animate = m === 'animated' && !document.hidden && !lowPower;
+    scene.classList.toggle('anim', animate);
+    scene.classList.toggle('nolight', m === 'off');
+    scene.classList.toggle('rainy', settings.weather === 'rainy' && m !== 'off');
+    app.classList.toggle('lowfx', lowPower);
+
+    if (settings.weather === 'rainy' && m === 'animated' && !document.hidden && !lowPower) {
+      if (!rafId) { lastT = performance.now(); acc = 0; rafId = requestAnimationFrame(loop); }
+    } else {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      drawFrame(0);
+    }
+
+    // 首页状态胶囊
+    document.getElementById('pillTheme').textContent = THEME_ZH[currentTheme] || '';
+    document.getElementById('pillWeather').textContent = settings.weather === 'rainy' ? '雨天' : '晴天';
+    document.getElementById('pillWeatherIcon').innerHTML = settings.weather === 'rainy'
+      ? '<path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 14v6M8 14v6M12 16v6"/>'
+      : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>';
+
+    // 设置页状态文字
+    const eff = m === 'off' ? '关闭（仅静态背景）' : m === 'static' ? '静态' : (lowPower ? '动效（低性能设备，已降级为静态）' : '动效');
+    document.getElementById('sceneStatus').innerHTML =
+      `当前：<b>${THEME_ZH[currentTheme] || ''}</b> · 天气 <b>${settings.weather === 'rainy' ? '雨天' : '晴天'}</b> · 动效 <b>${eff}</b>` +
+      (settings.theme === 'auto' ? `<br>自动模式：马来西亚时间 ${String(hourInKL()).padStart(2, '0')}:00` : '');
+  }
+  function refreshTheme(instant) { showTheme(resolveTheme(), instant); applyMotion(); }
+
+  // 设置页芯片
+  function markChips() {
+    document.querySelectorAll('.chips').forEach(group => {
+      const g = group.dataset.group;
+      group.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', settings[g] === c.dataset.value));
+    });
+  }
+  document.querySelectorAll('.chips').forEach(group => {
+    group.addEventListener('click', e => {
+      const b = e.target.closest('.chip'); if (!b) return;
+      settings[group.dataset.group] = b.dataset.value;
+      save(); markChips();
+      if (group.dataset.group === 'theme') refreshTheme(false); else applyMotion();
+    });
+  });
+
+  // =====================================================================
+  // 首页数据与双圆环（完成率按真实目标计算，每类别封顶到目标）
+  // =====================================================================
+  const C = 2 * Math.PI * 50;                      // 圆周长（r=50）
+  function renderHome() {
+    const s = DATA.strength, c = DATA.cardio;
+    const sDone = Math.min(s.done, s.target), cDone = Math.min(c.done, c.target);
+    const overall = Math.round((sDone + cDone) / (s.target + c.target) * 100);
+
+    document.getElementById('numStrength').innerHTML = `${s.done}<small>/${s.target}</small>`;
+    document.getElementById('numCardio').innerHTML = `${c.done}<small>/${c.target}</small>`;
+    document.getElementById('overallRate').textContent = overall + '%';
+
+    // 圆环从 0 动画到目标值
+    const ringS = document.getElementById('ringStrength'), ringC = document.getElementById('ringCardio');
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      ringS.style.strokeDashoffset = C * (1 - sDone / s.target);
+      ringC.style.strokeDashoffset = C * (1 - cDone / c.target);
+      // 进度为 0 时不显示圆头小点
+      ringS.style.strokeLinecap = sDone > 0 ? 'round' : 'butt';
+      ringC.style.strokeLinecap = cDone > 0 ? 'round' : 'butt';
+    }));
+
+    document.getElementById('statStreak').textContent = DATA.streakWeeks + ' 周';
+    document.getElementById('pillStreak').textContent = `连续达标 ${DATA.streakWeeks} 周`;
+    document.getElementById('statRank').textContent = `第 ${DATA.rank} 名`;
+    const coin = document.getElementById('statCoin');
+    coin.textContent = (DATA.monthCoins > 0 ? '+' : '') + DATA.monthCoins;
+    coin.classList.toggle('neg', DATA.monthCoins < 0);
+
+    const t = DATA.team;
+    const tDone = Math.min(t.done, t.target);
+    document.getElementById('teamDone').textContent = tDone;
+    document.getElementById('teamDone2').textContent = tDone;
+    document.getElementById('teamTarget').textContent = t.target;
+    document.getElementById('teamLeft').textContent = Math.max(t.target - tDone, 0);
+    requestAnimationFrame(() => {
+      document.getElementById('teamBar').style.width = (tDone / t.target * 100) + '%';
+    });
+  }
+
+  // 问候语与日期（马来西亚时间）
+  function renderGreeting() {
+    const h = hourInKL();
+    const g = h < 12 ? '早上好' : h < 18 ? '下午好' : '晚上好';
+    document.getElementById('greet').textContent = `${g}，阿明`;
+    document.getElementById('dateText').textContent =
+      new Intl.DateTimeFormat('zh-Hans', { timeZone: 'Asia/Kuala_Lumpur', year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' }).format(new Date());
+  }
+
+  // =====================================================================
+  // 导航：切换视图（淡入动画），Check-in 与其他页面占位
+  // =====================================================================
+  const nav = document.getElementById('nav');
+  function showView(name) {
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
+    nav.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('on', b.dataset.view === name));
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+  nav.addEventListener('click', e => {
+    const b = e.target.closest('.nav-item'); if (!b) return;
+    showView(b.dataset.view);
+  });
+  document.getElementById('btnStart').addEventListener('click', () => {
+    // 演示：开始训练按钮在 V1.1 仅展示交互反馈，不写入数据
+    const btn = document.getElementById('btnStart');
+    btn.textContent = '训练进行中（演示）';
+    setTimeout(() => { btn.innerHTML = '<svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px;"><path d="M5 3l14 9-14 9V3z" fill="currentColor" stroke="none"/></svg>开始训练'; }, 1600);
+  });
+
+  // =====================================================================
+  // 游戏币钱包（模拟数据；余额与本月统计分开计算，未来独立为 coin ledger）
+  // amount：正数=获得，负数=扣除。余额 = 历史累计，这里用 2800 作为模拟当前余额
+  // =====================================================================
+  const WALLET = {
+    balance: 2800,
+    transactions: [
+      { date: '12/21', why: '力量训练缺席 · 第 4 次未完成', amount: -100 },
+      { date: '12/17', why: '管理员调整 · 伤病豁免返还', amount: 200 },
+      { date: '12/16', why: '力量训练缺席 · 第 3 次未完成', amount: -100 },
+      { date: '12/13', why: '力量训练缺席 · 第 2 次未完成', amount: -100 },
+      { date: '12/10', why: '管理员调整 · 请假返还', amount: 100 },
+      { date: '12/09', why: '力量训练缺席 · 第 1 次未完成', amount: -100 },
+      { date: '12/03', why: '力量训练缺席 · 上周未完成', amount: -100 },
+    ],
+  };
+  function fmt(n) { return (n > 0 ? '+' : n < 0 ? '-' : '') + Math.abs(n).toLocaleString('en-US'); }
+  function renderWallet() {
+    const tx = WALLET.transactions;
+    const inSum = tx.filter(t => t.amount > 0).reduce((a, t) => a + t.amount, 0);
+    const outSum = tx.filter(t => t.amount < 0).reduce((a, t) => a + t.amount, 0);
+    const net = inSum + outSum;
+    document.getElementById('walletAmt').textContent = WALLET.balance.toLocaleString('en-US');
+    document.getElementById('walletBig').textContent = WALLET.balance.toLocaleString('en-US');
+    document.getElementById('monthIn').textContent = fmt(inSum);
+    document.getElementById('monthOut').textContent = fmt(outSum);
+    document.getElementById('monthNet').textContent = fmt(net);
+    document.getElementById('txList').innerHTML = tx.map(t =>
+      `<li class="tx"><div><div class="why">${t.why}</div><div class="date">${t.date}</div></div>` +
+      `<span class="amt ${t.amount > 0 ? 'plus' : 'minus'}">${fmt(t.amount)}</span></li>`).join('');
+  }
+  const sheet = document.getElementById('wallet');
+  const sheetMask = document.getElementById('sheetMask');
+  function openWallet() { sheet.classList.add('open'); sheetMask.classList.add('open'); }
+  function closeWallet() { sheet.classList.remove('open'); sheetMask.classList.remove('open'); }
+  document.getElementById('walletBtn').addEventListener('click', openWallet);
+  document.getElementById('walletClose').addEventListener('click', closeWallet);
+  sheetMask.addEventListener('click', closeWallet);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeWallet(); });
+  renderWallet();
+
+  document.addEventListener('visibilitychange', applyMotion);
+  window.addEventListener('resize', () => { resize(); drawFrame(0); });
+  setInterval(() => { if (settings.theme === 'auto') refreshTheme(false); }, 60 * 1000);
+
+  // 启动
+  resize();
+  showTheme(resolveTheme(), true);
+  markChips();
+  renderGreeting();
+  renderHome();
+  applyMotion();
+  imgs[front].addEventListener('load', () => { resize(); drawFrame(0); });
+})();
+</script>
+</body>
+</html>

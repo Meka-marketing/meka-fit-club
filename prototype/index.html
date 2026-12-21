@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MEKA FIT CLUB · V1 排版预览</title>
+<style>
+  /* ===== Design tokens（对应 DESIGN_SYSTEM.md） ===== */
+  :root {
+    --color-bg: #0B0D10;
+    --color-surface: #14171C;
+    --color-surface-2: #1C2028;
+    --color-border: #262B35;
+    --color-text: #F3F5F8;
+    --color-text-muted: #8A93A3;
+    --color-primary: #C6FF3D;
+    --color-primary-contrast: #0B0D10;
+    --color-accent: #29D3FF;
+    --color-success: #3DDC84;
+    --color-warning: #FFB224;
+    --color-danger: #FF5C5C;
+    --color-fire: #FF7A1A;
+    --radius-sm: 8px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+    --radius-full: 999px;
+    --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #05060808;
+    background: #090B0E;
+    color: var(--color-text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    padding: 32px 24px 64px;
+  }
+  h2.section {
+    font-size: 14px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--color-text-muted); margin: 0 0 16px;
+  }
+  .row { display: flex; flex-wrap: wrap; gap: 32px; justify-content: center; align-items: flex-start; }
+  .label { text-align: center; color: var(--color-text-muted); font-size: 13px; margin-top: 12px; }
+
+  /* ===== 手机外框 ===== */
+  .phone {
+    width: 375px; height: 760px;
+    background: var(--color-bg);
+    border: 10px solid #1d2026;
+    border-radius: 44px;
+    overflow: hidden;
+    position: relative;
+    display: flex; flex-direction: column;
+    box-shadow: 0 20px 60px rgba(0,0,0,.5);
+  }
+  .status-bar {
+    height: 44px; padding: 14px 24px 0; font-size: 13px; font-weight: 600;
+    display: flex; justify-content: space-between; flex-shrink: 0;
+  }
+  .screen { flex: 1; overflow: hidden; padding: 0 var(--space-4) var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
+  .page-title { font-size: 28px; font-weight: 700; margin-top: var(--space-2); }
+  .sub { color: var(--color-text-muted); font-size: 13px; }
+
+  .card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-4);
+  }
+  .card.highlight { border-color: rgba(198,255,61,.35); }
+  .card h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+
+  .btn {
+    display: block; width: 100%; min-height: 48px; border: 0;
+    border-radius: var(--radius-md); font-size: 16px; font-weight: 700;
+    padding: 12px 16px; text-align: center;
+  }
+  .btn.primary { background: var(--color-primary); color: var(--color-primary-contrast); box-shadow: 0 0 24px rgba(198,255,61,.25); }
+  .btn.secondary { background: var(--color-surface-2); color: var(--color-text); border: 1px solid var(--color-border); }
+  .btn.danger { background: transparent; color: var(--color-danger); border: 1px solid rgba(255,92,92,.4); }
+  .btn.small { min-height: 36px; font-size: 14px; padding: 8px 12px; width: auto; display: inline-block; }
+
+  .badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: var(--radius-full); }
+  .b-ok { background: rgba(61,220,132,.15); color: var(--color-success); }
+  .b-no { background: rgba(255,92,92,.15); color: var(--color-danger); }
+  .b-wait { background: rgba(255,178,36,.15); color: var(--color-warning); }
+  .b-wave { background: rgba(138,147,163,.18); color: var(--color-text-muted); }
+
+  .rings { display: flex; gap: var(--space-4); }
+  .ring {
+    flex: 1; text-align: center;
+  }
+  .ring .circle {
+    width: 84px; height: 84px; margin: 0 auto 8px; border-radius: 50%;
+    display: grid; place-items: center; font-weight: 800; font-size: 18px;
+  }
+  .bar { height: 10px; background: var(--color-surface-2); border-radius: var(--radius-full); overflow: hidden; }
+  .bar > span { display: block; height: 100%; background: linear-gradient(90deg, var(--color-accent), var(--color-primary)); border-radius: inherit; }
+
+  .stat-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--color-border); font-size: 14px; }
+  .stat-row:last-child { border-bottom: 0; }
+  .muted { color: var(--color-text-muted); }
+  .fire { color: var(--color-fire); font-weight: 700; }
+
+  /* 底部导航 */
+  .tabbar {
+    height: 78px; flex-shrink: 0; background: var(--color-surface);
+    border-top: 1px solid var(--color-border);
+    display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; padding-bottom: 12px;
+    font-size: 11px; color: var(--color-text-muted); text-align: center;
+  }
+  .tabbar .on { color: var(--color-primary); font-weight: 700; }
+  .tabbar .ico { font-size: 20px; display: block; margin-bottom: 2px; }
+  .tabbar .plus {
+    width: 52px; height: 52px; margin: 0 auto; border-radius: 50%;
+    background: var(--color-primary); color: var(--color-primary-contrast);
+    display: grid; place-items: center; font-size: 28px; font-weight: 800;
+    box-shadow: 0 0 24px rgba(198,255,61,.35); transform: translateY(-10px);
+  }
+
+  /* 时间表网格 */
+  .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; font-size: 11px; text-align: center; }
+  .week .d { color: var(--color-text-muted); padding-bottom: 4px; }
+  .week .c { background: var(--color-surface-2); border-radius: var(--radius-sm); min-height: 56px; padding: 6px 2px; }
+  .week .c.s { background: rgba(198,255,61,.14); color: var(--color-primary); font-weight: 700; }
+  .week .c.o { background: rgba(41,211,255,.14); color: var(--color-accent); font-weight: 700; }
+  .week .c.t { background: rgba(255,178,36,.14); color: var(--color-warning); font-weight: 700; }
+  .week .c .mark { display: block; font-size: 12px; margin-top: 4px; }
+
+  /* 排行 */
+  .rank-row { display: grid; grid-template-columns: 36px 1fr auto auto; gap: 8px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--color-border); font-size: 14px; }
+  .rank-row:last-child { border-bottom: 0; }
+  .rank-row .n { font-weight: 800; color: var(--color-text-muted); text-align: center; }
+  .rank-row.me { background: rgba(198,255,61,.08); border-radius: var(--radius-md); padding-left: 8px; padding-right: 8px; }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--color-surface-2); display: inline-grid; place-items: center; font-weight: 700; font-size: 13px; margin-right: 8px; vertical-align: middle; }
+
+  /* 打卡 */
+  .timer { font-family: ui-monospace, Menlo, monospace; font-size: 52px; font-weight: 800; text-align: center; letter-spacing: .02em; margin: 8px 0; }
+  .seg { display: flex; background: var(--color-surface-2); border-radius: var(--radius-full); padding: 4px; }
+  .seg span { flex: 1; text-align: center; padding: 8px; border-radius: var(--radius-full); font-size: 14px; color: var(--color-text-muted); }
+  .seg .on { background: var(--color-primary); color: var(--color-primary-contrast); font-weight: 700; }
+
+  /* 后台 */
+  .admin {
+    width: 1200px; max-width: 100%; height: 720px; margin: 0 auto;
+    background: var(--color-bg); border: 1px solid var(--color-border); border-radius: 16px;
+    display: grid; grid-template-columns: 200px 1fr; overflow: hidden;
+  }
+  .side { background: var(--color-surface); border-right: 1px solid var(--color-border); padding: 20px 12px; font-size: 14px; }
+  .side .brand { font-weight: 800; font-size: 15px; padding: 4px 12px 20px; color: var(--color-primary); }
+  .side .item { padding: 10px 12px; border-radius: var(--radius-sm); color: var(--color-text-muted); margin-bottom: 2px; }
+  .side .item.on { background: var(--color-surface-2); color: var(--color-text); font-weight: 600; }
+  .main { padding: 24px; overflow: hidden; }
+  .main h1 { font-size: 22px; margin-bottom: 16px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+  .kpi { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 14px; }
+  .kpi .v { font-size: 26px; font-weight: 800; margin-top: 4px; }
+  .cols { display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--color-border); }
+  th { color: var(--color-text-muted); font-weight: 600; }
+  .actions { display: flex; gap: 6px; }
+  .note { font-size: 12px; color: var(--color-text-muted); margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<h2 class="section">手机端（5 个底部导航）</h2>
+<div class="row">
+
+  <!-- 1. HOME -->
+  <div>
+    <div class="phone">
+      <div class="status-bar"><span>18:24</span><span>●●● 5G</span></div>
+      <div class="screen">
+        <div>
+          <div class="sub">2026 年 12 月 21 日 · 周一</div>
+          <div class="page-title">你好，阿明</div>
+        </div>
+        <div class="card highlight">
+          <div class="sub">今日计划</div>
+          <div style="font-size:18px;font-weight:700;margin:4px 0 12px;">力量训练 · 19:00</div>
+          <button class="btn primary">开始训练</button>
+        </div>
+        <div class="card">
+          <h3>本周进度</h3>
+          <div class="rings" style="margin-top:12px;">
+            <div class="ring">
+              <div class="circle" style="background:conic-gradient(var(--color-primary) 270deg, var(--color-surface-2) 0);">
+                <span style="background:var(--color-surface);width:68px;height:68px;border-radius:50%;display:grid;place-items:center;">3/4</span>
+              </div>
+              <div class="sub">力量</div>
+            </div>
+            <div class="ring">
+              <div class="circle" style="background:conic-gradient(var(--color-accent) 0deg, var(--color-surface-2) 0);">
+                <span style="background:var(--color-surface);width:68px;height:68px;border-radius:50%;display:grid;place-items:center;">0/1</span>
+              </div>
+              <div class="sub">有氧</div>
+            </div>
+          </div>
+          <div class="sub" style="margin-top:6px;">本周完成率 58%</div>
+        </div>
+        <div class="card">
+          <div class="stat-row"><span>连续达标</span><span class="fire">🔥 3 周</span></div>
+          <div class="stat-row"><span>本周排名</span><span>第 2 / 6</span></div>
+          <div class="stat-row"><span>本月游戏币变动</span><span style="color:var(--color-danger);">-200</span></div>
+        </div>
+        <div class="card">
+          <div class="stat-row" style="border:0;padding-bottom:8px;"><span>团队进度</span><span class="muted">18 / 24</span></div>
+          <div class="bar"><span style="width:75%"></span></div>
+        </div>
+      </div>
+      <div class="tabbar">
+        <div class="on"><span class="ico">⌂</span>Home</div>
+        <div><span class="ico">▦</span>Schedule</div>
+        <div><div class="plus">+</div></div>
+        <div><span class="ico">♛</span>Ranking</div>
+        <div><span class="ico">◉</span>Profile</div>
+      </div>
+    </div>
+    <div class="label">① Home 首页</div>
+  </div>
+
+  <!-- 2. SCHEDULE -->
+  <div>
+    <div class="phone">
+      <div class="status-bar"><span>18:24</span><span>●●● 5G</span></div>
+      <div class="screen">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+          <div class="page-title" style="margin:0;">时间表</div>
+          <span class="btn small secondary">编辑计划</span>
+        </div>
+        <div class="sub" style="text-align:center;">‹ 12月15日 – 12月21日 ›</div>
+        <div class="card" style="padding:12px;">
+          <div class="week">
+            <div class="d">一</div><div class="d">二</div><div class="d">三</div><div class="d">四</div><div class="d">五</div><div class="d">六</div><div class="d">日</div>
+            <div class="c s">力量<span class="mark">● 完成</span></div>
+            <div class="c"></div>
+            <div class="c s">力量<span class="mark">○ 未做</span></div>
+            <div class="c"></div>
+            <div class="c s">力量<span class="mark">● 完成</span></div>
+            <div class="c"></div>
+            <div class="c"></div>
+            <div class="c"></div>
+            <div class="c o">有氧<span class="mark">计划</span></div>
+            <div class="c"></div>
+            <div class="c"></div>
+            <div class="c"></div>
+            <div class="c"></div>
+            <div class="c"></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>团队活动</h3>
+          <div class="stat-row"><span>周六 08:00 爬山（全员）</span><span class="badge b-wait">待报名</span></div>
+        </div>
+        <div class="card">
+          <h3>本周计划</h3>
+          <div class="sub">周一 19:00 力量 · 周三 19:00 力量 · 周五 19:00 力量</div>
+        </div>
+        <button class="btn secondary">+ 添加计划</button>
+      </div>
+      <div class="tabbar">
+        <div><span class="ico">⌂</span>Home</div>
+        <div class="on"><span class="ico">▦</span>Schedule</div>
+        <div><div class="plus">+</div></div>
+        <div><span class="ico">♛</span>Ranking</div>
+        <div><span class="ico">◉</span>Profile</div>
+      </div>
+    </div>
+    <div class="label">② Schedule 时间表</div>
+  </div>
+
+  <!-- 3. CHECK-IN（进行中） -->
+  <div>
+    <div class="phone">
+      <div class="status-bar"><span>18:24</span><span>●●● 5G</span></div>
+      <div class="screen">
+        <div class="page-title" style="margin-top:8px;">力量训练</div>
+        <div class="sub">进行中 · 开始于 18:30</div>
+        <div class="timer">00:42:18</div>
+        <div class="card">
+          <h3>训练照片</h3>
+          <div style="height:110px;border-radius:var(--radius-md);background:var(--color-surface-2);display:grid;place-items:center;color:var(--color-text-muted);font-size:13px;margin-top:8px;">+ 添加照片（必须 1 张）</div>
+        </div>
+        <div class="seg" style="margin-top:4px;">
+          <span class="on">力量</span><span>有氧</span>
+        </div>
+        <div class="card">
+          <div class="stat-row"><span>备注</span><span class="muted">胸 + 背</span></div>
+        </div>
+        <div style="flex:1;"></div>
+        <button class="btn primary">结束训练</button>
+        <button class="btn danger" style="margin-top:4px;">取消本次</button>
+      </div>
+      <div class="tabbar">
+        <div><span class="ico">⌂</span>Home</div>
+        <div><span class="ico">▦</span>Schedule</div>
+        <div><div class="plus">■</div></div>
+        <div><span class="ico">♛</span>Ranking</div>
+        <div><span class="ico">◉</span>Profile</div>
+      </div>
+    </div>
+    <div class="label">③ Check-in 训练进行中</div>
+  </div>
+
+  <!-- 3b. CHECK-IN（空闲 + 历史） -->
+  <div>
+    <div class="phone">
+      <div class="status-bar"><span>18:24</span><span>●●● 5G</span></div>
+      <div class="screen">
+        <div class="page-title" style="margin-top:8px;">打卡</div>
+        <div class="card" style="text-align:center;padding:24px 16px;">
+          <div class="seg" style="margin-bottom:16px;"><span class="on">力量</span><span>有氧</span></div>
+          <button class="btn primary">开始训练</button>
+          <div class="sub" style="margin-top:12px;">今天已完成：力量 1 次</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <span class="btn small secondary" style="flex:1;">补卡</span>
+          <span class="btn small secondary" style="flex:1;">请假</span>
+          <span class="btn small secondary" style="flex:1;">豁免</span>
+        </div>
+        <div class="card">
+          <h3>历史记录</h3>
+          <div class="stat-row"><span>12/20 力量 · 45 分钟</span><span class="badge b-ok">有效</span></div>
+          <div class="stat-row"><span>12/19 有氧 · 60 分钟</span><span class="badge b-wait">待审核</span></div>
+          <div class="stat-row"><span>12/18 力量 · 20 分钟</span><span class="badge b-no">时长不足</span></div>
+          <div class="stat-row"><span>12/17 请假（已批准）</span><span class="badge b-wave">不计罚</span></div>
+        </div>
+      </div>
+      <div class="tabbar">
+        <div><span class="ico">⌂</span>Home</div>
+        <div><span class="ico">▦</span>Schedule</div>
+        <div><div class="plus">+</div></div>
+        <div><span class="ico">♛</span>Ranking</div>
+        <div><span class="ico">◉</span>Profile</div>
+      </div>
+    </div>
+    <div class="label">③b Check-in 空闲与历史</div>
+  </div>
+
+  <!-- 4. RANKING -->
+  <div>
+    <div class="phone">
+      <div class="status-bar"><span>18:24</span><span>●●● 5G</span></div>
+      <div class="screen">
+        <div class="page-title" style="margin-top:8px;">排行榜</div>
+        <div class="seg"><span class="on">本周</span><span>本月</span></div>
+        <div class="card">
+          <div class="rank-row"><span class="n">🥇</span><span><span class="avatar">阿</span>阿明</span><span class="muted">4/4</span><span class="fire">🔥3</span></div>
+          <div class="rank-row me"><span class="n">🥈</span><span><span class="avatar">小</span>我 · 阿华</span><span class="muted">3/4</span><span class="fire">🔥3</span></div>
+          <div class="rank-row"><span class="n">🥉</span><span><span class="avatar">王</span>小王</span><span class="muted">2/4</span><span class="muted">0</span></div>
+          <div class="rank-row"><span class="n">4</span><span><span class="avatar">S</span>Sam</span><span class="muted">1/4</span><span class="muted">0</span></div>
+        </div>
+        <div class="sub" style="text-align:center;">排名依据：完成率 → 有效次数 → 连续达标周数</div>
+        <div class="card">
+          <h3>团队本周目标</h3>
+          <div class="sub" style="margin-bottom:8px;">18 / 24 次 · 达成后：老板请喝奶茶</div>
+          <div class="bar"><span style="width:75%"></span></div>
+        </div>
+      </div>
+      <div class="tabbar">
+        <div><span class="ico">⌂</span>Home</div>
+        <div><span class="ico">▦</span>Schedule</div>
+        <div><div class="plus">+</div></div>
+        <div class="on"><span class="ico">♛</span>Ranking</div>
+        <div><span class="ico">◉</span>Profile</div>
+      </div>
+    </div>
+    <div class="label">④ Ranking 排行榜</div>
+  </div>
+
+  <!-- 5. PROFILE -->
+  <div>
+    <div class="phone">
+      <div class="status-bar"><span>18:24</span><span>●●● 5G</span></div>
+      <div class="screen">
+        <div style="display:flex;align-items:center;gap:12px;margin-top:8px;">
+          <span class="avatar" style="width:56px;height:56px;font-size:20px;">阿</span>
+          <div><div style="font-size:20px;font-weight:700;">阿明</div><div class="sub">编辑资料</div></div>
+        </div>
+        <div class="card">
+          <h3>本月统计</h3>
+          <div class="stat-row"><span>训练次数</span><span>12 次</span></div>
+          <div class="stat-row"><span>总时长</span><span>9 小时</span></div>
+          <div class="stat-row"><span>游戏币变动</span><span style="color:var(--color-danger);">-200</span></div>
+        </div>
+        <div class="card">
+          <div class="stat-row"><span>我的游戏币记录</span><span class="muted">›</span></div>
+          <div class="stat-row"><span>历史打卡</span><span class="muted">›</span></div>
+          <div class="stat-row"><span>申请记录</span><span class="muted">›</span></div>
+          <div class="stat-row"><span>获得的称号</span><span class="muted">›</span></div>
+        </div>
+        <div class="card">
+          <div class="stat-row"><span>修改密码</span><span class="muted">›</span></div>
+          <div class="stat-row"><span>退出登入</span><span class="muted">›</span></div>
+        </div>
+      </div>
+      <div class="tabbar">
+        <div><span class="ico">⌂</span>Home</div>
+        <div><span class="ico">▦</span>Schedule</div>
+        <div><div class="plus">+</div></div>
+        <div><span class="ico">♛</span>Ranking</div>
+        <div class="on"><span class="ico">◉</span>Profile</div>
+      </div>
+    </div>
+    <div class="label">⑤ Profile 个人中心</div>
+  </div>
+
+</div>
+
+<h2 class="section" style="margin-top:56px;">电脑端管理后台</h2>
+<div class="admin">
+  <aside class="side">
+    <div class="brand">MEKA FIT CLUB</div>
+    <div class="item on">总览</div>
+    <div class="item">成员管理</div>
+    <div class="item">考勤与审核 <span class="badge b-wait" style="float:right;">3</span></div>
+    <div class="item">时间表管理</div>
+    <div class="item">规则中心</div>
+    <div class="item">游戏币管理</div>
+    <div class="item">审计日志</div>
+  </aside>
+  <section class="main">
+    <h1>总览</h1>
+    <div class="kpis">
+      <div class="kpi"><div class="sub">本周团队进度</div><div class="v">18/24</div></div>
+      <div class="kpi"><div class="sub">本周完成率</div><div class="v">75%</div></div>
+      <div class="kpi"><div class="sub">待审核</div><div class="v" style="color:var(--color-warning);">3</div></div>
+      <div class="kpi"><div class="sub">本月游戏币</div><div class="v" style="color:var(--color-danger);">1,200</div></div>
+    </div>
+    <div class="cols">
+      <div class="card" style="padding:0;">
+        <table>
+          <thead><tr><th>类型</th><th>成员</th><th>日期</th><th>说明</th><th>操作</th></tr></thead>
+          <tbody>
+            <tr><td><span class="badge b-wait">豁免</span></td><td>小王</td><td>12/18</td><td>伤病（原因仅管理员可见）</td><td class="actions"><span class="btn small secondary">查看</span><span class="btn small primary">通过</span></td></tr>
+            <tr><td><span class="badge b-wait">补卡</span></td><td>小李</td><td>12/18</td><td>力量 · 45 分钟</td><td class="actions"><span class="btn small primary">通过</span><span class="btn small danger">驳回</span></td></tr>
+            <tr><td><span class="badge b-wait">请假</span></td><td>Sam</td><td>12/25</td><td>出国 · 力量 2 次</td><td class="actions"><span class="btn small primary">通过</span><span class="btn small danger">驳回</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>本周未完成</h3>
+        <div class="stat-row"><span>小王</span><span class="badge b-no">力量 -100</span></div>
+        <div class="stat-row"><span>小李</span><span class="badge b-no">力量 -100</span></div>
+        <div class="stat-row"><span>阿华</span><span class="badge b-wave">无</span></div>
+        <div class="note">周日 23:59 自动结算，结果需管理员确认后才显示给成员。</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<p class="note" style="text-align:center;margin-top:24px;">静态排版预览，数据为示例。颜色和字体对应 DESIGN_SYSTEM.md 的 Token。</p>
+
+</body>
+</html>

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MEKA · 动态背景占位演示</title>
+<style>
+  :root {
+    --color-surface: #14171C;
+    --color-text: #F3F5F8;
+    --color-text-muted: #8A93A3;
+    --color-primary: #C6FF3D;
+    --color-primary-contrast: #0B0D10;
+    --color-border: #262B35;
+    --radius-lg: 20px;
+    --radius-md: 14px;
+    --space-4: 16px;
+    /* 主题变量（由 config/themes.ts 提供） */
+    --base-top: #1A2332;
+    --base-bottom: #2A3A4F;
+    --light-tint: #FFD9A0;
+    --light-opacity: .35;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Noto Sans SC", sans-serif;
+    color: var(--color-text); background: #000; overflow-x: hidden;
+  }
+
+  /* ===== BackgroundScene（只挂载一次，位于 UI 之下） ===== */
+  .scene { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+  /* L0 基础色 */
+  .scene .l0 { position: absolute; inset: 0; background: linear-gradient(180deg, var(--base-top), var(--base-bottom)); transition: background 0.6s ease; }
+  /* L1 远景：墙面 + 窗户（占位） */
+  .scene .l1 { position: absolute; inset: 0; }
+  .scene .wall-lines {
+    position: absolute; inset: 0;
+    background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 2px, transparent 2px 48px);
+  }
+  .scene .window {
+    position: absolute; top: 9%; left: 50%; transform: translateX(-50%);
+    width: 62%; height: 26%; border-radius: 6px;
+    background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.02));
+    border: 3px solid rgba(255,255,255,.08);
+    box-shadow: inset 0 0 0 2px rgba(0,0,0,.4);
+  }
+  .scene .window::before, .scene .window::after {
+    content: ""; position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(0,0,0,.35);
+  }
+  .scene .window::before { left: 50%; }
+  .scene .window::after { top: 50%; bottom: auto; left: 0; right: 0; width: auto; height: 2px; }
+  /* L2 道具：器械剪影（占位） */
+  .scene .l2 { position: absolute; left: 0; right: 0; bottom: 14%; height: 22%; }
+  .scene .prop { position: absolute; bottom: 0; background: rgba(0,0,0,.55); border-radius: 4px 4px 0 0; }
+  .scene .floor { position: absolute; left: 0; right: 0; bottom: 0; height: 14%; background: linear-gradient(180deg, #1b1f26, #0d0f13); }
+  /* L3 光效：窗光扫过（CSS 动画，只动 transform / opacity） */
+  .scene .l3 { position: absolute; inset: 0; overflow: hidden; }
+  .scene .beam {
+    position: absolute; top: -10%; left: 30%; width: 28%; height: 120%;
+    background: linear-gradient(180deg, var(--light-tint), transparent 70%);
+    opacity: var(--light-opacity); filter: blur(18px);
+    transform: rotate(14deg); transform-origin: top center;
+    animation: sweep 14s ease-in-out infinite alternate;
+  }
+  .scene .beam.b2 { left: 58%; width: 18%; animation-duration: 19s; animation-delay: -6s; }
+  @keyframes sweep {
+    from { transform: rotate(8deg) translateX(-20px); opacity: calc(var(--light-opacity) * .6); }
+    to   { transform: rotate(-10deg) translateX(30px); opacity: var(--light-opacity); }
+  }
+  /* L4 天气：雨（Canvas） */
+  .scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* L5 角色装备层：V1 预留，不渲染 */
+  .scene .l5 { position: absolute; inset: 0; }
+  /* L6 氛围遮罩：保证可读性 */
+  .scene .l6 {
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(180deg, rgba(8,10,13,.55) 0%, rgba(8,10,13,.15) 35%, rgba(8,10,13,.45) 75%, rgba(8,10,13,.9) 100%),
+      radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.5) 100%);
+  }
+  .scene.paused .beam { animation-play-state: paused; }
+  .scene.static .beam { animation: none; }
+
+  /* ===== UI 前景（L7） ===== */
+  .ui { position: relative; z-index: 1; min-height: 100%; padding: 24px 16px 40px; max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+  .glass {
+    background: rgba(20,23,28,.72);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: var(--radius-lg); padding: var(--space-4);
+  }
+  body.lowfx .glass { background: var(--color-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .title { font-size: 26px; font-weight: 800; }
+  .sub { color: var(--color-text-muted); font-size: 13px; }
+  .btn { min-height: 44px; border: 0; border-radius: var(--radius-md); font-size: 15px; font-weight: 700; padding: 10px 16px; background: var(--color-primary); color: var(--color-primary-contrast); }
+  .btn.ghost { background: rgba(255,255,255,.08); color: var(--color-text); }
+  .btn.ghost.on { background: rgba(198,255,61,.22); color: var(--color-primary); outline: 1px solid rgba(198,255,61,.5); }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .row .btn { flex: 1 1 auto; }
+  .label { font-size: 12px; color: var(--color-text-muted); margin-bottom: 6px; }
+  .stat { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--color-border); font-size: 14px; }
+  .stat:last-child { border: 0; }
+  .info { font-size: 12px; color: var(--color-text-muted); line-height: 1.6; }
+  .info b { color: var(--color-text); }
+</style>
+</head>
+<body>
+
+<!-- ===== BackgroundScene（挂载一次） ===== -->
+<div class="scene" id="scene" aria-hidden="true">
+  <div class="l0"></div>
+  <div class="l1">
+    <div class="wall-lines"></div>
+    <div class="window"></div>
+  </div>
+  <div class="l2">
+    <div class="prop" style="left:6%;width:14%;height:55%;"></div>
+    <div class="prop" style="left:24%;width:10%;height:35%;"></div>
+    <div class="prop" style="left:44%;width:20%;height:70%;"></div>
+    <div class="prop" style="left:70%;width:12%;height:42%;"></div>
+    <div class="prop" style="left:86%;width:10%;height:60%;"></div>
+  </div>
+  <div class="floor"></div>
+  <div class="l3"><div class="beam"></div><div class="beam b2"></div></div>
+  <canvas id="rain"></canvas>
+  <div class="l5"></div>
+  <div class="l6"></div>
+</div>
+
+<!-- ===== UI 前景（业务页面只在这里） ===== -->
+<main class="ui">
+  <div>
+    <div class="sub">2026 年 12 月 21 日 · 周一</div>
+    <div class="title">你好，阿明</div>
+  </div>
+
+  <section class="glass">
+    <div class="label">今日计划</div>
+    <div style="font-size:18px;font-weight:700;margin-bottom:12px;">力量训练 · 19:00</div>
+    <button class="btn" style="width:100%;">开始训练</button>
+  </section>
+
+  <section class="glass">
+    <div class="stat"><span>本周力量</span><span>3 / 4</span></div>
+    <div class="stat"><span>连续达标</span><span>🔥 3 周</span></div>
+    <div class="stat"><span>本周排名</span><span>第 2 / 6</span></div>
+  </section>
+
+  <section class="glass">
+    <div class="label">演示控制（页面切换不会重新加载背景）</div>
+    <div class="label" style="margin-top:8px;">主题</div>
+    <div class="row" id="themeRow">
+      <button class="btn ghost on" data-theme="morning">早晨</button>
+      <button class="btn ghost" data-theme="afternoon">下午</button>
+      <button class="btn ghost" data-theme="dusk">黄昏</button>
+      <button class="btn ghost" data-theme="night">深夜</button>
+    </div>
+    <div class="label" style="margin-top:12px;">天气</div>
+    <div class="row" id="weatherRow">
+      <button class="btn ghost on" data-weather="clear">晴</button>
+      <button class="btn ghost" data-weather="rain">雨</button>
+    </div>
+    <div class="label" style="margin-top:12px;">动效</div>
+    <div class="row" id="motionRow">
+      <button class="btn ghost on" data-motion="full">开启</button>
+      <button class="btn ghost" data-motion="reduced">静态</button>
+      <button class="btn ghost" data-motion="off">关闭</button>
+    </div>
+    <div class="info" style="margin-top:12px;" id="status"></div>
+  </section>
+
+  <section class="glass info">
+    <b>架构说明</b><br>
+    L0 基础色 → L1 远景 → L2 道具 → L3 光效 → L4 天气 → L5 角色（预留）→ L6 遮罩 → L7 UI。<br>
+    背景只读取"主题、天气、动效"三项设置，不读取业务数据。动效自动降级：系统"减少动态效果"、后台标签页、低性能设备。
+  </section>
+</main>
+
+<script>
+(() => {
+  // ===== config（对应 config/themes.ts、config/weather.ts）=====
+  const themes = {
+    morning:   { base: ['#1A2332', '#2A3A4F'], tint: '#FFD9A0', opacity: .35 },
+    afternoon: { base: ['#15191F', '#22272F'], tint: '#FFFFFF', opacity: .25 },
+    dusk:      { base: ['#2A1E2E', '#3B2A33'], tint: '#FF9E6B', opacity: .40 },
+    night:     { base: ['#07090D', '#10141B'], tint: '#8EC5FF', opacity: .20 },
+  };
+  const weathers = { clear: { rain: false }, rain: { rain: true, density: 80 } };
+
+  // ===== sceneSettings（对应 state/sceneSettings.ts）=====
+  const settings = { theme: 'morning', weather: 'clear', motion: 'full' };
+  const scene = document.getElementById('scene');
+  const canvas = document.getElementById('rain');
+  const ctx = canvas.getContext('2d');
+  let rafId = null, drops = [], width = 0, height = 0;
+
+  const reducedSystem = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const lowPower = (navigator.hardwareConcurrency || 8) <= 4;
+  if (reducedSystem || lowPower) document.body.classList.add('lowfx');
+
+  function applyTheme() {
+    const t = themes[settings.theme];
+    const s = scene.style;
+    s.setProperty('--base-top', t.base[0]);
+    s.setProperty('--base-bottom', t.base[1]);
+    s.setProperty('--light-tint', t.tint);
+    s.setProperty('--light-opacity', t.opacity);
+  }
+
+  // ----- 雨：单一 rAF 循环，最高 30fps，后台暂停 -----
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = window.innerWidth; height = window.innerHeight;
+    canvas.width = width * dpr; canvas.height = height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = weathers[settings.weather].density || 80;
+    drops = Array.from({ length: Math.min(n, 100) }, () => newDrop(true));
+  }
+  function newDrop(initial) {
+    return { x: Math.random() * width, y: initial ? Math.random() * height : -20,
+             len: 10 + Math.random() * 14, speed: 380 + Math.random() * 260 };
+  }
+  let last = 0, acc = 0;
+  function frame(now) {
+    rafId = requestAnimationFrame(frame);
+    const dt = now - last; last = now;
+    acc += dt;
+    if (acc < 1000 / 30) return;          // 30fps 上限
+    acc = 0;
+    ctx.clearRect(0, 0, width, height);
+    ctx.strokeStyle = 'rgba(180,200,220,.35)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (const d of drops) {
+      d.y += d.speed * (dt / 1000);
+      d.x -= d.speed * .18 * (dt / 1000);
+      if (d.y > height) Object.assign(d, newDrop(false));
+      ctx.moveTo(d.x, d.y);
+      ctx.lineTo(d.x + 2, d.y + d.len);
+    }
+    ctx.stroke();
+  }
+  function startRain() {
+    if (rafId) return;
+    last = performance.now(); acc = 0;
+    rafId = requestAnimationFrame(frame);
+  }
+  function stopRain() {
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = null;
+    ctx.clearRect(0, 0, width, height);
+  }
+
+  // ----- 动效模式：full / reduced / off -----
+  function applyMotion() {
+    const effective = (settings.motion === 'full' && !reducedSystem && !lowPower) ? 'full'
+                    : settings.motion === 'full' && (reducedSystem || lowPower) ? 'reduced'
+                    : settings.motion;
+    scene.classList.toggle('static', effective !== 'full');
+    const raining = weathers[settings.weather].rain;
+    if (effective === 'full' && raining && !document.hidden) startRain(); else stopRain();
+    document.getElementById('status').innerHTML =
+      `当前：主题 <b>${settings.theme}</b> · 天气 <b>${settings.weather}</b> · 动效 <b>${effective}</b>` +
+      (reducedSystem ? '<br>系统已开启"减少动态效果"，自动使用静态背景。' : '') +
+      (lowPower ? '<br>设备性能较低，自动使用静态背景。' : '');
+  }
+
+  // 后台标签页：暂停 / 恢复
+  document.addEventListener('visibilitychange', () => {
+    scene.classList.toggle('paused', document.hidden);
+    applyMotion();
+  });
+  window.addEventListener('resize', () => { resize(); applyMotion(); });
+
+  // ----- 控件：只改 settings，背景不重新挂载 -----
+  function bindGroup(id, key, transform) {
+    document.getElementById(id).addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      settings[key] = b.dataset[key];
+      document.querySelectorAll(`#${id} button`).forEach(x => x.classList.toggle('on', x === b));
+      if (transform) transform();
+      applyMotion();
+    });
+  }
+  bindGroup('themeRow', 'theme', applyTheme);
+  bindGroup('weatherRow', 'weather', resize);
+  bindGroup('motionRow', 'motion');
+
+  applyTheme(); resize(); applyMotion();
+})();
+</script>
+</body>
+</html>
