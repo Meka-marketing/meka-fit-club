@@ -786,6 +786,44 @@
   .mg-link { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 46px; padding: 0 14px; margin-top: 8px; border-radius: 14px; background: rgba(255,255,255,.04); border: 1px solid var(--card-border); font-size: 14px; color: #E6EBF2; }
   .mg-link span { color: #8F98A6; font-size: 18px; }
   @media (max-width: 340px) { .pf-av { width: 60px; height: 60px; } .pf-stats b { font-size: 17px; } .pf-st span { font-size: 10px; } .seg-chips .chip { font-size: 11px; } }
+  /* ===================== V0.4 货币数字：像素字体 + 渐变 + 位置与宽度预留 ===================== */
+  @font-face {
+    font-family: 'MekaPixel';
+    src: url('../public/assets/fonts/PixelifySans-Variable.ttf') format('truetype');
+    font-weight: 400 700; font-style: normal; font-display: swap;
+  }
+  .hud-num {
+    font-family: 'MekaPixel', var(--font-sans); font-weight: 700;
+    font-size: clamp(16px, 5.2vw, 22px); line-height: 1.1; letter-spacing: 0;
+    display: inline-block; min-width: 5ch; text-align: left;   /* 固定预留宽度，余额变化时不跳动；"10,000" 略超出预留区，落在内边距中 */
+    font-variant-numeric: normal;
+    color: transparent; -webkit-text-fill-color: transparent;
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-stroke: 1px rgba(8,6,16,.9);                  /* 深色描边 */
+    text-shadow: none;
+    filter: drop-shadow(0 1px 0 rgba(0,0,0,.55)) drop-shadow(0 2px 3px rgba(0,0,0,.5));
+  }
+  .hud-gold .hud-num { background-image: linear-gradient(180deg, #FFF6C2 0%, #FFD34D 48%, #C98912 100%); }
+  .hud-ticket .hud-num { background-image: linear-gradient(180deg, #FFFFFF 0%, #D8CCFF 45%, #9C84E6 100%); text-align: center; }
+  .hud-vault .hud-num { background-image: linear-gradient(180deg, #FFF8FB 0%, #FFD0E6 45%, #D993B9 100%); }
+  /* 货币栏：左 / 中（分数币，始终居中）/ 右 三段布局，右侧小猪储钱罐及余额整体向左移动约 10px（padding-right 12 → 22） */
+  .hud { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+  .hud-gold { justify-self: start; justify-content: flex-start; }
+  .hud-ticket { justify-self: center; }
+  .hud-vault { justify-self: end; justify-content: flex-end; padding-right: 22px; gap: 2px; }
+  @media (max-width: 370px) { .hud-num { font-size: 17px; } }   /* 窄屏（如 360px）字号略降，保证 10,000 不与相邻货币重叠 */
+  @media (max-width: 340px) {
+    .hud-num { font-size: 16px; }
+    .hud-gold { padding-left: 8px; }
+    .hud-vault { padding-right: 14px; }
+  }
+
+  /* ===================== V0.4 Profile：顶部安全区、左右边距、材质 ===================== */
+  #view-profile { padding: calc(env(safe-area-inset-top) + 14px) var(--page-px) calc(150px + env(safe-area-inset-bottom)); }
+  .pf-card { background: rgba(10,14,18,.5); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .pf-list { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .pf-sec-t { backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+  #clubMgmt .mg-item { background: rgba(12,15,20,.72); }
 </style>
 <script>
 // Service Worker：注册、检测新版本并提示更新（新版本不会自动打断使用，由用户点击后刷新）
