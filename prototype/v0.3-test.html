@@ -523,6 +523,10 @@
   .av-photo { position: absolute; left: 29.5%; top: 23.15%; width: 43%; height: 43%; border-radius: 50%; display: grid; place-items: center; overflow: hidden; font-size: calc(var(--av) * .3); font-weight: 800; color: var(--color-primary); background: radial-gradient(circle at 35% 28%, #3a4b20, #0e1109 72%); }
   .av-frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 1; }
   .av.no-frame .av-photo { box-shadow: 0 0 0 2px rgba(196,255,50,.5); }
+  /* 头像内容：官方像素人物完整显示（contain，不裁切）；自定义图片只在圆框内显示（cover） */
+  .av-photo.is-pix { background: none; border-radius: 0; overflow: visible; left: 28%; top: 21.6%; width: 46%; height: 46%; }   /* 与金属框内孔同心（中心 51% / 44.6%） */
+  .av-photo .av-pix { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .av-mini { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: contain; }
 
   /* 无边框悬浮货币栏 */
   .hud { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; margin-top: 12px; min-height: 40px; }
@@ -762,6 +766,24 @@
   .pf-app-r { font-size: 12px; color: #AEB6C2; }
   .pf-edit-av { display: flex; justify-content: center; margin: 4px 0 10px; }
   .pf-edit-av .pf-av { --av: 84px; }
+  .av-stage { display: flex; justify-content: center; margin: 6px 0 14px; }
+  .av-stage .av { --av: 120px; }
+  .av-sec-h { display: flex; align-items: center; justify-content: space-between; margin: 12px 0 8px; }
+  .av-sec-h b { font-size: 14px; }
+  .av-sec-r { display: flex; align-items: center; gap: 10px; }
+  .av-sec-r small { color: var(--color-text-2); font-size: 12px; }
+  .av-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-height: 320px; overflow-y: auto; padding: 8px 4px 6px; -webkit-overflow-scrolling: touch; }
+  .av-cell { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 6px 7px; border-radius: 16px; border: 2px solid rgba(255,255,255,.08); background: rgba(8,11,14,.55); color: #DCE3EC; cursor: pointer; font: inherit; }
+  .av-thumb { display: block; width: 100%; aspect-ratio: 1 / 1; }
+  .av-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .av-name { font-size: 12px; line-height: 1.2; text-align: center; min-height: 29px; color: #C9D1DB; }
+  .av-cell.on { border-color: #C4FF32; box-shadow: 0 0 0 1px rgba(196,255,50,.35), 0 0 14px rgba(196,255,50,.5); background: rgba(196,255,50,.08); }
+  .av-cell.on .av-name { color: #C4FF32; }
+  .av-check { position: absolute; right: -4px; top: -4px; width: 20px; height: 20px; border-radius: 50%; background: #C4FF32; color: #0b0f08; font-style: normal; font-size: 12px; font-weight: 800; display: none; place-items: center; }
+  .av-cell.on .av-check { display: grid; }
+  .av-acts { margin-top: 14px; }
+  .av-confirm { width: 100%; }
+  .rk-av .av-mini, .mrow .avatar .av-mini { width: 100%; height: 100%; }
   .sc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .sc-card { display: block; position: relative; padding: 0; min-height: 0; height: auto; overflow: hidden; border-radius: 18px; border: 1px solid rgba(255,255,255,.10); background: rgba(10,14,18,.4); }
   .sc-card img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: center 40%; }
@@ -941,14 +963,17 @@
   .qm-svg image.bd.just { animation: bdPop 520ms var(--ease); transform-box: fill-box; transform-origin: center; }
   @keyframes bdPop { 0% { transform: scale(.6); } 70% { transform: scale(1.08); } 100% { transform: scale(1); } }
   body.still .qm-svg image.bd.just { animation: none; }
-  .chest-card { display: flex; flex-direction: column; gap: 12px; }
-  .chest-row { display: flex; align-items: center; gap: 14px; }
-  .chest { position: relative; width: 36%; max-width: 124px; aspect-ratio: 1 / 1; flex: none; padding: 0; border: 0; background: none; cursor: default; }
+  body.still .chest { animation: none; }
+  /* 宝箱：绝对定位突出卡片上缘，不撑高卡片；宽度 140–155px；上下浮动 11px / 2.4s */
+  .chest-card { --chest-w: clamp(148px, 41vw, 164px); position: relative; margin-top: 12px; display: flex; flex-direction: column; gap: 12px; }
+  .chest-row { display: flex; align-items: center; min-height: 112px; }
+  .chest { position: absolute; left: 4px; top: -23px; z-index: 2; width: var(--chest-w); aspect-ratio: 1 / 1; padding: 0; border: 0; background: none; cursor: default; pointer-events: auto; animation: chestFloat 2.8s ease-in-out infinite; }
   .chest img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  @keyframes chestFloat { 0%, 100% { transform: translateY(2px); filter: drop-shadow(0 6px 6px rgba(0,0,0,.45)); } 50% { transform: translateY(-6px); filter: drop-shadow(0 14px 10px rgba(0,0,0,.25)); } }
   .chest[data-state="locked"] img { filter: saturate(.7) brightness(.85); }
   .chest[data-state="claimed"] img { filter: saturate(.8) brightness(.9); }
   .chest[data-state="unlocked"] { cursor: pointer; }
-  .chest-info { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+  .chest-info { min-width: 0; flex: 1; margin-left: calc(var(--chest-w) - 4px); display: flex; flex-direction: column; gap: 6px; }
   .chest-prog { display: flex; align-items: center; gap: 10px; }
   .chest-prog .mini-bar { flex: 1; }
   .chest-prog b { font-size: 13px; color: #F5F7FA; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -1055,7 +1080,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     <header class="topbar">
       <!-- 第一层：Player Profile（玻璃卡片，仅包含个人资料） -->
       <div class="me-card">
-        <div class="av" aria-hidden="true"><span class="av-photo">阿</span><img class="av-frame" src="../public/assets/avatar-frames/default-frame.webp" alt="" onerror="this.parentNode.classList.add('no-frame');this.remove()"></div>
+        <div class="av" id="homeAv" aria-hidden="true"><span class="av-photo">阿</span><img class="av-frame" src="../public/assets/avatar-frames/default-frame.webp" alt="" onerror="this.parentNode.classList.add('no-frame');this.remove()"></div>
         <div class="me-text">
           <div class="date" id="dateText"></div>
           <div class="greet" id="greet">你好，阿明</div>
@@ -1166,11 +1191,11 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
             <div class="eyebrow">WEEKLY REWARD</div>
             <div class="card-title">每周达标奖励</div>
             <div class="row-note" id="chestState">完成全部训练目标后解锁</div>
+            <div class="chest-prog">
+              <div class="mini-bar"><span id="chestBar"></span></div>
+              <b id="chestCount">0 / 0</b>
+            </div>
           </div>
-        </div>
-        <div class="chest-prog">
-          <div class="mini-bar"><span id="chestBar"></span></div>
-          <b id="chestCount">0 / 0</b>
         </div>
       </section>
 
@@ -2430,7 +2455,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   function membersHTML() {
     const rows = MEMBERS.map(m => `
       <div class="mrow">
-        <span class="avatar">${m.name.charAt(0)}</span>
+        <span class="avatar">${avMiniHTML(m.name)}</span>
         <div class="grow">
           <div style="font-weight:700;">${m.name}${m.role === 'owner' ? '<span class="badge2 g">Owner</span>' : '<span class="badge2">Member</span>'}${m.active ? '' : '<span class="badge2 r">已停用</span>'}</div>
           <div class="row-note">训练 ${m.sessions} 次 · ${m.coins.toLocaleString('en-US')} GC</div>
@@ -3247,7 +3272,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
         : `<span class="rk-rate"><span class="rk-pct">${r.rate}%</span><span class="rk-bar"><i style="width:${r.rate}%"></i></span></span>`;
       return `<div class="rk-row${me ? ' me' : ''}" role="row" aria-label="${r.name}${me ? '（我）' : ''}">` +
         `<span class="rk-rank${rankCls}">${r.rank == null ? '—' : r.rank}</span>` +
-        `<span class="rk-mem"><span class="rk-av">${r.name.charAt(0)}</span><span class="rk-nm">${r.name}</span>${me ? '<span class="rk-me">我</span>' : ''}</span>` +
+        `<span class="rk-mem"><span class="rk-av">${avMiniHTML(r.name)}</span><span class="rk-nm">${r.name}</span>${me ? '<span class="rk-me">我</span>' : ''}</span>` +
         rate +
         `<span class="rk-days">${r.days}</span></div>`;
     }).join('');
@@ -3263,6 +3288,46 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     return `<div class="rk-rw-head"><span class="rk-gift">${RK_ICON.gift}</span><span class="rk-rw-t">${RK_TITLE[p]}</span>` +
       `<button class="mini" data-rk="all">查看全部奖励</button></div><div class="rk-rw-grid">${cards}</div>`;
   }
+  // 头像：Avatar Registry（avatars/registry.json）+ 按成员 ID 独立保存的选择（localStorage: meka.avatar.v2）
+  // 正式版：头像选择由服务端按成员账号保存；RT 兑换 / 稀有度字段仅预留，当前全部免费。
+  const AV_KEY = 'meka.avatar.v2';
+  let AV_SEL = {};
+  try { AV_SEL = JSON.parse(localStorage.getItem(AV_KEY) || '{}') || {}; } catch (e) { AV_SEL = {}; }
+  let AV_REG = [];     // 头像注册表（只读自 registry.json）
+  let avDraft = null;  // 选择面板中的临时选择（头像 id；null = 默认字母头像）
+  const avRegOf = id => AV_REG.find(x => x.id === id) || null;
+  const avMemberId = name => { const m = MEMBERS.find(x => x.name === name); return m ? m.id : null; };
+  const ME_ID = avMemberId(ME);
+  const avSrcByName = name => {
+    const mid = avMemberId(name);
+    const sel = mid != null ? AV_SEL[mid] : null;
+    const it = sel ? avRegOf(sel.id) : null;
+    return it ? it.image : null;
+  };
+  const avPersist = () => { try { localStorage.setItem(AV_KEY, JSON.stringify(AV_SEL)); return true; } catch (e) { return false; } };
+  // 头像内层：人物图（无则显示首字母）+ 金属头像框（独立渲染）
+  const avInner = (initial, src) => {
+    const inner = src ? `<img class="av-pix" src="${src}" alt="" onerror="this.style.visibility='hidden'">` : initial;
+    return `<span class="av-photo${src ? ' is-pix' : ''}">${inner}</span>` +
+      `<img class="av-frame" src="${FRAME_SRC}" alt="" onerror="this.parentNode.classList.add('no-frame');this.remove()">`;
+  };
+  const avatarHTML = (initial, cls, src) => `<span class="av ${cls}">${avInner(initial, src)}</span>`;
+  const pfAvatarHTML = () => avatarHTML(PROFILE.nick.charAt(0), 'pf-av', avSrcByName(ME));
+  // 列表小头像（排行榜、成员）：有选择则显示人物，否则首字母
+  const avMiniHTML = name => {
+    const src = avSrcByName(name);
+    return src ? `<img class="av-mini" src="${src}" alt="" onerror="this.style.visibility='hidden'">` : name.charAt(0);
+  };
+  const avRenderAll = () => {
+    renderProfile(); renderRanking();
+    if (mgmtSheet.classList.contains('open') && CTX && CTX.mod === 'members') renderMgmt();
+  };
+  fetch('../public/assets/avatars/registry.json').then(r => r.json()).then(j => {
+    AV_REG = Array.isArray(j.items) ? j.items.filter(x => x && x.id && x.image) : [];
+    renderProfile();
+    if (pfSheet.classList.contains('open') && document.getElementById('avGrid')) pfBody.innerHTML = avPickHTML();
+  }).catch(() => { /* 离线或未找到注册表：只显示首字母头像 */ });
+
   function renderRanking() {
     const p = rkPeriod, rows = rkRows(p);
     document.querySelectorAll('#rkSeg button').forEach(b => {
@@ -3340,10 +3405,6 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   };
   const pfIco = (k, col) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="color:${col}">${PF_ICO[k]}</svg>`;
   // 头像：复用首页的玩家头像与正式 RPG 头像边框；素材缺失时仅显示头像底
-  const avatarHTML = (initial, cls) =>
-    `<span class="av ${cls}"><span class="av-photo">${initial}</span>` +
-    `<img class="av-frame" src="${FRAME_SRC}" alt="" onerror="this.parentNode.classList.add('no-frame');this.remove()"></span>`;
-  const pfAvatarHTML = () => avatarHTML(PROFILE.nick.charAt(0), 'pf-av');
   const sceneSummary = () => {
     const th = settings.theme === 'auto' ? '自动' : (THEME_ZH[settings.theme] || '');
     const mo = { animated: '动态', static: '静态', off: '关闭' }[settings.motion] || '';
@@ -3369,7 +3430,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     const badge = document.getElementById('mgBadge');
     const pendN = PENDING.length + TR.apps.filter(a => a.status === 'pending').length;
     if (badge) badge.textContent = pendN ? pendN : '';
-    document.querySelector('.me-card .av-photo').textContent = PROFILE.nick.charAt(0);
+    document.getElementById('homeAv').innerHTML = avInner(PROFILE.nick.charAt(0), avSrcByName(ME));
     document.getElementById('devRole').hidden = !/[?&]dev\b/.test(location.search);
   }
 
@@ -3380,6 +3441,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   function openPf(title, html) {
     document.getElementById('pfSheetTitle').textContent = title;
     pfBody.innerHTML = html; pfBody.scrollTop = 0;
+    const cb = document.getElementById('pfSheetClose'); cb.textContent = '关闭'; cb.removeAttribute('aria-label');
     pfSheet.classList.add('open'); sheetMask.classList.add('open');
   }
   function closePf() { pfSheet.classList.remove('open'); if (!anyOpen()) sheetMask.classList.remove('open'); }
@@ -3442,10 +3504,42 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       `<div class="row-note">申请需提前提交，由 Owner 审核。</div>`;
   }
 
+  // ---------- 更换头像：Bottom Sheet，3 列网格，即时预览，确认使用 ----------
+  const avDraftSrc = () => { const it = avDraft ? avRegOf(avDraft) : null; return it ? it.image : null; };
+  const avPreviewHTML = () => `<div class="av-stage">${avatarHTML(PROFILE.nick.charAt(0), 'av-big', avDraftSrc())}</div>`;
+  function avPickHTML() {
+    const cells = AV_REG.map(it => `<button class="av-cell${avDraft === it.id ? ' on' : ''}" data-av-pick="${it.id}" aria-label="${it.name}">` +
+      `<span class="av-thumb"><img src="${it.image}" alt=""></span><span class="av-name">${it.name}</span><i class="av-check">✓</i></button>`).join('');
+    return `<div id="avStage">${avPreviewHTML()}</div>` +
+      `<div class="av-sec-h"><b>选择头像</b><span class="av-sec-r"><small>全部免费</small><button class="mini" data-act="avDefault">恢复默认</button></span></div>` +
+      `<div class="av-grid" id="avGrid">${cells || '<div class="sch-rest" style="grid-column:1/-1"><b>头像库加载中</b></div>'}</div>` +
+      `<div class="av-acts"><button class="btn-primary av-confirm" data-act="avConfirm">确认使用</button></div>`;
+  }
+  function avRefreshPick() {
+    const st = document.getElementById('avStage'); if (!st) return;
+    st.innerHTML = avPreviewHTML();
+    document.querySelectorAll('#avGrid .av-cell').forEach(b => b.classList.toggle('on', avDraft === b.dataset.avPick));
+  }
+  function openAvatar() {
+    avDraft = (AV_SEL[ME_ID] && AV_SEL[ME_ID].id) || null;
+    openPf('更换头像', avPickHTML());
+    const x = document.getElementById('pfSheetClose'); x.textContent = '✕'; x.setAttribute('aria-label', '关闭');
+  }
+  function avPickOfficial(id) { avDraft = id; avRefreshPick(); }
+  function avConfirm() {
+    const prev = AV_SEL[ME_ID];
+    if (avDraft) AV_SEL[ME_ID] = { id: avDraft }; else delete AV_SEL[ME_ID];
+    if (!avPersist()) {
+      if (prev) AV_SEL[ME_ID] = prev; else delete AV_SEL[ME_ID];
+      showToast('保存失败：本机存储空间不足'); return;
+    }
+    avRenderAll(); openEditProfile(); showToast('头像已更新');
+  }
+
   function editProfileHTML() {
     return `<div class="pf-edit-av">${pfAvatarHTML()}</div>
       <div class="field"><label>昵称</label><input class="inp" id="pfNick" maxlength="12" value="${PROFILE.nick}"></div>
-      <div class="frow"><div>头像<small>正式版支持上传，原型暂用默认头像</small></div><button class="mini" data-act="avatarSoon">更换</button></div>
+      <div class="frow"><div>头像<small>官方像素头像库，或从相册 / 电脑上传</small></div><button class="mini" data-act="avatarPick">更换</button></div>
       <button class="btn-primary btn-save" data-act="saveProfile">保存资料</button>`;
   }
   function openEditProfile() { openPf('编辑个人资料', editProfileHTML()); }
@@ -3457,7 +3551,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   }
   function accountHTML() {
     const row = (act, t, s) => `<button class="pf-row" data-act="${act}"><span class="pf-row-ico">${pfIco('check', '')}</span><span class="pf-row-txt"><span class="pf-row-t">${t}</span><span class="pf-row-s">${s}</span></span><span class="pf-row-a">›</span></button>`;
-    return `<div class="pf-list">${row('editProfile', '修改昵称', '当前：' + PROFILE.nick)}${row('avatarSoon', '修改头像', '正式版开放上传')}${row('pwdSoon', '修改密码', '正式版开放')}</div>` +
+    return `<div class="pf-list">${row('editProfile', '修改昵称', '当前：' + PROFILE.nick)}${row('avatarPick', '修改头像', '像素头像库 / 自定义上传')}${row('pwdSoon', '修改密码', '正式版开放')}</div>` +
       '<div class="row-note" style="margin-top:8px;">暂不提供手机号或邮箱绑定。角色与权限由后端账号决定。</div>';
   }
 
@@ -3469,7 +3563,9 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       showToast('已提交申请，等待 Owner 审核（模拟）');
     }
     else if (a === 'editProfile') openEditProfile();
-    else if (a === 'avatarSoon') showToast('头像上传在正式版开放（原型暂用默认头像）');
+    else if (a === 'avatarPick') openAvatar();
+    else if (a === 'avDefault') { avDraft = null; avRefreshPick(); }
+    else if (a === 'avConfirm') avConfirm();
     else if (a === 'pwdSoon') showToast('修改密码在正式版开放（原型不保存密码）');
     else if (a === 'saveProfile') {
       const nick = document.getElementById('pfNick').value.trim();
@@ -3481,8 +3577,9 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   }
 
   pfBody.addEventListener('click', e => {
-    const b = e.target.closest('[data-rf],[data-apf],[data-act],[data-wal],[data-tr-app]'); if (!b) return;
+    const b = e.target.closest('[data-rf],[data-apf],[data-act],[data-wal],[data-tr-app],[data-av-pick]'); if (!b) return;
     if (b.dataset.trApp) { openTrApp('修改', b.dataset.id); return; }
+    if (b.dataset.avPick) { avPickOfficial(b.dataset.avPick); return; }
     if (b.dataset.rf) { recFilter = b.dataset.rf; pfBody.innerHTML = recordsHTML(); }
     else if (b.dataset.apf) { apFilter = b.dataset.apf; pfBody.innerHTML = applyHTML(); }
     else if (b.dataset.wal) { closePf(); if (b.dataset.wal === 'vault') openVault(); else openWallet(b.dataset.wal); }
