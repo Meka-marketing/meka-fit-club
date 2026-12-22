@@ -913,12 +913,12 @@
   .goal-bar { height: 10px; border-radius: 6px; background: rgba(255,255,255,.08); overflow: hidden; margin-top: 8px; }
   .goal-bar span { display: block; height: 100%; background: linear-gradient(90deg, #FF9EC7, #C4FF32); }
   /* ===== Club Vault 全屏展示页（储钱罐 + 余额；详情与管理入口在下拉面板） ===== */
-  .vault-stage { position: fixed; top: 0; bottom: 0; left: 50%; transform: translateX(-50%); width: min(100vw, 430px); z-index: 60; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(180deg, rgba(4,7,10,.66), rgba(4,7,10,.88)); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
-  .vs-top { position: absolute; top: calc(env(safe-area-inset-top) + 12px); right: 12px; display: flex; gap: 8px; z-index: 2; }
+  .vault-stage { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: min(100vw, 430px); height: 70vh; height: 70dvh; border-radius: 28px 28px 0 0; border-top: 1px solid rgba(255,255,255,.12); z-index: 60; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(180deg, rgba(4,7,10,.66), rgba(4,7,10,.88)); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+  .vs-top { position: absolute; top: 12px; right: 12px; display: flex; gap: 8px; z-index: 2; }
   .vs-ico { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,.14); background: rgba(10,14,18,.55); color: #E6EBF2; display: grid; place-items: center; cursor: pointer; padding: 0; }
   .vs-ico svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
   .vs-center { display: flex; flex-direction: column; align-items: center; }
-  .vs-pig { display: block; width: calc(min(100vw, 430px) * .7 * 512 / 332); height: auto; max-width: none; animation: vsFloat 3.6s ease-in-out infinite; }
+  .vs-pig { display: block; width: min(calc(min(100vw, 430px) * .7 * 512 / 332), calc(70vh * .72)); width: min(calc(min(100vw, 430px) * .7 * 512 / 332), calc(70dvh * .72)); height: auto; max-width: none; animation: vsFloat 3.6s ease-in-out infinite; }
   @keyframes vsFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
   body.still .vs-pig { animation: none; }
   .vs-bal { margin-top: -4px; font-family: 'MekaPixel', var(--font-sans); font-weight: 700; font-size: clamp(40px, 12vw, 52px); line-height: 1; color: #FFC2DF; text-shadow: 0 0 14px rgba(255,146,199,.45), 0 2px 6px rgba(0,0,0,.7); font-variant-numeric: tabular-nums; }
