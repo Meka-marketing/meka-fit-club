@@ -5,12 +5,14 @@
 //   - 新版本安装后进入等待状态，由页面提示用户点击“立即更新”后才生效（不打断正在使用的页面）。
 //   - 每次发布新版本时，修改下面的 CACHE 版本号；旧版本缓存会在激活时清理。
 // 注意：仅为原型服务，不包含任何接口或真实数据。
-const CACHE = 'meka-proto-v7';
+const CACHE = 'meka-proto-v8';
 const PRECACHE = [
   './',
   './index.html',
   './manifest.webmanifest',
   './prototype/scene-v7.html',
+  './prototype/v0.3-test.html',
+  './prototype/ledger.js?v=dev2',
   './public/assets/brand/splash-s1.webp',
   './public/assets/fonts/PixelifySans-Variable.ttf',
   './public/assets/avatar-frames/default-frame.webp',
