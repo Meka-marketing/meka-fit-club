@@ -5,7 +5,7 @@
 //   - 新版本安装后进入等待状态，由页面提示用户点击“立即更新”后才生效（不打断正在使用的页面）。
 //   - 每次发布新版本时，修改下面的 CACHE 版本号；旧版本缓存会在激活时清理。
 // 注意：仅为原型服务，不包含任何接口或真实数据。
-const CACHE = 'meka-proto-v14';
+const CACHE = 'meka-proto-v15';
 const PRECACHE = [
   './',
   './index.html',
@@ -23,13 +23,8 @@ const PRECACHE = [
   './public/assets/icons/stats/streak-flame.webp',
   './public/assets/icons/ranking/trophy-gold.webp',
   './public/assets/icons/currency/coin-change.webp',
-  './public/assets/avatars/avatar-luffy.webp',
-  './public/assets/avatars/avatar-zoro.webp',
-  './public/assets/avatars/avatar-nami.webp',
-  './public/assets/avatars/avatar-street-boy.webp',
-  './public/assets/avatars/avatar-violet.webp',
-  './public/assets/avatars/avatar-boxer.webp',
   './public/assets/avatars/registry.json',
+  './public/assets/avatars/portrait-luffy.webp',
   './public/assets/brand/splash-s1.webp',
   './public/assets/fonts/PixelifySans-Variable.ttf',
   './public/assets/avatar-frames/default-frame.webp',

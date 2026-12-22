@@ -1,90 +1,22 @@
 {
-  "version": 1,
-  "note": "MEKA 头像注册表（Avatar Registry）。页面只读取这里，不把头像路径写死在页面里。priceRT / unlockType 为未来扩展预留，当前全部免费，不做商城、购买或扣除 RT。 pop：破框式头像参数。scale 为相对基准倍率（基准 2.0 倍）的系数；offsetX/offsetY 为占头像尺寸的百分比。",
+  "version": 2,
+  "note": "Avatar Registry。image 为透明背景大头素材（512×512 WebP，保留透明通道）；background 为圆底径向渐变（center 中心色，edge 边缘色）；scale / offsetX / offsetY 为微调（offset 为占头像宽度的百分比）。未来新增角色只需新增一条。",
   "items": [
     {
-      "id": "avatar-luffy",
+      "id": "portrait-luffy",
       "name": "路飞",
-      "image": "../public/assets/avatars/avatar-luffy.webp",
+      "image": "../public/assets/avatars/portrait-luffy.webp",
+      "background": {
+        "center": "#A65326",
+        "edge": "#351218"
+      },
+      "scale": 1,
+      "offsetX": 0,
+      "offsetY": 0,
       "collection": "one-piece",
       "rarity": "common",
       "unlockType": "free",
-      "priceRT": 0,
-      "pop": {
-        "scale": 1,
-        "offsetX": 0,
-        "offsetY": -3
-      }
-    },
-    {
-      "id": "avatar-zoro",
-      "name": "索隆",
-      "image": "../public/assets/avatars/avatar-zoro.webp",
-      "collection": "one-piece",
-      "rarity": "common",
-      "unlockType": "free",
-      "priceRT": 0,
-      "pop": {
-        "scale": 1,
-        "offsetX": 0,
-        "offsetY": -2
-      }
-    },
-    {
-      "id": "avatar-nami",
-      "name": "娜美",
-      "image": "../public/assets/avatars/avatar-nami.webp",
-      "collection": "one-piece",
-      "rarity": "common",
-      "unlockType": "free",
-      "priceRT": 0,
-      "pop": {
-        "scale": 1,
-        "offsetX": 0,
-        "offsetY": -3
-      }
-    },
-    {
-      "id": "avatar-street-boy",
-      "name": "街头少年",
-      "image": "../public/assets/avatars/avatar-street-boy.webp",
-      "collection": "original",
-      "rarity": "common",
-      "unlockType": "free",
-      "priceRT": 0,
-      "pop": {
-        "scale": 1,
-        "offsetX": 0,
-        "offsetY": -3
-      }
-    },
-    {
-      "id": "avatar-violet",
-      "name": "紫色运动少女",
-      "image": "../public/assets/avatars/avatar-violet.webp",
-      "collection": "original",
-      "rarity": "common",
-      "unlockType": "free",
-      "priceRT": 0,
-      "pop": {
-        "scale": 1,
-        "offsetX": 0,
-        "offsetY": -3
-      }
-    },
-    {
-      "id": "avatar-boxer",
-      "name": "红黑拳击手",
-      "image": "../public/assets/avatars/avatar-boxer.webp",
-      "collection": "original",
-      "rarity": "common",
-      "unlockType": "free",
-      "priceRT": 0,
-      "pop": {
-        "scale": 1,
-        "offsetX": 0,
-        "offsetY": -2
-      }
+      "priceRT": 0
     }
   ]
 }

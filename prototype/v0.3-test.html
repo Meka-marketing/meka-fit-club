@@ -516,27 +516,32 @@
   .me-card .date { font-size: 13px; font-weight: 500; color: #EEF2F7; letter-spacing: .02em; text-shadow: 0 1px 4px rgba(0,0,0,.7); }
   .me-card .greet { font-size: 19px; font-weight: 700; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.75); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  /* 统一头像组件 .av（首页与 Profile 共用，尺寸由 --av 控制）。
-     内孔参数取自 default-frame.webp：内孔中心 (261, 228.5)/512，直径约 220/512；
-     头像放在内孔中心，框图层 inset:0 不缩放、不偏移。 */
+  /* 统一头像组件 .av（首页、Profile、排行榜、成员、编辑预览、选择面板共用；所有尺寸按容器 --av 等比缩放）。
+     金属框 default-frame.webp 512×512：内孔中心 (261, 228.5) = 51.0% / 44.6%；内孔宽 48.2%、高 44.9%。
+     图层：1 背景（限制在内孔内）→ 2 金属框 → 3 人物大头 → 4 底部徽章 / 顶部宝石覆盖层（始终在人物前方）。 */
   .av { --av: 54px; position: relative; display: block; width: var(--av); height: var(--av); flex: none; }
   .av-photo { position: absolute; left: 29.5%; top: 23.15%; width: 43%; height: 43%; border-radius: 50%; display: grid; place-items: center; overflow: hidden; font-size: calc(var(--av) * .3); font-weight: 800; color: var(--color-primary); background: radial-gradient(circle at 35% 28%, #3a4b20, #0e1109 72%); }
-  .av-frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 1; }
+  .av-frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 2; }
   .av.no-frame .av-photo { box-shadow: 0 0 0 2px rgba(196,255,50,.5); }
-  /* 头像内容：官方像素人物完整显示（contain，不裁切）；自定义图片只在圆框内显示（cover） */
-  .av-photo.is-pix { background: none; border-radius: 0; overflow: visible; left: 28%; top: 21.6%; width: 46%; height: 46%; }   /* 与金属框内孔同心（中心 51% / 44.6%） */
-  .av-photo .av-pix { display: block; width: 100%; height: 100%; object-fit: contain; }
+  /* Layer 1 背景：与内孔同位同尺寸，圆形，不超出金属框 */
+  .av-bg { position: absolute; left: 27%; top: 22.15%; width: 48%; height: 44.9%; border-radius: 50%; z-index: 0;
+    background: radial-gradient(circle at 50% 46%, var(--bg1, #A65326) 0%, var(--bg2, #351218) 78%); }
+  /* Layer 3 人物大头：正方形透明 PNG/WebP，中心对齐内孔中心；--pw 为基准宽度（金属框宽的 58%），--sc / --ox / --oy 来自 Registry */
+  .av-portrait { position: absolute; z-index: 3; pointer-events: none; height: auto; aspect-ratio: 1 / 1; max-width: none;
+    --pwx: calc(58% * var(--sc, 1));
+    width: var(--pwx);
+    left: calc(51% - var(--pwx) / 2 + var(--ox, 0%));
+    top: calc(44.6% - var(--pwx) / 2 + var(--oy, 0%)); }
+  /* Layer 4 覆盖层：金属框的底部徽章、顶部绿宝石重新盖在人物前方（不改变框本身） */
+  .av-over { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 4; }
+  .av-over.badge { clip-path: inset(65% 0 0 0); }
+  .av-over.gem { clip-path: inset(7% 42% 77% 42%); }
+  /* 人物图缺失时回退为默认字母头像 */
+  .av-fallback { display: none; }
+  .av.no-portrait .av-fallback { display: grid; }
+  .av.no-portrait .av-bg, .av.no-portrait .av-portrait, .av.no-portrait .av-over { display: none; }
   .av-mini { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: contain; }
-  /* 破框式头像：--lift 为人物头部突出金属框上缘的距离（占头像尺寸的百分比） */
-  .av { --lift: 8%; }
-  .me-card .av { --lift: 9%; }
-  .pf-av, .av-stage .av { --lift: 8.5%; }
-  .av-pop-bg { position: absolute; left: 28%; top: 21.6%; width: 46%; height: 46%; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #26321a, #0a0d08 74%); }
-  .av-pop-char { position: absolute; z-index: 2; pointer-events: none; width: calc(92% * var(--scale, 1)); aspect-ratio: 1 / 1;
-    left: calc(51% - 46% * var(--scale, 1) + var(--ox, 0%)); top: calc(-1 * var(--lift) - 4.6% * var(--scale, 1) + var(--oy, 0%));
-    -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 75%); mask-image: linear-gradient(to bottom, #000 55%, transparent 75%); }
-  .av-pop-char img { display: block; width: 100%; height: 100%; object-fit: contain; }
-  .av-pop-badge { z-index: 3; clip-path: inset(63% 0 0 0); pointer-events: none; }
+  .av.av-mini { width: 100%; height: 100%; }
 
   /* 无边框悬浮货币栏 */
   .hud { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; margin-top: 12px; min-height: 40px; }
@@ -1570,7 +1575,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     motion: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'static' : 'animated',
   };
   const FRAME_SRC = '../public/assets/avatar-frames/default-frame.webp';
-  const BUILD_LABEL = 'V0.3 test · meka-proto-v14';
+  const BUILD_LABEL = 'V0.3 test · meka-proto-v15';
   let settings = { ...defaults, ...(JSON.parse(localStorage.getItem(KEY) || '{}')) };
   const save = () => localStorage.setItem(KEY, JSON.stringify(settings));
 
@@ -3317,26 +3322,26 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     const sel = mid != null ? AV_SEL[mid] : null;
     return sel ? avRegOf(sel.id) : null;
   };
-  const avSrcByName = name => { const it = avItemByName(name); return it ? it.image : null; };
   const avPersist = () => { try { localStorage.setItem(AV_KEY, JSON.stringify(AV_SEL)); return true; } catch (e) { return false; } };
-  // 头像内层。无头像：首字母 + 金属框（原样）。有头像：破框式分层（Pop-out）
-  //  Layer1 深色圆底 · Layer2 金属框 · Layer3 放大人物（头部可突出框外）· Layer4 底部徽章覆盖在人物前方
-  //  人物倍率、偏移来自 registry 的 pop 字段（scale 为相对基准 2.0 倍的系数，offsetX/offsetY 为占头像尺寸的百分比）
+  // 头像渲染（统一组件）。无头像：首字母 + 金属框（原样）。有头像：四层结构（见 CSS 注释）
   const avInner = (initial, it) => {
     const frame = `<img class="av-frame" src="${FRAME_SRC}" alt="" onerror="this.parentNode.classList.add('no-frame');this.remove()">`;
     if (!it) return `<span class="av-photo">${initial}</span>` + frame;
-    const p = it.pop || {};
-    const sc = p.scale != null ? p.scale : 1, ox = p.offsetX != null ? p.offsetX : 0, oy = p.offsetY != null ? p.offsetY : 0;
-    return `<span class="av-pop-bg"></span>` + frame +
-      `<span class="av-pop-char" style="--scale:${sc};--ox:${ox}%;--oy:${oy}%"><img src="${it.image}" alt="" onerror="this.style.visibility='hidden'"></span>` +
-      `<img class="av-frame av-pop-badge" src="${FRAME_SRC}" alt="" aria-hidden="true">`;
+    const bg = it.background || {};
+    const sc = it.scale != null ? it.scale : 1, ox = it.offsetX || 0, oy = it.offsetY || 0;
+    const style = `--bg1:${bg.center || '#A65326'};--bg2:${bg.edge || '#351218'};--sc:${sc};--ox:${ox}%;--oy:${oy}%`;
+    return `<span class="av-bg" style="${style}"></span>` + frame +
+      `<img class="av-portrait" src="${it.image}" alt="" style="${style}" onerror="this.closest('.av').classList.add('no-portrait')">` +
+      `<img class="av-over badge" src="${FRAME_SRC}" alt="" aria-hidden="true">` +
+      `<img class="av-over gem" src="${FRAME_SRC}" alt="" aria-hidden="true">` +
+      `<span class="av-photo av-fallback">${initial}</span>`;
   };
   const avatarHTML = (initial, cls, it) => `<span class="av ${cls}">${avInner(initial, it)}</span>`;
   const pfAvatarHTML = () => avatarHTML(PROFILE.nick.charAt(0), 'pf-av', avItemByName(ME));
-  // 列表小头像（排行榜、成员）：有选择则显示人物，否则首字母
+  // 列表小头像（排行榜、成员）：与其他位置使用同一组件，尺寸由容器决定；无选择时显示首字母
   const avMiniHTML = name => {
-    const src = avSrcByName(name);
-    return src ? `<img class="av-mini" src="${src}" alt="" onerror="this.style.visibility='hidden'">` : name.charAt(0);
+    const it = avItemByName(name);
+    return it ? avatarHTML(name.charAt(0), 'av-mini', it) : name.charAt(0);
   };
   const avRenderAll = () => {
     renderProfile(); renderRanking();
@@ -3344,7 +3349,13 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   };
   fetch('../public/assets/avatars/registry.json').then(r => r.json()).then(j => {
     AV_REG = Array.isArray(j.items) ? j.items.filter(x => x && x.id && x.image) : [];
-    renderProfile();
+    // 已删除的头像：成员若仍保存着它，恢复为默认字母头像（只改 meka.avatar.v2，不动其他数据）
+    if (AV_REG.length) {
+      const ids = new Set(AV_REG.map(x => x.id)); let changed = false;
+      Object.keys(AV_SEL).forEach(k => { if (!AV_SEL[k] || !ids.has(AV_SEL[k].id)) { delete AV_SEL[k]; changed = true; } });
+      if (changed) avPersist();
+    }
+    avRenderAll();
     if (pfSheet.classList.contains('open') && document.getElementById('avGrid')) pfBody.innerHTML = avPickHTML();
   }).catch(() => { /* 离线或未找到注册表：只显示首字母头像 */ });
 
