@@ -903,6 +903,9 @@
   .hud-vault { justify-self: end; gap: 6px; }
   .hud-num { display: block; flex: none; min-width: 5ch; text-align: left; white-space: nowrap; }
   .hud-ticket .hud-num { text-align: left; }
+  /* 今日训练已完成：低亮度绿色按钮，左侧为完成勾号，仍可点击查看记录 */
+  #btnStart.is-done { background: linear-gradient(180deg, #4E6B1E 0%, #3B5216 100%); color: #DDEFB0; box-shadow: none; }
+  #btnStart.is-done svg { color: #DDEFB0; }
 </style>
 <script>
 // Service Worker：注册、检测新版本并提示更新（新版本不会自动打断使用，由用户点击后刷新）
@@ -1058,10 +1061,10 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
           <div class="eyebrow" id="trEyebrow">今日训练</div>
         </div>
         <div class="train-type">
-          <div class="train-icon"><svg class="i" viewBox="0 0 24 24"><path d="M14.4 14.4 9.6 9.6"/><path d="M18.66 21.49a2 2 0 1 1-2.83-2.83l-1.77 1.77a2 2 0 1 1-2.83-2.83l6.36-6.36a2 2 0 1 1 2.83 2.83l-1.77 1.77a2 2 0 1 1 2.83 2.83z"/><path d="M6.4 12.77a2 2 0 1 1-2.83-2.83l1.77-1.77a2 2 0 1 1-2.83-2.83l6.36-6.36a2 2 0 1 1 2.83 2.83l-1.77 1.77a2 2 0 1 1 2.83 2.83z"/></svg></div>
+          <div class="train-icon" id="trIcon"><svg class="i" viewBox="0 0 24 24"><path d="M14.4 14.4 9.6 9.6"/><path d="M18.66 21.49a2 2 0 1 1-2.83-2.83l-1.77 1.77a2 2 0 1 1-2.83-2.83l6.36-6.36a2 2 0 1 1 2.83 2.83l-1.77 1.77a2 2 0 1 1 2.83 2.83z"/><path d="M6.4 12.77a2 2 0 1 1-2.83-2.83l1.77-1.77a2 2 0 1 1-2.83-2.83l6.36-6.36a2 2 0 1 1 2.83 2.83l-1.77 1.77a2 2 0 1 1 2.83 2.83z"/></svg></div>
           <div>
             <div class="train-name" id="trName">选择训练类型</div>
-            <div class="muted" style="font-size:12px;">胸 · 背 · 核心</div>
+            <div class="muted" style="font-size:12px;" id="trSub">力量或有氧，自选时段</div>
           </div>
         </div>
         <div class="train-meta">
@@ -1744,7 +1747,8 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   const TR_TICO = { strength: ICON_DUMBBELL, cardio: ICON_HEART };
   const TR_COL = { strength: '#C4FF32', cardio: '#7CC8FF' };
   const TR_SRC = { direct: '直接打卡', timer: '计时训练', makeup: '补签' };
-  const PLAY_SVG = '<svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px;"><path d="M5 3l14 9-14 9V3z" fill="currentColor" stroke="none"/></svg>';
+  const CHECK_SVG = '<svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px;"><path d="M20 6 9 17l-5-5"/></svg>';
+  const PLAY_SVG ='<svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px;"><path d="M5 3l14 9-14 9V3z" fill="currentColor" stroke="none"/></svg>';
   const TR = (() => {
     const base = { records: [], apps: [], audit: [], session: null, chestOpened: {} };
     try { const v = JSON.parse(localStorage.getItem(TR_KEY) || 'null'); if (v && Array.isArray(v.records)) return Object.assign(base, v); } catch (e) {}
@@ -1827,8 +1831,13 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     document.getElementById('trName').textContent = nm;
     document.getElementById('trMetaTime').textContent = tm;
     document.getElementById('trMetaDur').textContent = dm;
+    // 图标与说明跟随实际训练类型；有氧不显示力量部位
+    const ty = s ? s.type : done ? done.type : null;
+    document.getElementById('trIcon').innerHTML = `<svg class="i" viewBox="0 0 24 24" style="color:${TR_COL[ty || 'strength']}">${TR_TICO[ty || 'strength']}</svg>`;
+    document.getElementById('trSub').textContent = ty === 'cardio' ? '心肺耐力 · 有氧训练' : ty === 'strength' ? '胸 · 背 · 核心' : '力量或有氧，自选时段';
     btn.dataset.trState = state;
-    btn.innerHTML = PLAY_SVG + label;
+    btn.classList.toggle('is-done', state === 'done');
+    btn.innerHTML = (state === 'done' ? CHECK_SVG : PLAY_SVG) + label;
   }
   document.getElementById('btnStart').addEventListener('click', () => {
     const st = document.getElementById('btnStart').dataset.trState;
@@ -2717,17 +2726,15 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   const SCH = {
     sel: SCH_TODAY,
     mode: localStorage.getItem(SCH_VIEW_KEY) || 'week',
+    // 默认周计划：力量 4 次（周一、三、五、日）+ 有氧 1 次（周六），与 Owner 规则一致；成员可自行选择实际日期与时间
     templates: [
       { id: 't1', dow: 1, time: '19:00', type: 'strength', part: '胸部 · 背部 · 核心', dur: 60 },
-      { id: 't2', dow: 1, time: '20:30', type: 'cardio', part: '跑步 · 单车', dur: 30 },
       { id: 't3', dow: 3, time: '19:00', type: 'strength', part: '下肢 · 核心', dur: 60 },
       { id: 't4', dow: 5, time: '19:00', type: 'strength', part: '全身 · 力量', dur: 60 },
-      { id: 't5', dow: 6, time: '08:00', type: 'cardio', part: '跑步 · 爬山', dur: 45 },
+      { id: 't6', dow: 7, time: '10:00', type: 'strength', part: '肩部 · 手臂 · 核心', dur: 60 },
+      { id: 't5', dow: 6, time: '08:00', type: 'cardio', part: '跑步 · 单车', dur: 45 },
     ],
-    overrides: {
-      '2026-12-23': { skip: ['t3'], extra: [{ id: 'x1', time: '18:30', type: 'strength', part: '下肢 · 临时调整', dur: 50 }] },
-      '2026-12-26': { skip: [], extra: [{ id: 'x2', time: '08:00', type: 'cardio', part: '团队爬山', dur: 90 }] },
-    },
+    overrides: {},
     leave: { '小王': ['2026-12-25'] },           // 已批准请假（模拟）
     log: {                                       // 已记录的完成状态（模拟）
       [`${SCH_TODAY}|${ME}|t1`]: 'done',
