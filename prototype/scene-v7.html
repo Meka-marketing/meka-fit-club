@@ -824,6 +824,75 @@
   .pf-list { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
   .pf-sec-t { backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
   #clubMgmt .mg-item { background: rgba(12,15,20,.72); }
+  /* ===== V0.2 训练打卡 ===== */
+  .tr-type { border-radius: 18px; background: rgba(10,14,18,.55); border: 1px solid rgba(255,255,255,.08); padding: 12px; display: grid; gap: 10px; margin-bottom: 10px; }
+  .tr-type-h { display: flex; align-items: center; gap: 10px; }
+  .tr-type-h b { font-size: 15px; }
+  .tr-type-h .tr-prog { margin-left: auto; font-size: 13px; color: var(--color-primary); font-weight: 700; }
+  .tr-type.cardio .tr-prog { color: #7CC8FF; }
+  .tr-bar { height: 6px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; }
+  .tr-bar i { display: block; height: 100%; background: var(--color-primary); border-radius: 999px; }
+  .tr-type.cardio .tr-bar i { background: #7CC8FF; }
+  .tr-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tr-acts .btn-primary, .tr-acts .mini { min-height: 40px; font-size: 14px; }
+  .tr-acts button:disabled, .tr-foot button:disabled { opacity: .4; }
+  .tr-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .tr-seg button { min-height: 40px; border-radius: 14px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.05); color: #F5F7FA; font: inherit; font-weight: 700; }
+  .tr-seg button.on { border-color: var(--color-primary); color: var(--color-primary); background: rgba(196,255,50,.1); }
+  .tr-kv { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 12px; }
+  .tr-kv div { padding: 10px 12px; border-radius: 14px; background: rgba(10,14,18,.55); border: 1px solid rgba(255,255,255,.08); font-size: 12px; color: #9BA3B2; }
+  .tr-kv b { display: block; font-size: 15px; color: #F5F7FA; margin-top: 2px; }
+  .tr-note-line { font-size: 12px; color: #7D8595; margin: 6px 0; line-height: 1.5; }
+  .tr-msg { font-size: 13px; color: #FFB224; padding: 6px 0 10px; line-height: 1.5; }
+  .tr-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .tr-foot .btn-primary, .tr-foot .mini { min-height: 44px; }
+  .tr-foot .btn-primary { width: 100%; }
+
+  /* 计时页面（全屏，背景保留健身房，加深遮罩） */
+  .tr-run { position: fixed; inset: 0; z-index: 180; display: none; flex-direction: column; justify-content: space-between; color: #F5F7FA;
+    padding: calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 24px);
+    background: linear-gradient(rgba(4,6,9,.8), rgba(4,6,9,.94)), url('../public/assets/backgrounds/gym/gym-night.webp') center / cover no-repeat; }
+  .tr-run.open { display: flex; }
+  .tr-run-top { display: flex; align-items: center; justify-content: space-between; }
+  .tr-run-live { font-size: 12px; color: var(--color-primary); letter-spacing: .08em; }
+  .tr-run-live.paused { color: #FFB224; }
+  .tr-min { min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.06); color: #F5F7FA; font: inherit; font-size: 13px; }
+  .tr-run-main { text-align: center; }
+  .tr-run-type { font-size: 20px; font-weight: 700; margin-top: 6px; }
+  .tr-clock { font-family: 'MekaPixel', ui-monospace, monospace; font-size: clamp(42px, 13vw, 62px); font-weight: 700; letter-spacing: .04em; margin: 16px 0 10px; color: #F5F7FA; text-shadow: 0 0 18px rgba(196,255,50,.35); font-variant-numeric: tabular-nums; }
+  .tr-run-meta { font-size: 14px; color: #9BA3B2; }
+  .tr-run-meta b { color: #F5F7FA; }
+  .tr-run-acts { display: grid; gap: 10px; }
+  .tr-run-acts .btn-primary { min-height: 52px; font-size: 17px; width: 100%; }
+  .tr-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tr-pair .mini { min-height: 46px; font-size: 14px; }
+  .tr-cancel-box { display: none; border-radius: 18px; padding: 12px; background: rgba(255,107,107,.1); border: 1px solid rgba(255,107,107,.4); text-align: center; font-size: 14px; line-height: 1.5; }
+  .tr-cancel-box.open { display: block; }
+  .tr-cancel-box .tr-pair { margin-top: 10px; }
+  .tr-hint { font-size: 12px; color: #7D8595; text-align: center; line-height: 1.5; }
+
+  /* 完成反馈 */
+  .tr-fx { position: fixed; inset: 0; z-index: 190; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(3,5,8,.74); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .tr-fx.open { display: flex; }
+  .tr-fx-card { width: min(100%, 360px); max-height: calc(100dvh - 40px); overflow-y: auto; border-radius: 26px; padding: 18px; text-align: center; color: #F5F7FA; background: rgba(12,15,20,.92); border: 1px solid rgba(196,255,50,.25); box-shadow: 0 0 40px rgba(196,255,50,.12); }
+  .tr-fx-img { display: block; width: 150px; height: 150px; object-fit: contain; margin: 4px auto 6px; }
+  .tr-fx-img.pop, .tr-fx-chest.pop { animation: trPop 520ms ease-out both; }
+  .tr-fx-chest { display: none; width: 180px; height: 180px; object-fit: contain; margin: 0 auto; }
+  .tr-fx-chest.show { display: block; }
+  @keyframes trPop { from { opacity: 0; transform: scale(.6) translateY(8px); } to { opacity: 1; transform: none; } }
+  body.still .tr-fx-img.pop, body.still .tr-fx-chest.pop { animation: none; }
+  .tr-fx-title { font-size: 20px; font-weight: 800; color: var(--color-primary); margin-top: 4px; }
+  .tr-fx-sub { font-size: 13px; color: #9BA3B2; margin-top: 4px; line-height: 1.5; }
+  .tr-fx .tr-kv { text-align: left; }
+  .tr-bars { display: grid; gap: 8px; text-align: left; margin: 10px 0 6px; font-size: 13px; }
+  .tr-bars .row { display: grid; grid-template-columns: 44px 1fr 56px; gap: 8px; align-items: center; }
+  .tr-bars .bar { height: 8px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; }
+  .tr-bars .bar i { display: block; height: 100%; background: var(--color-primary); }
+  .tr-bars .cardio .bar i { background: #7CC8FF; }
+
+  /* Owner 纠正 / 申请表单 */
+  .tr-own { display: grid; gap: 8px; padding: 12px; border-radius: 18px; background: rgba(10,14,18,.6); border: 1px solid rgba(255,255,255,.08); margin: 8px 0 12px; }
+  .tr-own .inp { width: 100%; }
 </style>
 <script>
 // Service Worker：注册、检测新版本并提示更新（新版本不会自动打断使用，由用户点击后刷新）
@@ -976,18 +1045,18 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       <!-- 今日训练 -->
       <section class="glass train">
         <div class="train-head">
-          <div class="eyebrow">今日训练</div>
+          <div class="eyebrow" id="trEyebrow">今日训练</div>
         </div>
         <div class="train-type">
           <div class="train-icon"><svg class="i" viewBox="0 0 24 24"><path d="M14.4 14.4 9.6 9.6"/><path d="M18.66 21.49a2 2 0 1 1-2.83-2.83l-1.77 1.77a2 2 0 1 1-2.83-2.83l6.36-6.36a2 2 0 1 1 2.83 2.83l-1.77 1.77a2 2 0 1 1 2.83 2.83z"/><path d="M6.4 12.77a2 2 0 1 1-2.83-2.83l1.77-1.77a2 2 0 1 1-2.83-2.83l6.36-6.36a2 2 0 1 1 2.83 2.83l-1.77 1.77a2 2 0 1 1 2.83 2.83z"/></svg></div>
           <div>
-            <div class="train-name">力量训练</div>
+            <div class="train-name" id="trName">选择训练类型</div>
             <div class="muted" style="font-size:12px;">胸 · 背 · 核心</div>
           </div>
         </div>
         <div class="train-meta">
-          <div class="meta-cell"><div class="k"><svg class="i" viewBox="0 0 24 24" style="width:12px;height:12px;"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>时间</div><div class="v">自选时段</div></div>
-          <div class="meta-cell"><div class="k"><svg class="i" viewBox="0 0 24 24" style="width:12px;height:12px;"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg>时长</div><div class="v">约 60 分钟</div></div>
+          <div class="meta-cell"><div class="k"><svg class="i" viewBox="0 0 24 24" style="width:12px;height:12px;"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>时间</div><div class="v" id="trMetaTime">自选时段</div></div>
+          <div class="meta-cell"><div class="k"><svg class="i" viewBox="0 0 24 24" style="width:12px;height:12px;"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg>时长</div><div class="v" id="trMetaDur">不设下限</div></div>
         </div>
         <button class="btn-primary" id="btnStart">
           <svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px;"><path d="M5 3l14 9-14 9V3z" fill="currentColor" stroke="none"/></svg>
@@ -1046,15 +1115,13 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
             <div class="eyebrow">WEEKLY REWARD CHEST</div>
             <div class="card-title">每周达标奖励</div>
             <div class="chest-reward">
-              <span class="coin-sm" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/></svg></span>
-              <span id="chestReward">+100</span><span class="unit">GC</span>
+              <span id="chestReward">奖励由 Owner 配置</span>
             </div>
             <div class="row-note" id="chestState">完成全部训练目标后解锁</div>
           </div>
         </div>
         <div class="proto-row">
-          <button class="mini" id="protoDemo">原型：模拟全部完成</button>
-          <span class="row-note">仅用于预览，正式版由数据决定</span>
+          <span class="row-note">进度来自真实训练记录；本轮不自动发放 GC 或 RT</span>
         </div>
       </section>
 
@@ -1212,6 +1279,48 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   </div>
   <div id="mgmtBody"></div>
 </section>
+<section class="sheet" id="trSheet" role="dialog" aria-modal="true" aria-label="训练打卡">
+  <div class="grab"></div>
+  <div class="sheet-head">
+    <div class="card-title" id="trTitle">开始训练</div>
+    <button class="close-btn" id="trClose">关闭</button>
+  </div>
+  <div id="trBody"></div>
+</section>
+<!-- 训练计时页面（全屏）：计时由时间戳计算，锁屏、切换 App 或刷新后可恢复 -->
+<div class="tr-run" id="trRun" role="dialog" aria-modal="true" aria-label="训练计时">
+  <div class="tr-run-top">
+    <button class="tr-min" data-tr-run="min">收起</button>
+    <span class="tr-run-live" id="trLive">● 训练中</span>
+  </div>
+  <div class="tr-run-main">
+    <div class="eyebrow">当前训练</div>
+    <div class="tr-run-type" id="trRunType">力量训练</div>
+    <div class="tr-clock" id="trClock">00:00:00</div>
+    <div class="tr-run-meta">开始时间 <b id="trRunStart">--:--</b></div>
+  </div>
+  <div class="tr-run-acts">
+    <button class="btn-primary" id="trPause" data-tr-run="pause">暂停训练</button>
+    <div class="tr-pair">
+      <button class="mini" data-tr-run="end">结束训练</button>
+      <button class="mini warn" data-tr-run="askCancel">取消训练</button>
+    </div>
+    <div class="tr-cancel-box" id="trCancelBox">确定取消本次训练？取消后不计入训练记录，且无法恢复。
+      <div class="tr-pair">
+        <button class="mini" data-tr-run="keepGoing">返回训练</button>
+        <button class="mini warn" data-tr-run="confirmCancel">确认取消</button>
+      </div>
+    </div>
+    <div class="tr-hint">锁屏或切换 App 后计时会继续；刷新页面也能恢复。</div>
+  </div>
+</div>
+<!-- 完成反馈（quest-complete / weekly-chest-open） -->
+<div class="tr-fx" id="trFx" role="dialog" aria-modal="true" aria-label="训练完成">
+  <div class="tr-fx-card">
+    <div id="trFxBody"></div>
+    <button class="btn-primary" id="trFxClose" style="margin-top:14px;width:100%;">好的</button>
+  </div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <section class="sheet" id="schSheet" role="dialog" aria-modal="true" aria-label="时间表详情">
   <div class="grab"></div>
@@ -1499,16 +1608,14 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   // =====================================================================
   // Weekly Quest Map（关卡由 RULES 动态生成；完成数为模拟数据）
   // =====================================================================
-  const QUEST_DONE = { strength: 3, cardio: 0 };        // 模拟完成次数，正式版来自数据库
-  const CHEST = { claimed: false };                     // 原型：仅本地状态，不发放真实游戏币
+  // 周进度与宝箱状态来自真实训练记录（见下方「训练打卡」模块）
 
   // 按 Owner 规则生成关卡：先力量，后有氧；目标为 0 则不生成
   function buildStages() {
     const out = [];
-    const sT = Math.max(0, Number(RULES.strengthTarget) || 0);
-    const cT = Math.max(0, Number(RULES.cardioTarget) || 0);
-    for (let i = 0; i < sT; i++) out.push({ type: 'strength', done: i < Math.min(QUEST_DONE.strength, sT) });
-    for (let i = 0; i < cT; i++) out.push({ type: 'cardio', done: i < Math.min(QUEST_DONE.cardio, cT) });
+    const g = trWeekGoal(ME, klToday());   // 目标封顶：力量最多 4 个、有氧最多 1 个
+    for (let i = 0; i < g.sT; i++) out.push({ type: 'strength', done: i < g.s });
+    for (let i = 0; i < g.cT; i++) out.push({ type: 'cardio', done: i < g.k });
     return out.map((s, i) => ({ ...s, n: i + 1 }));
   }
   const ICON_DUMBBELL = '<path d="M14.4 14.4 9.6 9.6"/><path d="M18.66 21.49a2 2 0 1 1-2.83-2.83l-1.77 1.77a2 2 0 1 1-2.83-2.83l6.36-6.36a2 2 0 1 1 2.83 2.83l-1.77 1.77a2 2 0 1 1 2.83 2.83z"/><path d="M6.4 12.77a2 2 0 1 1-2.83-2.83l1.77-1.77a2 2 0 1 1-2.83-2.83l6.36-6.36a2 2 0 1 1 2.83 2.83l-1.77 1.77a2 2 0 1 1 2.83 2.83z"/>';
@@ -1602,42 +1709,368 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     card.style.display = CURRENCY.chestEnabled ? '' : 'none';
     if (!CURRENCY.chestEnabled) return;
     const chest = document.getElementById('chest');
-    const state = CHEST.claimed ? 'claimed' : allDone ? 'unlocked' : 'locked';
+    const opened = !!TR.chestOpened[trWeekStart(klToday())];
+    const state = opened ? 'claimed' : allDone ? 'unlocked' : 'locked';
     chest.dataset.state = state;
-    document.getElementById('chestReward').textContent = '+' + CURRENCY.weeklyBonus;
-    const msg = { locked: '完成全部训练目标后解锁', unlocked: '已解锁 · 点击领取（原型）', claimed: '本周奖励已领取' }[state];
+    const msg = { locked: '完成全部训练目标后解锁', unlocked: '本周已达标 · 点击查看庆祝', claimed: '本周达标已庆祝' }[state];
     document.getElementById('chestState').textContent = msg;
   }
+  // 宝箱只展示达标庆祝，不自动增加 GC 或 RT（奖励规则待 Owner 配置）
   function claimChest() {
-    if (CHEST.claimed || document.getElementById('chest').dataset.state !== 'unlocked') return;
-    CHEST.claimed = true;
-    const el = document.getElementById('chestReward'), target = CURRENCY.weeklyBonus;
-    const still = document.body.classList.contains('still');
-    if (still) { el.textContent = '+' + target; }
-    else {
-      const start = performance.now(), dur = 900;
-      const tick = t => {
-        const k = Math.min((t - start) / dur, 1);
-        el.textContent = '+' + Math.round(target * (1 - Math.pow(1 - k, 3)));
-        if (k < 1) requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    }
+    if (document.getElementById('chest').dataset.state !== 'unlocked') return;
+    const wk = trWeekStart(klToday());
+    TR.chestOpened[wk] = true; trSave();
     renderChest(true);
-    showToast(`已领取 ${target} GC（原型，未发放真实游戏币）`);
+    trFxOpen(trWeekChestHTML(false));
   }
   document.getElementById('chest').addEventListener('click', claimChest);
   document.getElementById('chest').addEventListener('keydown', e => { if (e.key === 'Enter') claimChest(); });
-  document.getElementById('protoDemo').addEventListener('click', () => {
-    const full = QUEST_DONE.strength < RULES.strengthTarget || QUEST_DONE.cardio < RULES.cardioTarget;
-    QUEST_DONE.strength = full ? RULES.strengthTarget : 3;
-    QUEST_DONE.cardio = full ? RULES.cardioTarget : 0;
-    CHEST.claimed = false;
-    document.getElementById('protoDemo').textContent = full ? '原型：恢复为 3 次' : '原型：模拟全部完成';
-    renderHome();
+  // =====================================================================
+  // 训练打卡 V0.2（原型）：记录保存在本机 localStorage；正式版由服务端校验权限、日期、重复打卡
+  // =====================================================================
+  const TR_KEY = 'meka.training.v1';
+  const TR_TZ = 'Asia/Kuala_Lumpur';
+  const TR_NAME = { strength: '力量训练', cardio: '有氧训练' };
+  const TR_TICO = { strength: ICON_DUMBBELL, cardio: ICON_HEART };
+  const TR_COL = { strength: '#C4FF32', cardio: '#7CC8FF' };
+  const TR_SRC = { direct: '直接打卡', timer: '计时训练', makeup: '补签' };
+  const PLAY_SVG = '<svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px;"><path d="M5 3l14 9-14 9V3z" fill="currentColor" stroke="none"/></svg>';
+  const TR = (() => {
+    const base = { records: [], apps: [], audit: [], session: null, chestOpened: {} };
+    try { const v = JSON.parse(localStorage.getItem(TR_KEY) || 'null'); if (v && Array.isArray(v.records)) return Object.assign(base, v); } catch (e) {}
+    return base;
+  })();
+  const trSave = () => localStorage.setItem(TR_KEY, JSON.stringify(TR));
+  const nowMs = () => Date.now() + (window.__mekaNowOffset || 0);   // 仅供测试跨午夜使用
+  const klDay = ms => new Intl.DateTimeFormat('en-CA', { timeZone: TR_TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
+  const klToday = () => klDay(nowMs());
+  const klTime = ms => new Intl.DateTimeFormat('en-GB', { timeZone: TR_TZ, hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(ms));
+  const pad2 = n => String(n).padStart(2, '0');
+  const fmtHMS = ms => { const s = Math.floor(ms / 1000); return `${pad2(Math.floor(s / 3600))}:${pad2(Math.floor(s / 60) % 60)}:${pad2(s % 60)}`; };
+  const trEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const trWeekStart = ds => sAdd(ds, -(sDow(ds) - 1));                   // 周一为一周开始
+
+  // ---- 记录查询 ----
+  const trRecOn = (member, ds) => TR.records.find(r => r.member === member && r.date === ds && r.status === 'valid');
+  const trRecOf = (member, ds, type) => TR.records.find(r => r.member === member && r.date === ds && r.type === type && r.status === 'valid');
+  function trWeekCount(member, ds) {
+    const a = trWeekStart(ds), b = sAdd(a, 6), c = { strength: 0, cardio: 0 };
+    TR.records.forEach(r => { if (r.member === member && r.status === 'valid' && r.date >= a && r.date <= b) c[r.type]++; });
+    return c;
+  }
+  // 周目标：力量最多计 4 次，有氧最多计 1 次；实际记录仍完整保留
+  function trWeekGoal(member, ds) {
+    const c = trWeekCount(member, ds);
+    const sT = Math.max(0, Number(RULES.strengthTarget) || 0), cT = Math.max(0, Number(RULES.cardioTarget) || 0);
+    const s = Math.min(c.strength, sT), k = Math.min(c.cardio, cT);
+    return { s, sT, k, cT, all: s >= sT && k >= cT, raw: c };
+  }
+  const trTotal = member => TR.records.filter(r => r.member === member && r.status === 'valid').length;
+
+  // ---- 写入（同一人同一天只能有一次有效记录；重复提交在这里拦截）----
+  function trAddRecord(o) {
+    if (trRecOn(o.member, o.date)) return { ok: false, msg: `${sMD(o.date)} 已有一次有效训练记录，同一天只能记录一次` };
+    const rec = { id: 'r' + nowMs().toString(36) + Math.random().toString(36).slice(2, 6), member: o.member, type: o.type, date: o.date, source: o.source, minutes: o.minutes == null ? null : o.minutes, note: o.note || '', startedAt: o.startedAt || null, endedAt: o.endedAt || null, status: 'valid', createdAt: nowMs(), edited: false, history: [] };
+    TR.records.push(rec); trSave();
+    return { ok: true, rec };
+  }
+  function trAudit(action, by, before, after, reason, extra) {
+    TR.audit.unshift(Object.assign({ at: nowMs(), by, action, before, after, reason }, extra || {})); trSave();
+  }
+
+  // ---- 计时会话：只保存时间戳，已用时间 = 累计时长 + 当前运行段，不依赖前端计时循环 ----
+  const trElapsed = s => s.acc + (s.since ? nowMs() - s.since : 0);
+  function trStart(type) {
+    if (TR.session) return '已有进行中的训练，请先结束或取消';
+    if (trRecOn(ME, klToday())) return '今天已有一次有效训练记录，不能再次计时';
+    const t = nowMs();
+    TR.session = { member: ME, type, startedAt: t, acc: 0, since: t, endedAt: null };
+    trSave(); return null;
+  }
+  function trPause() { const s = TR.session; if (!s || !s.since) return; s.acc = trElapsed(s); s.since = null; trSave(); }
+  function trResume() { const s = TR.session; if (!s || s.since) return; s.since = nowMs(); s.endedAt = null; trSave(); }
+  function trFreeze() { const s = TR.session; s.acc = trElapsed(s); s.since = null; s.endedAt = nowMs(); trSave(); }
+
+  // ---- 首页训练卡状态 ----
+  const trRun = document.getElementById('trRun');
+  function renderTrainCard() {
+    const btn = document.getElementById('btnStart');
+    const today = klToday(), s = TR.session, done = trRecOn(ME, today), g = trWeekGoal(ME, today);
+    const weekTxt = `本周 力量 ${g.s}/${g.sT} · 有氧 ${g.k}/${g.cT}`;
+    let label, state, eb, nm, tm, dm;
+    if (s) {
+      state = 'run'; label = '继续训练';
+      eb = (s.since ? '训练进行中' : '训练已暂停') + ` · 开始 ${klTime(s.startedAt)}`;
+      nm = TR_NAME[s.type]; tm = '计时中'; dm = fmtHMS(trElapsed(s));
+    } else if (done) {
+      state = 'done'; label = '今日训练已完成';
+      eb = '今日已记录'; nm = TR_NAME[done.type];
+      tm = sMD(today); dm = done.minutes != null ? done.minutes + ' 分钟' : '未填时长';
+    } else if (g.all) {
+      state = 'achieved'; label = '本周任务已达标';
+      eb = weekTxt; nm = '可选择加训'; tm = '自选时段'; dm = '不设下限';
+    } else {
+      state = 'start'; label = '开始训练';
+      eb = weekTxt; nm = '选择训练类型'; tm = '自选时段'; dm = '不设下限';
+    }
+    document.getElementById('trEyebrow').textContent = eb;
+    document.getElementById('trName').textContent = nm;
+    document.getElementById('trMetaTime').textContent = tm;
+    document.getElementById('trMetaDur').textContent = dm;
+    btn.dataset.trState = state;
+    btn.innerHTML = PLAY_SVG + label;
+  }
+  document.getElementById('btnStart').addEventListener('click', () => {
+    const st = document.getElementById('btnStart').dataset.trState;
+    if (st === 'run') openRun();
+    else if (st === 'done') openPf('训练记录', recordsHTML());
+    else openTrEntry();
   });
 
+  // ---- 计时页面 ----
+  function trRenderRun() {
+    const s = TR.session;
+    if (!s) { trRun.classList.remove('open'); return; }
+    document.getElementById('trClock').textContent = fmtHMS(trElapsed(s));
+    document.getElementById('trRunType').textContent = TR_NAME[s.type];
+    document.getElementById('trRunStart').textContent = klTime(s.startedAt);
+    const live = document.getElementById('trLive');
+    live.textContent = s.since ? '● 训练中' : '已暂停';
+    live.classList.toggle('paused', !s.since);
+    const pb = document.getElementById('trPause');
+    pb.textContent = s.since ? '暂停训练' : '继续训练';
+    pb.dataset.trRun = s.since ? 'pause' : 'resume';
+  }
+  function openRun() { trRun.classList.add('open'); document.getElementById('trCancelBox').classList.remove('open'); trRenderRun(); }
+  trRun.addEventListener('click', e => {
+    const b = e.target.closest('[data-tr-run]'); if (!b) return;
+    const a = b.dataset.trRun;
+    if (a === 'min') trRun.classList.remove('open');
+    else if (a === 'pause') { trPause(); trRenderRun(); }
+    else if (a === 'resume') { trResume(); trRenderRun(); }
+    else if (a === 'end') { trFreeze(); trRun.classList.remove('open'); openTrSummaryTimer(); }
+    else if (a === 'askCancel') document.getElementById('trCancelBox').classList.add('open');
+    else if (a === 'keepGoing') document.getElementById('trCancelBox').classList.remove('open');
+    else if (a === 'confirmCancel') {
+      TR.session = null; trSave(); trRun.classList.remove('open');
+      trRefresh(); showToast('已取消本次训练，未计入记录');
+    }
+  });
+  // 每 250ms 刷新计时显示；马来西亚时间跨过午夜后自动刷新首页（不需要手动刷新页面）
+  let trLastDay = klToday();
+  setInterval(() => {
+    if (klToday() !== trLastDay) { trLastDay = klToday(); trRefresh(); }
+    if (TR.session && trRun.classList.contains('open')) trRenderRun();
+  }, 250);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && trRun.classList.contains('open')) trRenderRun(); });
+
+  // ---- 底部弹窗（入口 / 直接打卡 / 摘要 / 申请） ----
+  const trSheet = document.getElementById('trSheet'), trBody = document.getElementById('trBody');
+  let trDraft = null, trAppDraft = null, trBusy = false, trFormMode = null;
+  function openTrSheet(title, html) {
+    document.getElementById('trTitle').textContent = title;
+    trBody.innerHTML = html; trBody.scrollTop = 0;
+    trSheet.classList.add('open'); sheetMask.classList.add('open');
+  }
+  function closeTr() { trSheet.classList.remove('open'); trDraft = null; trAppDraft = null; if (!anyOpen()) sheetMask.classList.remove('open'); }
+  document.getElementById('trClose').addEventListener('click', closeTr);
+
+  function trEntryHTML() {
+    const s = TR.session, today = klToday(), done = trRecOn(ME, today), g = trWeekGoal(ME, today);
+    const off = !!(s || done);
+    let note = '';
+    if (s) note = `<div class="tr-msg">有一次训练正在进行（${TR_NAME[s.type]}），请先结束或取消。</div><button class="btn-primary" data-tr="resume" style="width:100%;margin-bottom:12px;">继续训练</button>`;
+    else if (done) note = `<div class="tr-msg">今天已记录：${TR_NAME[done.type]}。同一天只能记录一次。</div>`;
+    const cards = ['strength', 'cardio'].map(t => {
+      const have = t === 'strength' ? g.s : g.k, goal = t === 'strength' ? g.sT : g.cT;
+      const pct = goal ? Math.min(100, Math.round(have / goal * 100)) : 0;
+      return `<div class="tr-type ${t}"><div class="tr-type-h"><span class="tk-ico" style="color:${TR_COL[t]}"><svg class="i" viewBox="0 0 24 24">${TR_TICO[t]}</svg></span>` +
+        `<b>${TR_NAME[t]}</b><span class="tr-prog">本周 ${have} / ${goal}</span></div>` +
+        `<div class="tr-bar"><i style="width:${pct}%"></i></div>` +
+        `<div class="tr-acts"><button class="btn-primary" data-tr="timer" data-type="${t}" ${off ? 'disabled' : ''}>开始计时</button>` +
+        `<button class="mini" data-tr="direct" data-type="${t}" ${off ? 'disabled' : ''}>直接打卡</button></div></div>`;
+    }).join('');
+    return note + cards + `<div class="tr-note-line">每人每天最多记录一次训练，力量与有氧共用。训练时长不设下限，不需要拍照或定位。</div>`;
+  }
+  function openTrEntry() { openTrSheet('开始训练', trEntryHTML()); }
+
+  function trMinutesVal(v) {
+    if (v === '' || v == null) return null;
+    const x = Math.round(Number(v));
+    return Number.isFinite(x) && x >= 0 && x <= 600 ? x : NaN;
+  }
+  function trReadFields() {
+    const m = document.getElementById('trFMin'), n = document.getElementById('trFNote');
+    if (trDraft) { if (m) trDraft.minutes = m.value; if (n) trDraft.note = n.value.slice(0, 60); }
+  }
+  function openTrDirect(type) {
+    trDraft = { kind: 'direct', type: type || 'strength', date: klToday(), minutes: '', note: '' };
+    trFormMode = 'direct'; trRenderDirect();
+  }
+  function trRenderDirect() {
+    const d = trDraft, conflict = trRecOn(ME, d.date);
+    const seg = ['strength', 'cardio'].map(t => `<button class="${d.type === t ? 'on' : ''}" data-tr="setType" data-type="${t}">${TR_NAME[t]}</button>`).join('');
+    openTrSheet('直接打卡', `<div class="tr-seg">${seg}</div>` +
+      `<div class="tr-kv"><div>训练日期<b>${sMD(d.date)} · 今天</b></div><div>训练类型<b>${TR_NAME[d.type]}</b></div></div>` +
+      (conflict ? `<div class="tr-msg">今天已有一次训练记录，不能再次直接打卡。</div>` : '') +
+      `<div class="field"><label>训练时长（选填，分钟）</label><input class="inp" id="trFMin" type="number" inputmode="numeric" min="0" max="600" placeholder="例如 45" value="${trEsc(d.minutes)}"></div>` +
+      `<div class="field"><label>备注（选填）</label><input class="inp" id="trFNote" maxlength="60" placeholder="例如 胸背 + 核心" value="${trEsc(d.note)}"></div>` +
+      `<div class="tr-note-line">直接打卡默认记录今天。历史训练请在「个人中心 → 申请」提交补签。</div>` +
+      `<div class="tr-foot"><button class="mini" data-tr="closeForm">取消</button><button class="btn-primary" data-tr="directNext" ${conflict ? 'disabled' : ''}>下一步：确认</button></div>`);
+  }
+  function trDirectNext() {
+    trReadFields();
+    const mins = trMinutesVal(trDraft.minutes);
+    if (Number.isNaN(mins)) { showToast('时长请填写 0–600 分钟之间的整数'); return; }
+    if (trRecOn(ME, trDraft.date)) { showToast('今天已有训练记录'); return; }
+    trDraft.minutes = mins == null ? '' : String(mins);
+    trRenderSummary();
+  }
+
+  function openTrSummaryTimer() {
+    const s = TR.session; if (!s) return;
+    trDraft = { kind: 'timer', type: s.type, date: klDay(s.startedAt), startedAt: s.startedAt, endedAt: s.endedAt || nowMs(), minutes: String(Math.round(trElapsed(s) / 60000)), note: '' };
+    trFormMode = 'timer'; trRenderSummary();
+  }
+  function trRenderSummary() {
+    const d = trDraft, timer = d.kind === 'timer';
+    const rows = timer
+      ? `<div>开始时间<b>${klTime(d.startedAt)}</b></div><div>结束时间<b>${klTime(d.endedAt)}</b></div>`
+      : `<div>记录方式<b>直接打卡</b></div><div>训练日期<b>${sMD(d.date)}</b></div>`;
+    const cross = timer && klDay(d.startedAt) !== klDay(d.endedAt) ? `<div class="tr-note-line">本次训练跨过午夜，按开始日期归入 ${sMD(d.date)}。</div>` : '';
+    openTrSheet('确认训练摘要', `<div class="tr-kv"><div>训练类型<b>${TR_NAME[d.type]}</b></div><div>归属日期<b>${sMD(d.date)}</b></div>${rows}</div>` + cross +
+      `<div class="field"><label>训练时长（分钟，选填，可修改）</label><input class="inp" id="trFMin" type="number" inputmode="numeric" min="0" max="600" value="${trEsc(d.minutes)}"></div>` +
+      `<div class="field"><label>备注（选填）</label><input class="inp" id="trFNote" maxlength="60" value="${trEsc(d.note)}"></div>` +
+      `<div class="tr-note-line">提交后自动通过，无需 Owner 审核。已提交的记录不能直接修改，可在「个人中心」提交修改申请。</div>` +
+      `<div class="tr-foot"><button class="mini" data-tr="${timer ? 'backTimer' : 'backForm'}">返回修改</button><button class="btn-primary" data-tr="submit">确认提交</button></div>`);
+  }
+  function trSubmit() {
+    if (!trDraft || trBusy) return;
+    trReadFields();
+    const mins = trMinutesVal(trDraft.minutes);
+    if (Number.isNaN(mins)) { showToast('时长请填写 0–600 分钟之间的整数'); return; }
+    trBusy = true;
+    const before = trWeekGoal(ME, klToday());
+    const d = trDraft;
+    const res = trAddRecord({ member: ME, type: d.type, date: d.date, source: d.kind, minutes: mins, note: d.note, startedAt: d.startedAt || null, endedAt: d.endedAt || null });
+    trBusy = false;
+    if (!res.ok) { showToast(res.msg); return; }
+    if (d.kind === 'timer') { TR.session = null; trSave(); }
+    trDraft = null;
+    trSheet.classList.remove('open'); trRun.classList.remove('open');
+    trRefresh();
+    trCelebrate(res.rec, before);
+  }
+  trBody.addEventListener('click', e => {
+    const b = e.target.closest('[data-tr]'); if (!b || b.disabled) return;
+    const a = b.dataset.tr;
+    if (a === 'timer') {
+      const err = trStart(b.dataset.type);
+      if (err) { showToast(err); return; }
+      trSheet.classList.remove('open'); if (!anyOpen()) sheetMask.classList.remove('open');
+      openRun(); trRefresh();
+    }
+    else if (a === 'resume') { closeTr(); openRun(); }
+    else if (a === 'direct') openTrDirect(b.dataset.type);
+    else if (a === 'setType') { trReadFields(); trDraft.type = b.dataset.type; trRenderDirect(); }
+    else if (a === 'closeForm') { trDraft = null; closeTr(); }
+    else if (a === 'directNext') trDirectNext();
+    else if (a === 'backForm') { trReadFields(); trRenderDirect(); }
+    else if (a === 'backTimer') { closeTr(); openRun(); }
+    else if (a === 'submit') trSubmit();
+    else if (a === 'appSetType') { trReadApp(); trAppDraft.type = b.dataset.type; trRenderApp(); }
+    else if (a === 'appSubmit') trAppSubmit();
+    else if (a === 'appClose') closeTr();
+  });
+
+  // ---- 完成反馈 ----
+  const trFx = document.getElementById('trFx');
+  function trFxOpen(html) {
+    document.getElementById('trFxBody').innerHTML = html;
+    trFx.classList.add('open');
+  }
+  document.getElementById('trFxClose').addEventListener('click', () => trFx.classList.remove('open'));
+  function trBarsHTML(g) {
+    return `<div class="tr-bars">` + ['strength', 'cardio'].map(t => {
+      const have = t === 'strength' ? g.s : g.k, goal = t === 'strength' ? g.sT : g.cT;
+      const pct = goal ? Math.min(100, Math.round(have / goal * 100)) : 0;
+      return `<div class="row ${t}"><span>${t === 'strength' ? '力量' : '有氧'}</span><span class="bar"><i style="width:${pct}%"></i></span><span>${have} / ${goal}</span></div>`;
+    }).join('') + `</div>`;
+  }
+  function trWeekChestHTML(fresh) {
+    const motion = !document.body.classList.contains('still');
+    const g = trWeekGoal(ME, klToday());
+    return `<img class="tr-fx-chest show${fresh && motion ? ' pop' : ''}" src="../public/assets/icons/training/weekly-chest-open.webp" alt="">` +
+      `<div class="tr-fx-title">本周任务已达标</div>` +
+      `<div class="tr-fx-sub">力量 ${g.s}/${g.sT}，有氧 ${g.k}/${g.cT}。奖励规则由 Owner 配置，本次不自动发放 GC 或 RT。</div>` +
+      trBarsHTML(g);
+  }
+  function trCelebrate(rec, before) {
+    const after = trWeekGoal(ME, rec.date);
+    const newlyAll = !before.all && after.all;
+    const motion = !document.body.classList.contains('still');
+    const wk = trWeekStart(rec.date);
+    let html = `<img class="tr-fx-img${motion ? ' pop' : ''}" src="../public/assets/icons/training/quest-complete.webp" alt="">` +
+      `<div class="tr-fx-title">${TR_NAME[rec.type]}已记录</div>` +
+      `<div class="tr-fx-sub">${sMD(rec.date)} · ${rec.minutes != null ? rec.minutes + ' 分钟' : '未填时长'} · ${TR_SRC[rec.source]}</div>` +
+      trBarsHTML(after);
+    if (newlyAll && !TR.chestOpened[wk]) {
+      TR.chestOpened[wk] = true; trSave();
+      html += `<img class="tr-fx-chest show${motion ? ' pop' : ''}" src="../public/assets/icons/training/weekly-chest-open.webp" alt="">` +
+        `<div class="tr-fx-title">本周任务已达标</div><div class="tr-fx-sub">奖励规则由 Owner 配置，本次不自动发放 GC 或 RT。</div>`;
+    }
+    trFxOpen(html);
+  }
+
+  // ---- 统一刷新 ----
+  function trRefresh() { renderHome(); renderSchedule(); renderRanking(); renderProfile(); }
+
+  // ---- 个人中心：补签 / 修改申请（Owner 审核） ----
+  function openTrApp(kind, recId) {
+    const target = recId ? TR.records.find(r => r.id === recId) : null;
+    trAppDraft = { kind, targetId: target ? target.id : null, date: target ? target.date : klToday(), type: target ? target.type : 'strength', minutes: '', reason: '' };
+    trFormMode = 'app'; closePf(); trRenderApp();
+  }
+  function trReadApp() {
+    if (!trAppDraft) return;
+    const dt = document.getElementById('trAppDate'), m = document.getElementById('trFMin'), r = document.getElementById('trAppReason');
+    if (dt) trAppDraft.date = dt.value; if (m) trAppDraft.minutes = m.value; if (r) trAppDraft.reason = r.value.slice(0, 80);
+  }
+  function trRenderApp() {
+    const d = trAppDraft, isMake = d.kind === '补签', today = klToday();
+    const seg = isMake ? '' : ['strength', 'cardio'].map(t => `<button class="${d.type === t ? 'on' : ''}" data-tr="appSetType" data-type="${t}">${TR_NAME[t]}</button>`).join('');
+    const tgt = d.targetId ? TR.records.find(r => r.id === d.targetId) : null;
+    const info = tgt ? `<div class="tr-kv"><div>原记录<b>${sMD(tgt.date)} · ${TR_NAME[tgt.type]}</b></div><div>申请类型<b>修改</b></div></div>` : '';
+    openTrSheet(isMake ? '补签申请' : '修改申请',
+      info + (seg ? `<div class="tr-seg">${seg}</div>` : '') +
+      `<div class="field"><label>${isMake ? '补签日期（只能选择今天以前）' : '修正后的日期'}</label><input class="inp" type="date" id="trAppDate" min="${sAdd(today, -30)}" max="${isMake ? sAdd(today, -1) : today}" value="${d.date}"></div>` +
+      (isMake ? `<div class="field"><label>训练类型</label><div class="tr-seg" style="margin:0;">${['strength', 'cardio'].map(t => `<button class="${d.type === t ? 'on' : ''}" data-tr="appSetType" data-type="${t}">${TR_NAME[t]}</button>`).join('')}</div></div>` : '') +
+      `<div class="field"><label>训练时长（选填，分钟）</label><input class="inp" id="trFMin" type="number" inputmode="numeric" min="0" max="600" value="${trEsc(d.minutes)}"></div>` +
+      `<div class="field"><label>原因（必填）</label><input class="inp" id="trAppReason" maxlength="80" placeholder="例如 忘记打卡 / 误选类型" value="${trEsc(d.reason)}"></div>` +
+      `<div class="tr-note-line">申请提交后由 Owner 审核，未批准前记录保持不变。</div>` +
+      `<div class="tr-foot"><button class="mini" data-tr="appClose">取消</button><button class="btn-primary" data-tr="appSubmit">提交申请</button></div>`);
+  }
+  function trAppSubmit() {
+    trReadApp();
+    const d = trAppDraft;
+    if (!d.reason.trim()) { showToast('请填写原因'); return; }
+    if (!d.date || d.date > klToday()) { showToast('请选择今天或以前的日期'); return; }
+    if (d.kind === '补签' && d.date === klToday()) { showToast('今天的训练请直接打卡'); return; }
+    if (d.kind === '补签' && trRecOn(ME, d.date)) { showToast('该日期已有有效记录，无需补签'); return; }
+    const mins = trMinutesVal(d.minutes);
+    if (Number.isNaN(mins)) { showToast('时长请填写 0–600 分钟之间的整数'); return; }
+    if (d.kind === '修改') {
+      const tgt = TR.records.find(r => r.id === d.targetId);
+      if (!tgt || tgt.status !== 'valid') { showToast('原记录已不存在或已撤销'); return; }
+      if (tgt.date === d.date && tgt.type === d.type) { showToast('内容没有变化，无需提交'); return; }
+    }
+    TR.apps.push({ id: 'ap' + nowMs().toString(36), kind: d.kind, member: ME, memberName: ME, date: d.date, type: d.type, minutes: mins, reason: d.reason.trim(), targetId: d.targetId, status: 'pending', createdAt: nowMs(), review: '' });
+    trSave(); trAppDraft = null; closeTr(); trRefresh();
+    showToast('已提交申请，等待 Owner 审核');
+  }
+
   function renderHome() {
+    renderTrainCard();
     const pillS = document.getElementById('pillStreak');
     document.getElementById('statStreak').textContent = DATA.streakWeeks + ' 周';
     pillS.textContent = `连续达标 ${DATA.streakWeeks} 周`;
@@ -1678,12 +2111,6 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   nav.addEventListener('click', e => {
     const b = e.target.closest('.nav-item'); if (!b) return;
     showView(b.dataset.view);
-  });
-  document.getElementById('btnStart').addEventListener('click', () => {
-    // 演示：开始训练按钮在 V1.1 仅展示交互反馈，不写入数据
-    const btn = document.getElementById('btnStart');
-    btn.textContent = '训练进行中（演示）';
-    setTimeout(() => { btn.innerHTML = '<svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px;"><path d="M5 3l14 9-14 9V3z" fill="currentColor" stroke="none"/></svg>开始训练'; }, 1600);
   });
 
   // =====================================================================
@@ -1948,11 +2375,110 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
         <div class="acts">
           ${p.status === '待审核' ? `<button class="mini ok" data-act="approve" data-id="${i}">通过</button><button class="mini warn" data-act="reject" data-id="${i}">驳回</button>` : ''}
         </div></div></div>`).join('');
-    const recs = RECORDS.map((r, i) => `<div class="frow"><div>${r.m} · ${r.d}<small>${r.t}</small></div>
-        <select class="inp" data-rec="${i}" style="width:auto;min-height:34px;font-size:13px;">${['有效', '待审核', '时长不足', '已修正'].map(s => `<option ${r.s === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>`).join('');
-    return `<div class="sec-h">待审核（补卡 / 请假 / 豁免）</div>${pend}
-      <div class="sec-h">打卡记录（异常可直接修正）</div>${recs}`;
+    const appRows = TR.apps.filter(a => a.status === 'pending').map(a =>
+      `<div class="mrow"><div class="grow"><div style="font-weight:700;">${a.kind} · ${trEsc(a.memberName)}<span class="badge2 y">待审核</span></div>` +
+      `<div class="row-note">${sMD(a.date)} · ${TR_NAME[a.type]}${a.minutes != null ? ' · ' + a.minutes + ' 分钟' : ''} · 原因：${trEsc(a.reason)}</div>` +
+      `<div class="acts"><button class="mini ok" data-own="appApprove" data-id="${a.id}">通过</button><button class="mini warn" data-own="appReject" data-id="${a.id}">驳回</button></div></div></div>`).join('') ||
+      '<div class="row-note">暂无待审核的补签或修改申请</div>';
+    const recs = TR.records.slice().sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt).slice(0, 40).map(r => {
+      const ok = r.status === 'valid';
+      const head = `<div class="frow"><div>${trEsc(r.member)} · ${sMD(r.date)}<small>${TR_NAME[r.type]} · ${r.minutes != null ? r.minutes + ' 分钟' : '未填时长'} · ${TR_SRC[r.source] || r.source} · ${ok ? (r.edited ? '已修正' : '有效') : '已撤销'}</small></div>` +
+        (ok ? `<div class="acts"><button class="mini" data-own="edit" data-id="${r.id}">修正</button><button class="mini warn" data-own="revoke" data-id="${r.id}">撤销</button></div>` : '') + `</div>`;
+      return head + (trOwnEdit === r.id ? ownFormHTML(r) : '');
+    }).join('') || '<div class="row-note">暂无训练记录</div>';
+    return `<div class="sec-h">待审核（补签 / 修改申请）</div>${appRows}
+      <div class="sec-h">待审核（补卡 / 请假 / 豁免）</div>${pend}
+      <div class="sec-h">训练记录（修正与撤销都会写入审计）</div>${recs}
+      <div class="row-note">每次修正或撤销都记录操作人、时间、修改前后内容及原因。原型阶段不改动货币；正式版由服务端校验权限，并防止重复扣款。</div>`;
   }
+
+  // Owner 纠正与申请审核（原型：仅 Owner 面板可用，正式版由服务端验证）
+  let trOwnEdit = null, trOwnMode = 'edit', trOwnType = 'strength', trOwnDate = '';
+  const OWNER_BY = ME + '（Owner）';
+  function ownRead() {
+    const d = document.getElementById('ownDate'); if (d) trOwnDate = d.value;
+  }
+  function ownFormHTML(r) {
+    const rev = trOwnMode === 'revoke';
+    const body = rev
+      ? `<div class="row-note">撤销后该记录不再计入周进度、排行和累计次数，当天可以重新记录。</div>`
+      : `<div class="tr-seg">${['strength', 'cardio'].map(t => `<button class="${trOwnType === t ? 'on' : ''}" data-own="pickType" data-type="${t}">${TR_NAME[t]}</button>`).join('')}</div>` +
+        `<div class="field"><label>训练日期（同一人同一天只能有一次）</label><input class="inp" type="date" id="ownDate" value="${trOwnDate}"></div>`;
+    return `<div class="tr-own">${body}` +
+      `<div class="field"><label>${rev ? '撤销' : '修正'}原因（必填，写入审计记录）</label><input class="inp" id="ownReason" maxlength="80" placeholder="例如 误选类型 / 日期录错"></div>` +
+      `<div class="acts"><button class="mini" data-own="cancelEdit">取消</button>` +
+      `<button class="mini ${rev ? 'warn' : 'ok'}" data-own="${rev ? 'doRevoke' : 'doEdit'}" data-id="${r.id}">${rev ? '确认撤销' : '保存修正'}</button></div></div>`;
+  }
+  function ownSaveEdit(id) {
+    ownRead();
+    const r = TR.records.find(x => x.id === id);
+    if (!r || r.status !== 'valid') { showToast('记录不存在或已撤销'); return; }
+    const reason = (document.getElementById('ownReason').value || '').trim();
+    if (!reason) { showToast('请填写修正原因'); return; }
+    if (!trOwnDate || trOwnDate > klToday()) { showToast('日期不能晚于今天'); return; }
+    if (trOwnType === r.type && trOwnDate === r.date) { showToast('内容没有变化'); return; }
+    if (trOwnDate !== r.date && trRecOn(r.member, trOwnDate)) { showToast(`${sMD(trOwnDate)} 已有有效记录，不能修正到该日期`); return; }
+    const before = { type: r.type, date: r.date }, after = { type: trOwnType, date: trOwnDate };
+    r.history.push({ at: nowMs(), by: OWNER_BY, before, after, reason });
+    r.type = trOwnType; r.date = trOwnDate; r.edited = true;
+    trAudit('训练记录修正', OWNER_BY, before, after, reason, { recordId: r.id, member: r.member });
+    pushAudit('训练记录修正', `${r.member}：${sMD(before.date)} ${TR_NAME[before.type]} → ${sMD(after.date)} ${TR_NAME[after.type]}（${reason}）`);
+    trOwnEdit = null; trRefresh(); renderMgmt(); showToast('已修正，相关数据已重新计算');
+  }
+  function ownRevoke(id) {
+    const r = TR.records.find(x => x.id === id);
+    if (!r || r.status !== 'valid') { showToast('记录不存在或已撤销'); return; }
+    const reason = (document.getElementById('ownReason').value || '').trim();
+    if (!reason) { showToast('请填写撤销原因'); return; }
+    const before = { status: 'valid', type: r.type, date: r.date }, after = { status: 'revoked', type: r.type, date: r.date };
+    r.history.push({ at: nowMs(), by: OWNER_BY, before, after, reason });
+    r.status = 'revoked';
+    trAudit('训练记录撤销', OWNER_BY, before, after, reason, { recordId: r.id, member: r.member });
+    pushAudit('训练记录撤销', `${r.member} ${sMD(r.date)} ${TR_NAME[r.type]}（${reason}）`);
+    trOwnEdit = null; trRefresh(); renderMgmt(); showToast('已撤销，不再计入统计');
+  }
+  function ownApprove(id) {
+    const a = TR.apps.find(x => x.id === id);
+    if (!a || a.status !== 'pending') return;
+    if (a.kind === '补签') {
+      if (trRecOn(a.member, a.date)) { showToast(`${sMD(a.date)} 已有有效记录，无法补签`); return; }
+      const res = trAddRecord({ member: a.member, type: a.type, date: a.date, source: 'makeup', minutes: a.minutes, note: a.reason });
+      if (!res.ok) { showToast(res.msg); return; }
+      a.status = 'approved'; a.review = 'Owner 已批准（已补签记录）';
+      trAudit('补签批准', OWNER_BY, null, { date: a.date, type: a.type, minutes: a.minutes }, a.reason, { applicationId: a.id, member: a.member });
+    } else {
+      const r = TR.records.find(x => x.id === a.targetId);
+      if (!r || r.status !== 'valid') { showToast('原记录已不存在或已撤销'); return; }
+      if (a.date !== r.date && trRecOn(r.member, a.date)) { showToast(`${sMD(a.date)} 已有有效记录，无法修改到该日期`); return; }
+      const before = { type: r.type, date: r.date }, after = { type: a.type, date: a.date };
+      r.history.push({ at: nowMs(), by: OWNER_BY, before, after, reason: a.reason });
+      r.type = a.type; r.date = a.date; r.edited = true;
+      a.status = 'approved'; a.review = 'Owner 已批准（已修正记录）';
+      trAudit('修改申请批准', OWNER_BY, before, after, a.reason, { applicationId: a.id, recordId: r.id, member: r.member });
+    }
+    pushAudit('申请批准', `${a.kind}（${a.memberName} · ${sMD(a.date)}）`);
+    trRefresh(); renderMgmt(); showToast('已批准');
+  }
+  function ownReject(id) {
+    const a = TR.apps.find(x => x.id === id);
+    if (!a || a.status !== 'pending') return;
+    a.status = 'rejected'; a.review = 'Owner 已驳回';
+    trAudit('申请驳回', OWNER_BY, null, null, a.reason, { applicationId: a.id, member: a.member });
+    pushAudit('申请驳回', `${a.kind}（${a.memberName} · ${sMD(a.date)}）`);
+    trRefresh(); renderMgmt(); showToast('已驳回');
+  }
+  document.getElementById('mgmtBody').addEventListener('click', e => {
+    const b = e.target.closest('[data-own]'); if (!b) return;
+    const a = b.dataset.own, id = b.dataset.id;
+    if (a === 'edit') { const r = TR.records.find(x => x.id === id); trOwnEdit = id; trOwnMode = 'edit'; trOwnType = r.type; trOwnDate = r.date; renderMgmt(); }
+    else if (a === 'revoke') { trOwnEdit = id; trOwnMode = 'revoke'; renderMgmt(); }
+    else if (a === 'cancelEdit') { trOwnEdit = null; renderMgmt(); }
+    else if (a === 'pickType') { ownRead(); trOwnType = b.dataset.type; renderMgmt(); }
+    else if (a === 'doEdit') ownSaveEdit(id);
+    else if (a === 'doRevoke') ownRevoke(id);
+    else if (a === 'appApprove') ownApprove(id);
+    else if (a === 'appReject') ownReject(id);
+  });
 
   function rankingHTML() {
     return `<div class="note-box">排行榜奖励由 Owner 配置，奖励货币为分数币（Reward Ticket）。正式版奖励发放由服务端校验权限，并防止重复发放。普通 Member 无法修改。</div>
@@ -2211,6 +2737,11 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   }
   function statusFor(ds, member, t) {
     if ((SCH.leave[member] || []).includes(ds)) return 'leave';
+    // 本人（阿明）的完成状态来自真实训练记录，不再使用模拟数据
+    if (member === ME) {
+      if (trRecOf(ME, ds, t.type)) return 'done';
+      return ds < klToday() ? 'absent' : 'pending';
+    }
     const k = `${ds}|${member}|${t.key}`;
     if (SCH.log[k]) return SCH.log[k];
     if (ds >= SCH_TODAY) return 'pending';
@@ -2480,7 +3011,11 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   schSheetBody.addEventListener('click', e => {
     const b = e.target.closest('[data-sa]'); if (!b) return;
     const a = b.dataset.sa, ds = b.dataset.ds, key = b.dataset.key;
-    if (a === 'checkin') { SCH.log[`${ds}|${ME}|${key}`] = 'done'; closeSchSheet(); renderSchedule(); showToast('已打卡（模拟）'); }
+    if (a === 'checkin') {
+      const t = findTask(ds, key);
+      if (ds !== klToday()) { showToast('历史训练请到「个人中心 → 申请」提交补签'); return; }
+      closeSchSheet(); openTrDirect(t ? t.type : 'strength');
+    }
     else if (a === 'makeup') showToast('已提交补签申请，等待 Owner 审核（模拟）');
     else if (a === 'leave') showToast('已提交请假申请，等待 Owner 审核（模拟）');
     else if (a === 'edit') { const t = findTask(ds, key); openPlanForm({ ds, editing: { ds, key, repeat: t.repeat }, v: { ds, time: t.time, type: t.type, part: t.part, dur: t.dur, members: t.members, repeat: t.repeat } }); }
@@ -2680,17 +3215,18 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     document.getElementById('pfName').textContent = PROFILE.nick;
     document.getElementById('pfRole').textContent = isOwner ? 'OWNER · 主账号' : 'MEMBER · 成员';
     document.getElementById('pfStats').innerHTML = [
-      ['check', '#C4FF32', st.done, '累计训练次数'],
+      ['check', '#C4FF32', trTotal(ME), '累计训练次数'],
       ['flame', '#FFB224', DATA.streakWeeks, '连续达标周数'],
       ['target', '#7CC8FF', st.rate == null ? '—' : st.rate + '%', '训练完成率'],
     ].map(([k, c, v, l]) => `<div class="pf-st">${pfIco(k, c)}<b>${v}</b><span>${l}</span></div>`).join('');
     document.getElementById('pfRecSub').textContent = '近 14 天 · 按日期查看';
     document.getElementById('pfWalSub').textContent =
       `金币 ${CURRENCIES.gold.balance} · 分数币 ${CURRENCIES.ticket.balance} · 团队储币 ${CURRENCIES.vault.balance}`;
-    document.getElementById('pfAppSub').textContent = `待审核 ${APPLY.filter(a => a.status === 'pending').length} 条 · 请假 / 补签`;
+    document.getElementById('pfAppSub').textContent = `待审核 ${APPLY.filter(a => a.status === 'pending').length + TR.apps.filter(a => a.member === ME && a.status === 'pending').length} 条 · 请假 / 补签`;
     document.getElementById('pfSceneSub').textContent = sceneSummary();
     const badge = document.getElementById('mgBadge');
-    if (badge) badge.textContent = PENDING.length ? PENDING.length : '';
+    const pendN = PENDING.length + TR.apps.filter(a => a.status === 'pending').length;
+    if (badge) badge.textContent = pendN ? pendN : '';
     document.querySelector('.me-card .avatar-photo').textContent = PROFILE.nick.charAt(0);
     document.getElementById('devRole').hidden = !/[?&]dev\b/.test(location.search);
   }
@@ -2698,7 +3234,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   // ---------- 通用底部面板 ----------
   const pfSheet = document.getElementById('pfSheet'), pfBody = document.getElementById('pfSheetBody');
   const sceneSheet = document.getElementById('sceneSheet');
-  const anyOpen = () => [pfSheet, sceneSheet, sheet, mgmtSheet, schSheet, rkSheet].some(x => x.classList.contains('open'));
+  const anyOpen = () => [pfSheet, sceneSheet, sheet, mgmtSheet, schSheet, rkSheet, trSheet].some(x => x.classList.contains('open'));
   function openPf(title, html) {
     document.getElementById('pfSheetTitle').textContent = title;
     pfBody.innerHTML = html; pfBody.scrollTop = 0;
@@ -2710,23 +3246,28 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   document.getElementById('pfSheetClose').addEventListener('click', closePf);
   document.getElementById('sceneClose').addEventListener('click', closeScene);
   document.getElementById('sceneSave').addEventListener('click', closeScene);
-  sheetMask.addEventListener('click', () => { closePf(); closeScene(); });
+  sheetMask.addEventListener('click', () => { if (!trRun.classList.contains('open')) { closePf(); closeScene(); closeTr(); } });
 
   // 训练记录（近 14 天，按日期分组）
   let recFilter = 'all', apFilter = 'pending';
   function recordsHTML() {
-    const labels = { all: '全部', done: '已完成', absent: '缺席', leave: '请假' };
+    const labels = { all: '全部', strength: '力量', cardio: '有氧', revoked: '已撤销' };
     const chips = Object.keys(labels).map(k => `<button class="chip ${recFilter === k ? 'on' : ''}" data-rf="${k}">${labels[k]}</button>`).join('');
-    let body = '';
-    for (let i = 0; i < 14; i++) {
-      const ds = sAdd(SCH_TODAY, -i);
-      const rows = tasksFor(ds).map(t => ({ t, st: statusFor(ds, ME, t) })).filter(x => recFilter === 'all' || x.st === recFilter);
-      if (!rows.length) continue;
-      body += `<div class="pf-day">${sMD(ds)} · 周${sWK[sDow(ds) - 1]}${ds === SCH_TODAY ? ' · 今天' : ''}</div>` +
-        rows.map(x => `<div class="pf-rec"><span>${x.t.time}</span><span>${STYPE[x.t.type].t}<small>${x.t.part}</small></span>` +
-          `<span class="tk-st" style="color:${SST[x.st].c};border-color:${SST[x.st].c}">${SST[x.st].t}</span></div>`).join('');
-    }
-    return `<div class="chip-row">${chips}</div>` + (body || '<div class="sch-rest"><b>暂无记录</b><span>该状态在近 14 天内没有记录</span></div>');
+    const list = TR.records
+      .filter(r => r.member === ME && (recFilter === 'all' || (recFilter === 'revoked' ? r.status !== 'valid' : (r.status === 'valid' && r.type === recFilter))))
+      .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt).slice(0, 60);
+    const body = list.map(r => {
+      const ok = r.status === 'valid';
+      const st = !ok ? '已撤销' : r.edited ? '已修正' : '已完成';
+      const col = ok ? '#C4FF32' : '#FF6B6B';
+      return `<div class="pf-rec"><span>${sMD(r.date)}<small>周${sWK[sDow(r.date) - 1]}</small></span>` +
+        `<span>${TR_NAME[r.type]}<small>${r.minutes != null ? r.minutes + ' 分钟' : '未填时长'} · ${TR_SRC[r.source] || r.source}${r.note ? ' · ' + trEsc(r.note) : ''}</small></span>` +
+        `<span class="tk-st" style="color:${col};border-color:${col}">${st}</span></div>` +
+        (ok ? `<div style="text-align:right;margin:-2px 0 10px;"><button class="mini" data-tr-app="modify" data-id="${r.id}">申请修改</button></div>` : '');
+    }).join('');
+    return `<div class="chip-row">${chips}</div>` +
+      `<div class="row-note" style="margin-bottom:8px;">记录自动通过。已完成的记录不能直接修改，可提交修改申请。</div>` +
+      (body || '<div class="sch-rest"><b>暂无记录</b><span>完成一次训练后会显示在这里。</span></div>');
   }
 
   // 货币明细：三种货币，团队储币为只读共享资金池
@@ -2745,7 +3286,11 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   // 我的申请：本人可见，正式版由服务端审核
   function applyHTML() {
     const tabs = [['pending', '待审核'], ['approved', '已批准'], ['rejected', '已拒绝']];
-    const list = APPLY.filter(a => a.status === apFilter).map(a =>
+    const trRows = TR.apps.filter(a => a.member === ME).map(a => ({
+      id: a.id, type: a.kind, date: sMD(a.date), status: a.status,
+      note: `${TR_NAME[a.type]}${a.minutes != null ? ' · ' + a.minutes + ' 分钟' : ''} · ${trEsc(a.reason)}`, review: a.review || '',
+    }));
+    const list = [...trRows, ...APPLY].filter(a => a.status === apFilter).map(a =>
       `<div class="pf-app"><div class="pf-app-h"><b>${a.type}</b><span>${a.date}</span>` +
       `<span class="tk-st" style="margin-left:auto;color:${APPLY_ST[a.status][1]};border-color:${APPLY_ST[a.status][1]}">${APPLY_ST[a.status][0]}</span></div>` +
       `<div class="pf-app-n">${a.note}</div>${a.review ? `<div class="pf-app-r">审核备注：${a.review}</div>` : ''}</div>`).join('');
@@ -2775,7 +3320,8 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   }
 
   function pfAct(a) {
-    if (a === 'newLeave' || a === 'newMakeup') {
+    if (a === 'newMakeup') { openTrApp('补签'); return; }
+    if (a === 'newLeave') {
       APPLY.unshift({ id: 'a' + Date.now(), type: a === 'newLeave' ? '请假' : '补签', date: sMD(SCH_TODAY) + '（模拟）', status: 'pending', note: '已提交（模拟）', review: '' });
       apFilter = 'pending'; pfBody.innerHTML = applyHTML(); renderProfile();
       showToast('已提交申请，等待 Owner 审核（模拟）');
@@ -2793,7 +3339,8 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   }
 
   pfBody.addEventListener('click', e => {
-    const b = e.target.closest('[data-rf],[data-apf],[data-act],[data-wal]'); if (!b) return;
+    const b = e.target.closest('[data-rf],[data-apf],[data-act],[data-wal],[data-tr-app]'); if (!b) return;
+    if (b.dataset.trApp) { openTrApp('修改', b.dataset.id); return; }
     if (b.dataset.rf) { recFilter = b.dataset.rf; pfBody.innerHTML = recordsHTML(); }
     else if (b.dataset.apf) { apFilter = b.dataset.apf; pfBody.innerHTML = applyHTML(); }
     else if (b.dataset.wal) { closePf(); openWallet(b.dataset.wal); }

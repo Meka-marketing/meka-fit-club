@@ -5,7 +5,7 @@
 //   - 新版本安装后进入等待状态，由页面提示用户点击“立即更新”后才生效（不打断正在使用的页面）。
 //   - 每次发布新版本时，修改下面的 CACHE 版本号；旧版本缓存会在激活时清理。
 // 注意：仅为原型服务，不包含任何接口或真实数据。
-const CACHE = 'meka-proto-v4';
+const CACHE = 'meka-proto-v5';
 const PRECACHE = [
   './',
   './index.html',
@@ -25,6 +25,8 @@ const PRECACHE = [
   './public/assets/icons/ranking/trophy-gold.webp',
   './public/assets/icons/ranking/trophy-silver.webp',
   './public/assets/icons/ranking/trophy-bronze.webp',
+  './public/assets/icons/training/quest-complete.webp',
+  './public/assets/icons/training/weekly-chest-open.webp',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
