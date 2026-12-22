@@ -724,9 +724,9 @@
   [hidden] { display: none !important; }
   .nav-item:focus { outline: none; }
   .nav-item:focus-visible { outline: 2px solid rgba(196,255,50,.7); outline-offset: 3px; border-radius: 14px; }
-  .pf-card { padding: 8px 14px; border-radius: 24px; background: rgba(10,14,18,.52); border: 1px solid rgba(255,255,255,.10); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: flex; flex-direction: column; gap: 14px; }
-  .pf-top { display: flex; align-items: center; gap: 16px; min-width: 0; }
-  .pf-av { --av: 96px; }
+  .pf-card { --pfav: clamp(88px, 30vw, 118px); padding: 14px; border-radius: 24px; background: rgba(10,14,18,.52); border: 1px solid rgba(255,255,255,.10); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: flex; flex-direction: column; gap: 0; }
+  .pf-top { display: flex; align-items: center; gap: 2px; min-width: 0; margin: calc(-14px - .184 * var(--pfav)) 0 0; }
+  .pf-av { --av: var(--pfav); }
   .pf-id { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
   .pf-name { font-size: 19px; font-weight: 700; color: #F5F7FA; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .pf-role { font-size: 11px; font-weight: 700; letter-spacing: .08em; color: var(--color-primary); }
@@ -779,7 +779,7 @@
   .mg-badge:empty { display: none; }
   .mg-link { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 46px; padding: 0 14px; margin-top: 8px; border-radius: 14px; background: rgba(255,255,255,.04); border: 1px solid var(--card-border); font-size: 14px; color: #E6EBF2; }
   .mg-link span { color: #8F98A6; font-size: 18px; }
-  @media (max-width: 340px) { .pf-av { --av: 80px; } .pf-stats b { font-size: 17px; } .pf-st span { font-size: 10px; } .seg-chips .chip { font-size: 11px; } }
+  @media (max-width: 340px) { .pf-stats b { font-size: 17px; } .pf-st span { font-size: 10px; } .seg-chips .chip { font-size: 11px; } }
   /* ===================== V0.4 货币数字：像素字体 + 渐变 + 位置与宽度预留 ===================== */
   @font-face {
     font-family: 'MekaPixel';
