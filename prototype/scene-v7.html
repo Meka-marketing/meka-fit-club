@@ -932,6 +932,31 @@
   .vs-amt { font-weight: 700; color: #FF9EC7; white-space: nowrap; }
   .vs-empty { font-size: 13px; color: #AEB6C2; text-align: center; padding: 14px 0; }
   .vs-links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  /* ===== V0.3 首页视觉升级（微像素徽章 / 宝箱 / 统计图标 / 扣罚卡） ===== */
+  .qm-svg image.bd { transition: filter 300ms var(--ease); }
+  .qm-svg image.bd.pending { filter: saturate(.45) brightness(.62) opacity(.9); }
+  .qm-svg image.bd.done { filter: drop-shadow(0 0 5px rgba(196,255,50,.55)); }
+  .qm-svg image.bd.exempt { filter: drop-shadow(0 0 5px rgba(170,120,255,.6)); }
+  .qm-svg image.bd.missed { filter: drop-shadow(0 0 4px rgba(255,70,70,.45)); }
+  .qm-svg image.bd.just { animation: bdPop 520ms var(--ease); transform-box: fill-box; transform-origin: center; }
+  @keyframes bdPop { 0% { transform: scale(.6); } 70% { transform: scale(1.08); } 100% { transform: scale(1); } }
+  body.still .qm-svg image.bd.just { animation: none; }
+  .chest-card { display: flex; flex-direction: column; gap: 12px; }
+  .chest-row { display: flex; align-items: center; gap: 14px; }
+  .chest { position: relative; width: 36%; max-width: 124px; aspect-ratio: 1 / 1; flex: none; padding: 0; border: 0; background: none; cursor: default; }
+  .chest img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .chest[data-state="locked"] img { filter: saturate(.7) brightness(.85); }
+  .chest[data-state="claimed"] img { filter: saturate(.8) brightness(.9); }
+  .chest[data-state="unlocked"] { cursor: pointer; }
+  .chest-info { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+  .chest-prog { display: flex; align-items: center; gap: 10px; }
+  .chest-prog .mini-bar { flex: 1; }
+  .chest-prog b { font-size: 13px; color: #F5F7FA; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .stat .ico { position: relative; width: 38px; height: 30px; background: none; border: 0; flex: none; }
+  .stat .ico img { position: absolute; left: 50%; top: 50%; width: 38px; height: 38px; object-fit: contain; transform: translate(-50%, -50%); }
+  .stat.coin .val.pos { color: #FFC93C; }
+  .pen-hint { background: linear-gradient(180deg, rgba(44,30,12,.62), rgba(14,12,10,.66)); border: 1px solid rgba(255,190,90,.12); }
+  .pen-hint #penAmt { font-family: 'MekaPixel', var(--font-sans); font-size: 24px; color: #FFD34D; text-shadow: 0 0 10px rgba(255,201,60,.35); }
 </style>
 <script>
 // Service Worker：注册、检测新版本并提示更新（新版本不会自动打断使用，由用户点击后刷新）
@@ -1135,45 +1160,35 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       <section class="glass chest-card" id="chestCard">
         <div class="chest-row">
           <div class="chest" id="chest" data-state="locked" role="button" tabindex="0" aria-label="每周达标宝箱">
-            <svg viewBox="0 0 64 64" aria-hidden="true">
-              <ellipse class="chest-shadow" cx="32" cy="56" rx="22" ry="4"/>
-              <rect class="chest-body" x="10" y="28" width="44" height="26" rx="4"/>
-              <rect class="chest-band" x="10" y="36" width="44" height="4"/>
-              <g class="chest-lid">
-                <rect class="chest-top" x="10" y="16" width="44" height="14" rx="5"/>
-              </g>
-              <rect class="chest-lock" x="28" y="34" width="8" height="10" rx="2"/>
-            </svg>
+            <img id="chestImg" src="../public/assets/icons/training/weekly-chest-closed.webp" alt="">
           </div>
           <div class="chest-info">
-            <div class="eyebrow">WEEKLY REWARD CHEST</div>
+            <div class="eyebrow">WEEKLY REWARD</div>
             <div class="card-title">每周达标奖励</div>
-            <div class="chest-reward">
-              <span id="chestReward">奖励由 Owner 配置</span>
-            </div>
             <div class="row-note" id="chestState">完成全部训练目标后解锁</div>
           </div>
         </div>
-        <div class="proto-row">
-          <span class="row-note">进度来自真实训练记录；本轮不自动发放 GC 或 RT</span>
+        <div class="chest-prog">
+          <div class="mini-bar"><span id="chestBar"></span></div>
+          <b id="chestCount">0 / 0</b>
         </div>
       </section>
 
       <!-- 三个个人数据卡 -->
       <section class="stats">
         <div class="stat streak">
-          <div class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></div>
+          <div class="ico"><img src="../public/assets/icons/stats/streak-flame.webp" alt=""></div>
           <div class="val" id="statStreak">3 周</div>
           <div class="lab">连续达标</div>
         </div>
         <div class="stat rank">
-          <div class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></div>
+          <div class="ico"><img src="../public/assets/icons/ranking/trophy-gold.webp" alt=""></div>
           <div class="val" id="statRank">第 2 名</div>
           <div class="lab">本周排行 · 共 6 人</div>
         </div>
         <div class="stat coin">
-          <div class="ico"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 0c0 2.5-5 2.5-5 5a2.5 2.5 0 0 0 5 0"/><path d="M12 6v1.5M12 16.5V18"/></svg></div>
-          <div class="val neg" id="statCoin">-200</div>
+          <div class="ico"><img id="statCoinIco" src="../public/assets/icons/currency/gold-coin.webp" alt=""></div>
+          <div class="val" id="statCoin">0</div>
           <div class="lab">本月游戏币变动</div>
         </div>
       </section>
@@ -1679,21 +1694,40 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   // 周进度与宝箱状态来自真实训练记录（见下方「训练打卡」模块）
 
   // 按 Owner 规则生成关卡：先力量，后有氧；目标为 0 则不生成
+  // 关卡数据与「预计扣罚」共用 ledger.evaluate：包含成员专属目标与请假豁免
   function buildStages() {
     const out = [];
-    const g = trWeekGoal(ME, klToday());   // 目标封顶：力量最多 4 个、有氧最多 1 个
-    for (let i = 0; i < g.sT; i++) out.push({ type: 'strength', done: i < g.s });
-    for (let i = 0; i < g.cT; i++) out.push({ type: 'cardio', done: i < g.k });
-    return out.map((s, i) => ({ ...s, n: i + 1 }));
+    const wk = MekaLedger.curWeek(nowMs());
+    const ev = LG ? MekaLedger.evaluate(LG, ME, wk, TR.records) : null;
+    if (!ev || !ev.participating) return out;
+    const it = LG.settlements[wk] && LG.settlements[wk].items[ME];
+    const missN = it && it.status === 'settled' ? ev.absences : 0;   // 仅周结算确认后才显示红色 X
+    const sT = ev.targetS, cT = ev.targetC;
+    const sDone = Math.min(ev.actS, Math.max(0, sT - ev.exS));
+    const sEx = Math.min(ev.exS, sT - sDone);
+    for (let i = 0; i < sT; i++) {
+      const state = i < sDone ? 'done' : i < sDone + sEx ? 'exempt' : i >= sT - missN ? 'missed' : 'pending';
+      out.push({ type: 'strength', state, done: state === 'done' });
+    }
+    const cDone = Math.min(ev.actC, Math.max(0, cT - ev.exC));
+    const cEx = Math.min(ev.exC, cT - cDone);
+    for (let i = 0; i < cT; i++) {
+      const state = i < cDone ? 'done' : i < cDone + cEx ? 'exempt' : 'pending';
+      out.push({ type: 'cardio', state, done: state === 'done' });
+    }
+    return out.map((x, i) => ({ ...x, n: i + 1 }));
   }
   const ICON_DUMBBELL = '<path d="M14.4 14.4 9.6 9.6"/><path d="M18.66 21.49a2 2 0 1 1-2.83-2.83l-1.77 1.77a2 2 0 1 1-2.83-2.83l6.36-6.36a2 2 0 1 1 2.83 2.83l-1.77 1.77a2 2 0 1 1 2.83 2.83z"/><path d="M6.4 12.77a2 2 0 1 1-2.83-2.83l1.77-1.77a2 2 0 1 1-2.83-2.83l6.36-6.36a2 2 0 1 1 2.83 2.83l-1.77 1.77a2 2 0 1 1 2.83 2.83z"/>';
   const ICON_HEART = '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/>';
   const ICON_CHECK = '<path d="M20 6 9 17l-5-5"/>';
   const prevDone = new Set();
   let questInit = false;
+  let questTally = { done: 0, total: 0 };
+  const BADGE = { strength: '../public/assets/icons/training/quest-strength.webp', cardio: '../public/assets/icons/training/quest-cardio.webp', done: '../public/assets/icons/training/quest-complete.webp', exempt: '../public/assets/icons/training/quest-exempt.webp', missed: '../public/assets/icons/training/quest-missed.webp' };
+  const CHEST_CLOSED = '../public/assets/icons/training/weekly-chest-closed.webp', CHEST_OPEN = '../public/assets/icons/training/weekly-chest-open.webp';
 
   // 方案 B：Horizontal Wave Quest Map。所有坐标在 SVG viewBox 内统一计算。
-  const QM = { W: 320, H: 150, x0: 40, x1: 280, cy: 75, off: 30, rMax: 19, rMin: 11 };
+  const QM = { W: 320, H: 150, x0: 40, x1: 280, cy: 75, off: 30, rMax: 24, rMin: 14 };
 
   // 关卡布局：第 1 关在下方，之后上下交替；超过 6 关才分多行蛇形，且每行数量尽量均衡
   function layoutStages(list) {
@@ -1701,7 +1735,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     if (!n) return { items: [], r: QM.rMax };
     const step = n > 1 ? (QM.x1 - QM.x0) / (n - 1) : 0;
     // 节点半径随数量缩小，保证同一行内不重叠，地图高度始终固定
-    const r = n > 1 ? Math.max(QM.rMin, Math.min(QM.rMax, step * 0.34)) : QM.rMax;
+    const r = n > 1 ? Math.max(QM.rMin, Math.min(QM.rMax, step * 0.42)) : QM.rMax;
     const items = list.map((st, i) => {
       const x = n > 1 ? QM.x0 + i * step : (QM.x0 + QM.x1) / 2;
       const below = i % 2 === 0;
@@ -1729,20 +1763,13 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
         svg += `<path class="${lit ? 'qm-lit' : 'qm-dash'}" d="${d}"/>`;
       }
 
-      // 关卡节点：训练类型由图标区分，完成状态由实际记录判断，不限制顺序
+      // 关卡节点：徽章素材按状态切换；未完成为降饱和的类型徽章，已完成/豁免/确认缺席为对应状态徽章
       stages.forEach(st => {
-        const cardio = st.type === 'cardio';
-        const fill = st.done ? (cardio ? '#0E2233' : '#1E2D0C') : '#1B1E24';
-        const ring = st.done ? (cardio ? '#7CC8FF' : '#C4FF32') : '#3A404B';
-        const icon = st.done ? ICON_CHECK : (cardio ? ICON_HEART : ICON_DUMBBELL);
-        const iconColor = st.done ? ring : (cardio ? 'rgba(124,200,255,.5)' : 'rgba(196,255,50,.45)');
-        const just = st.done && !prevDone.has(st.type + st.n) && questInit;
         const ly = st.below ? st.y + R + 12 : st.y - R - 7;
-        const k = R / 19 * 0.8333, ik = 12 * k; // 图标随节点等比缩放
-        svg += `<g class="stg ${st.done ? 'done' : 'pending'}${just ? ' just' : ''}">
-          ${just ? `<circle class="halo" cx="${st.x}" cy="${st.y}" r="${R}" fill="none" stroke="${ring}" stroke-width="2"/>` : ''}
-          <circle cx="${st.x}" cy="${st.y}" r="${R}" fill="${fill}" stroke="${ring}" stroke-width="2"${st.done ? '' : ' stroke-dasharray="3 3"'}/>
-          <g class="ico" style="color:${iconColor}" transform="translate(${st.x - ik} ${st.y - ik}) scale(${k})">${icon}</g>
+        const src = BADGE[st.state === 'pending' ? st.type : st.state];
+        const just = st.state === 'done' && !prevDone.has(st.type + st.n) && questInit;
+        svg += `<g class="stg ${st.state}">
+          <image class="bd ${st.state}${just ? ' just' : ''}" href="${src}" x="${st.x - R}" y="${st.y - R}" width="${2 * R}" height="${2 * R}"/>
           <text class="qm-lab" x="${st.x}" y="${ly}" text-anchor="middle">STAGE ${String(st.n).padStart(2, '0')}</text>
         </g>`;
       });
@@ -1754,20 +1781,21 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     stages.forEach(st => { if (st.done) prevDone.add(st.type + st.n); });
     questInit = true;
 
-    // 统计
-    const sT = stages.filter(st => st.type === 'strength').length, cT = stages.filter(st => st.type === 'cardio').length;
-    const sD = stages.filter(st => st.type === 'strength' && st.done).length, cD = stages.filter(st => st.type === 'cardio' && st.done).length;
-    const total = sT + cT, doneAll = sD + cD;
-    const pct = total ? Math.round(doneAll / total * 100) : 0;
-    document.getElementById('questPct').textContent = pct + '%';
+    // 统计：与「预计扣罚」同一份 ledger 数据，请假豁免不计入应完成次数
+    const sT = stages.filter(x => x.type === 'strength').length, cT = stages.filter(x => x.type === 'cardio').length;
+    const sD = stages.filter(x => x.type === 'strength' && x.done).length, cD = stages.filter(x => x.type === 'cardio' && x.done).length;
+    const ev = LG ? MekaLedger.evaluate(LG, ME, MekaLedger.curWeek(nowMs()), TR.records) : null;
+    const sEx = ev ? ev.exS : 0, cEx = ev ? ev.exC : 0;
+    const total = Math.max(0, sT + cT - sEx - cEx), doneAll = sD + cD;
+    questTally = { done: doneAll, total };
+    document.getElementById('questPct').textContent = (ev && ev.task != null ? Math.round(ev.task * 100) : 0) + '%';
     document.getElementById('questCount').textContent = `${doneAll} / ${total} 次`;
-    document.getElementById('catS').textContent = `${sD} / ${sT}`;
-    document.getElementById('catC').textContent = `${cD} / ${cT}`;
-    document.getElementById('catSBar').style.width = (sT ? sD / sT * 100 : 0) + '%';
-    document.getElementById('catCBar').style.width = (cT ? cD / cT * 100 : 0) + '%';
+    document.getElementById('catS').textContent = `${sD} / ${Math.max(0, sT - sEx)}`;
+    document.getElementById('catC').textContent = `${cD} / ${Math.max(0, cT - cEx)}`;
+    document.getElementById('catSBar').style.width = (sT - sEx > 0 ? Math.min(1, sD / (sT - sEx)) * 100 : 0) + '%';
+    document.getElementById('catCBar').style.width = (cT - cEx > 0 ? Math.min(1, cD / (cT - cEx)) * 100 : 0) + '%';
     document.querySelector('.cat.cardio').style.display = cT ? '' : 'none';
     document.querySelector('.cat.strength').style.display = sT ? '' : 'none';
-
     renderChest(total > 0 && doneAll >= total);
   }
 
@@ -1780,8 +1808,12 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     const opened = !!TR.chestOpened[trWeekStart(klToday())];
     const state = opened ? 'claimed' : allDone ? 'unlocked' : 'locked';
     chest.dataset.state = state;
+    document.getElementById('chestImg').src = state === 'locked' ? CHEST_CLOSED : CHEST_OPEN;
     const msg = { locked: '完成全部训练目标后解锁', unlocked: '本周已达标 · 点击查看庆祝', claimed: '本周达标已庆祝' }[state];
     document.getElementById('chestState').textContent = msg;
+    const { done, total } = questTally;
+    document.getElementById('chestCount').textContent = `${Math.min(done, total)} / ${total}`;
+    document.getElementById('chestBar').style.width = (total ? Math.min(1, done / total) * 100 : 0) + '%';
   }
   // 宝箱只展示达标庆祝，不自动增加 GC 或 RT（奖励规则待 Owner 配置）
   function claimChest() {
@@ -2076,7 +2108,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     const g = trWeekGoal(ME, klToday());
     return `<img class="tr-fx-chest show${fresh && motion ? ' pop' : ''}" src="../public/assets/icons/training/weekly-chest-open.webp" alt="">` +
       `<div class="tr-fx-title">本周任务已达标</div>` +
-      `<div class="tr-fx-sub">力量 ${g.s}/${g.sT}，有氧 ${g.k}/${g.cT}。奖励规则由 Owner 配置，本次不自动发放 GC 或 RT。</div>` +
+      `<div class="tr-fx-sub">力量 ${g.s}/${g.sT}，有氧 ${g.k}/${g.cT}。</div>` +
       trBarsHTML(g);
   }
   function trCelebrate(rec, before) {
@@ -2091,7 +2123,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     if (newlyAll && !TR.chestOpened[wk]) {
       TR.chestOpened[wk] = true; trSave();
       html += `<img class="tr-fx-chest show${motion ? ' pop' : ''}" src="../public/assets/icons/training/weekly-chest-open.webp" alt="">` +
-        `<div class="tr-fx-title">本周任务已达标</div><div class="tr-fx-sub">奖励规则由 Owner 配置，本次不自动发放 GC 或 RT。</div>`;
+        `<div class="tr-fx-title">本周任务已达标</div>`;
     }
     trFxOpen(html);
   }
@@ -2149,9 +2181,13 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     document.getElementById('statStreak').textContent = DATA.streakWeeks + ' 周';
     pillS.textContent = `连续达标 ${DATA.streakWeeks} 周`;
     document.getElementById('statRank').textContent = `第 ${DATA.rank} 名`;
+    // 本月游戏币变动 = 本月获得 + 本月扣除（与钱包页「本月净变动」同一口径）
     const coin = document.getElementById('statCoin');
-    coin.textContent = (DATA.monthCoins > 0 ? '+' : '') + DATA.monthCoins;
-    coin.classList.toggle('neg', DATA.monthCoins < 0);
+    const mv = LG ? (() => { const v = MekaLedger.walletView(LG, ME, nowMs()); return v.monthIn + v.monthOut; })() : DATA.monthCoins;
+    coin.textContent = (mv > 0 ? '+' : '') + mv.toLocaleString('en-US');
+    coin.classList.toggle('neg', mv < 0);
+    coin.classList.toggle('pos', mv > 0);
+    document.getElementById('statCoinIco').src = mv < 0 ? '../public/assets/icons/currency/coin-change.webp' : '../public/assets/icons/currency/gold-coin.webp';
 
     const t = DATA.team;
     const tDone = Math.min(t.done, t.target);
@@ -3532,12 +3568,12 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     RULES.strengthTarget = LG.clubRules.strengthTarget;
     RULES.cardioTarget = LG.clubRules.cardioTarget;
     lgSave();
-    renderHud(); renderPenHint(); renderBellDot();
+    renderHud(); renderPenHint(); renderBellDot(); renderQuest(); renderHome();
   }
   function lgRefresh() {
     if (!LG) return;
     lgSyncMembers(); lgSave();
-    renderHud(); renderPenHint(); renderBellDot();
+    renderHud(); renderPenHint(); renderBellDot(); renderQuest(); renderHome();
     if (sheet.classList.contains('open')) renderWallet();
     if (noticeSheet.classList.contains('open')) renderNotices();
     if (leaveSheet.classList.contains('open')) renderLeave();
