@@ -516,15 +516,13 @@
   .me-card .date { font-size: 13px; font-weight: 500; color: #EEF2F7; letter-spacing: .02em; text-shadow: 0 1px 4px rgba(0,0,0,.7); }
   .me-card .greet { font-size: 19px; font-weight: 700; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.75); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  /* 头像：图片层 + 边框层两个独立图层 */
-  .avatar-wrap { position: relative; width: 54px; height: 54px; flex-shrink: 0; }
-  .avatar-photo {
-    position: absolute; inset: 8px; border-radius: 50%; display: grid; place-items: center; overflow: hidden;
-    font-size: 17px; font-weight: 800; color: var(--color-primary);
-    background: radial-gradient(circle at 35% 28%, #3a4b20, #0e1109 72%);
-  }
-  .avatar-frame-ph { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
-  .avatar-frame-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+  /* 统一头像组件 .av（首页与 Profile 共用，尺寸由 --av 控制）。
+     内孔参数取自 default-frame.webp：内孔中心 (261, 228.5)/512，直径约 220/512；
+     头像放在内孔中心，框图层 inset:0 不缩放、不偏移。 */
+  .av { --av: 54px; position: relative; display: block; width: var(--av); height: var(--av); flex: none; }
+  .av-photo { position: absolute; left: 29.5%; top: 23.15%; width: 43%; height: 43%; border-radius: 50%; display: grid; place-items: center; overflow: hidden; font-size: calc(var(--av) * .3); font-weight: 800; color: var(--color-primary); background: radial-gradient(circle at 35% 28%, #3a4b20, #0e1109 72%); }
+  .av-frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 1; }
+  .av.no-frame .av-photo { box-shadow: 0 0 0 2px rgba(196,255,50,.5); }
 
   /* 无边框悬浮货币栏 */
   .hud { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; margin-top: 12px; min-height: 40px; }
@@ -559,8 +557,7 @@
     background: rgba(10,14,18,.30); border: 1px solid rgba(255,255,255,.12);
     box-shadow: none; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
   }
-  .avatar-wrap { width: 44px; height: 44px; }
-  .avatar-photo { inset: 6.5px; font-size: 14px; }
+  .me-card .av { --av: 44px; }
   .me-text { gap: 1px; }
   .me-card .date { font-size: 11.5px; font-weight: 500; color: #DCE3EC; text-shadow: 0 1px 3px rgba(0,0,0,.45); }
   .me-card .greet { font-size: 17.5px; font-weight: 700; text-shadow: 0 1px 4px rgba(0,0,0,.45); }
@@ -727,12 +724,9 @@
   [hidden] { display: none !important; }
   .nav-item:focus { outline: none; }
   .nav-item:focus-visible { outline: 2px solid rgba(196,255,50,.7); outline-offset: 3px; border-radius: 14px; }
-  .pf-card { padding: 14px; border-radius: 24px; background: rgba(10,14,18,.52); border: 1px solid rgba(255,255,255,.10); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: flex; flex-direction: column; gap: 14px; }
-  .pf-top { display: flex; align-items: center; gap: 12px; min-width: 0; }
-  .pf-av { position: relative; display: block; width: 68px; height: 68px; flex: none; }
-  .pf-av .avatar-photo { position: absolute; inset: 12%; border-radius: 50%; display: grid; place-items: center; font-size: 22px; font-weight: 800; color: var(--color-primary); background: radial-gradient(circle at 35% 28%, #3a4b20, #0e1109 72%); overflow: hidden; }
-  .pf-av.no-frame .avatar-photo { box-shadow: 0 0 0 2px rgba(196,255,50,.5); }
-  .pf-av .avatar-frame-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+  .pf-card { --pfav: clamp(88px, 30vw, 118px); padding: 14px; border-radius: 24px; background: rgba(10,14,18,.52); border: 1px solid rgba(255,255,255,.10); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: flex; flex-direction: column; gap: 0; }
+  .pf-top { display: flex; align-items: center; gap: 2px; min-width: 0; margin: calc(-14px - .184 * var(--pfav)) 0 0; }
+  .pf-av { --av: var(--pfav); }
   .pf-id { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
   .pf-name { font-size: 19px; font-weight: 700; color: #F5F7FA; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .pf-role { font-size: 11px; font-weight: 700; letter-spacing: .08em; color: var(--color-primary); }
@@ -767,7 +761,7 @@
   .pf-app-n { font-size: 12px; color: #C9D1DC; }
   .pf-app-r { font-size: 12px; color: #AEB6C2; }
   .pf-edit-av { display: flex; justify-content: center; margin: 4px 0 10px; }
-  .pf-edit-av .pf-av { width: 84px; height: 84px; }
+  .pf-edit-av .pf-av { --av: 84px; }
   .sc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .sc-card { display: block; position: relative; padding: 0; min-height: 0; height: auto; overflow: hidden; border-radius: 18px; border: 1px solid rgba(255,255,255,.10); background: rgba(10,14,18,.4); }
   .sc-card img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: center 40%; }
@@ -785,7 +779,7 @@
   .mg-badge:empty { display: none; }
   .mg-link { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 46px; padding: 0 14px; margin-top: 8px; border-radius: 14px; background: rgba(255,255,255,.04); border: 1px solid var(--card-border); font-size: 14px; color: #E6EBF2; }
   .mg-link span { color: #8F98A6; font-size: 18px; }
-  @media (max-width: 340px) { .pf-av { width: 60px; height: 60px; } .pf-stats b { font-size: 17px; } .pf-st span { font-size: 10px; } .seg-chips .chip { font-size: 11px; } }
+  @media (max-width: 340px) { .pf-stats b { font-size: 17px; } .pf-st span { font-size: 10px; } .seg-chips .chip { font-size: 11px; } }
   /* ===================== V0.4 货币数字：像素字体 + 渐变 + 位置与宽度预留 ===================== */
   @font-face {
     font-family: 'MekaPixel';
@@ -918,6 +912,51 @@
   .seg-row { display: flex; gap: 8px; flex-wrap: wrap; }
   .goal-bar { height: 10px; border-radius: 6px; background: rgba(255,255,255,.08); overflow: hidden; margin-top: 8px; }
   .goal-bar span { display: block; height: 100%; background: linear-gradient(90deg, #FF9EC7, #C4FF32); }
+  /* ===== Club Vault 全屏展示页（储钱罐 + 余额；详情与管理入口在下拉面板） ===== */
+  .vault-stage { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: min(100vw, 430px); height: 70vh; height: 70dvh; border-radius: 28px 28px 0 0; border-top: 1px solid rgba(255,255,255,.12); z-index: 60; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(180deg, rgba(4,7,10,.66), rgba(4,7,10,.88)); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+  .vs-top { position: absolute; top: 12px; right: 12px; display: flex; gap: 8px; z-index: 2; }
+  .vs-ico { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,.14); background: rgba(10,14,18,.55); color: #E6EBF2; display: grid; place-items: center; cursor: pointer; padding: 0; }
+  .vs-ico svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .vs-center { display: flex; flex-direction: column; align-items: center; }
+  .vs-pig { display: block; width: min(calc(min(100vw, 430px) * .7 * 512 / 332), calc(70vh * .72)); width: min(calc(min(100vw, 430px) * .7 * 512 / 332), calc(70dvh * .72)); height: auto; max-width: none; animation: vsFloat 3.6s ease-in-out infinite; }
+  @keyframes vsFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  body.still .vs-pig { animation: none; }
+  .vs-bal { margin-top: -4px; font-family: 'MekaPixel', var(--font-sans); font-weight: 700; font-size: clamp(40px, 12vw, 52px); line-height: 1; color: #FFC2DF; text-shadow: 0 0 14px rgba(255,146,199,.45), 0 2px 6px rgba(0,0,0,.7); font-variant-numeric: tabular-nums; }
+  .vs-bal small { font-size: .45em; color: #FFD0E6; margin-left: 4px; }
+  .vs-panel { position: absolute; left: 14px; right: 14px; bottom: calc(env(safe-area-inset-bottom) + 16px); max-height: 60%; overflow-y: auto; border-radius: 22px; padding: 16px; background: rgba(10,14,18,.92); border: 1px solid rgba(255,255,255,.12); z-index: 2; }
+  .vs-ph b { font-size: 16px; color: #F5F7FA; }
+  .vs-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .vs-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); }
+  .vs-row b { display: block; font-size: 14px; color: #F5F7FA; }
+  .vs-row small { display: block; font-size: 11.5px; color: #AEB6C2; margin-top: 2px; }
+  .vs-amt { font-weight: 700; color: #FF9EC7; white-space: nowrap; }
+  .vs-empty { font-size: 13px; color: #AEB6C2; text-align: center; padding: 14px 0; }
+  .vs-links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  /* ===== V0.3 首页视觉升级（微像素徽章 / 宝箱 / 统计图标 / 扣罚卡） ===== */
+  .qm-svg image.bd { transition: filter 300ms var(--ease); }
+  .qm-svg image.bd.pending { filter: saturate(.45) brightness(.62) opacity(.9); }
+  .qm-svg image.bd.done { filter: drop-shadow(0 0 5px rgba(196,255,50,.55)); }
+  .qm-svg image.bd.exempt { filter: drop-shadow(0 0 5px rgba(170,120,255,.6)); }
+  .qm-svg image.bd.missed { filter: drop-shadow(0 0 4px rgba(255,70,70,.45)); }
+  .qm-svg image.bd.just { animation: bdPop 520ms var(--ease); transform-box: fill-box; transform-origin: center; }
+  @keyframes bdPop { 0% { transform: scale(.6); } 70% { transform: scale(1.08); } 100% { transform: scale(1); } }
+  body.still .qm-svg image.bd.just { animation: none; }
+  .chest-card { display: flex; flex-direction: column; gap: 12px; }
+  .chest-row { display: flex; align-items: center; gap: 14px; }
+  .chest { position: relative; width: 36%; max-width: 124px; aspect-ratio: 1 / 1; flex: none; padding: 0; border: 0; background: none; cursor: default; }
+  .chest img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .chest[data-state="locked"] img { filter: saturate(.7) brightness(.85); }
+  .chest[data-state="claimed"] img { filter: saturate(.8) brightness(.9); }
+  .chest[data-state="unlocked"] { cursor: pointer; }
+  .chest-info { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+  .chest-prog { display: flex; align-items: center; gap: 10px; }
+  .chest-prog .mini-bar { flex: 1; }
+  .chest-prog b { font-size: 13px; color: #F5F7FA; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .stat .ico { position: relative; width: 38px; height: 30px; background: none; border: 0; flex: none; }
+  .stat .ico img { position: absolute; left: 50%; top: 50%; width: 38px; height: 38px; object-fit: contain; transform: translate(-50%, -50%); }
+  .stat.coin .val.pos { color: #FFC93C; }
+  .pen-hint { background: linear-gradient(180deg, rgba(44,30,12,.62), rgba(14,12,10,.66)); border: 1px solid rgba(255,190,90,.12); }
+  .pen-hint #penAmt { font-family: 'MekaPixel', var(--font-sans); font-size: 24px; color: #FFD34D; text-shadow: 0 0 10px rgba(255,201,60,.35); }
 </style>
 <script>
 // Service Worker：注册、检测新版本并提示更新（新版本不会自动打断使用，由用户点击后刷新）
@@ -1016,19 +1055,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     <header class="topbar">
       <!-- 第一层：Player Profile（玻璃卡片，仅包含个人资料） -->
       <div class="me-card">
-        <div class="avatar-wrap" aria-hidden="true">
-          <span class="avatar-photo">阿</span>
-          <svg class="avatar-frame-ph" viewBox="0 0 54 54">
-            <defs><linearGradient id="frameMetal" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#9aa4b2"/><stop offset=".45" stop-color="#23272e"/><stop offset=".75" stop-color="#6b7480"/><stop offset="1" stop-color="#1b1e23"/></linearGradient></defs>
-            <circle cx="27" cy="27" r="25.5" fill="none" stroke="url(#frameMetal)" stroke-width="3.5"/>
-            <circle cx="27" cy="27" r="21.6" fill="none" stroke="#C4FF32" stroke-width="1.2" opacity=".9"/>
-            <circle cx="27" cy="27" r="19.8" fill="none" stroke="#2a2f37" stroke-width="1"/>
-            <path d="M8 16 A22 22 0 0 1 22 6" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.2" stroke-linecap="round"/>
-            <path d="M27 .5l2.2 2.2L27 4.9l-2.2-2.2z M53.5 27l-2.2 2.2-2.2-2.2 2.2-2.2z M27 53.5l-2.2-2.2 2.2-2.2 2.2 2.2z M.5 27l2.2-2.2 2.2 2.2-2.2 2.2z" fill="#C4FF32"/>
-          </svg>
-          <img class="avatar-frame-img" src="../public/assets/avatar-frames/default-frame.webp" alt="" onerror="this.remove()">
-        </div>
+        <div class="av" aria-hidden="true"><span class="av-photo">阿</span><img class="av-frame" src="../public/assets/avatar-frames/default-frame.webp" alt="" onerror="this.parentNode.classList.add('no-frame');this.remove()"></div>
         <div class="me-text">
           <div class="date" id="dateText"></div>
           <div class="greet" id="greet">你好，阿明</div>
@@ -1133,45 +1160,35 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       <section class="glass chest-card" id="chestCard">
         <div class="chest-row">
           <div class="chest" id="chest" data-state="locked" role="button" tabindex="0" aria-label="每周达标宝箱">
-            <svg viewBox="0 0 64 64" aria-hidden="true">
-              <ellipse class="chest-shadow" cx="32" cy="56" rx="22" ry="4"/>
-              <rect class="chest-body" x="10" y="28" width="44" height="26" rx="4"/>
-              <rect class="chest-band" x="10" y="36" width="44" height="4"/>
-              <g class="chest-lid">
-                <rect class="chest-top" x="10" y="16" width="44" height="14" rx="5"/>
-              </g>
-              <rect class="chest-lock" x="28" y="34" width="8" height="10" rx="2"/>
-            </svg>
+            <img id="chestImg" src="../public/assets/icons/training/weekly-chest-closed.webp" alt="">
           </div>
           <div class="chest-info">
-            <div class="eyebrow">WEEKLY REWARD CHEST</div>
+            <div class="eyebrow">WEEKLY REWARD</div>
             <div class="card-title">每周达标奖励</div>
-            <div class="chest-reward">
-              <span id="chestReward">奖励由 Owner 配置</span>
-            </div>
             <div class="row-note" id="chestState">完成全部训练目标后解锁</div>
           </div>
         </div>
-        <div class="proto-row">
-          <span class="row-note">进度来自真实训练记录；本轮不自动发放 GC 或 RT</span>
+        <div class="chest-prog">
+          <div class="mini-bar"><span id="chestBar"></span></div>
+          <b id="chestCount">0 / 0</b>
         </div>
       </section>
 
       <!-- 三个个人数据卡 -->
       <section class="stats">
         <div class="stat streak">
-          <div class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></div>
+          <div class="ico"><img src="../public/assets/icons/stats/streak-flame.webp" alt=""></div>
           <div class="val" id="statStreak">3 周</div>
           <div class="lab">连续达标</div>
         </div>
         <div class="stat rank">
-          <div class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></div>
+          <div class="ico"><img src="../public/assets/icons/ranking/trophy-gold.webp" alt=""></div>
           <div class="val" id="statRank">第 2 名</div>
           <div class="lab">本周排行 · 共 6 人</div>
         </div>
         <div class="stat coin">
-          <div class="ico"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 0c0 2.5-5 2.5-5 5a2.5 2.5 0 0 0 5 0"/><path d="M12 6v1.5M12 16.5V18"/></svg></div>
-          <div class="val neg" id="statCoin">-200</div>
+          <div class="ico"><img id="statCoinIco" src="../public/assets/icons/currency/gold-coin.webp" alt=""></div>
+          <div class="val" id="statCoin">0</div>
           <div class="lab">本月游戏币变动</div>
         </div>
       </section>
@@ -1284,6 +1301,21 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 
 <!-- ===================== 游戏币钱包 Bottom Sheet（模拟数据，未接数据库） ===================== -->
 <div class="sheet-mask" id="sheetMask"></div>
+<section class="vault-stage" id="vaultStage" aria-label="Club Vault 储钱罐" hidden>
+  <div class="vs-top">
+    <button class="vs-ico" id="vsMenu" aria-label="缺席扣罚记录"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <button class="vs-ico" id="vsClose" aria-label="关闭"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="vs-center">
+    <img class="vs-pig" src="../public/assets/icons/currency/club-vault.webp" alt="">
+    <div class="vs-bal" id="vsBal">0</div>
+  </div>
+  <div class="vs-panel" id="vsPanel" hidden>
+    <div class="vs-ph"><b>缺席扣罚记录</b></div>
+    <ul class="vs-list" id="vsList"></ul>
+    <div class="vs-links"><button class="mini" id="vsWallet">完整储币流水</button><button class="mini" id="vsOwner" hidden>储币管理（Owner）</button></div>
+  </div>
+</section>
 <section class="sheet" id="wallet" role="dialog" aria-modal="true" aria-label="货币详情">
   <div class="grab"></div>
   <div class="sheet-head">
@@ -1502,6 +1534,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     theme: 'auto', weather: 'sunny',
     motion: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'static' : 'animated',
   };
+  const FRAME_SRC = '../public/assets/avatar-frames/default-frame.webp';
   let settings = { ...defaults, ...(JSON.parse(localStorage.getItem(KEY) || '{}')) };
   const save = () => localStorage.setItem(KEY, JSON.stringify(settings));
 
@@ -1661,21 +1694,40 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   // 周进度与宝箱状态来自真实训练记录（见下方「训练打卡」模块）
 
   // 按 Owner 规则生成关卡：先力量，后有氧；目标为 0 则不生成
+  // 关卡数据与「预计扣罚」共用 ledger.evaluate：包含成员专属目标与请假豁免
   function buildStages() {
     const out = [];
-    const g = trWeekGoal(ME, klToday());   // 目标封顶：力量最多 4 个、有氧最多 1 个
-    for (let i = 0; i < g.sT; i++) out.push({ type: 'strength', done: i < g.s });
-    for (let i = 0; i < g.cT; i++) out.push({ type: 'cardio', done: i < g.k });
-    return out.map((s, i) => ({ ...s, n: i + 1 }));
+    const wk = MekaLedger.curWeek(nowMs());
+    const ev = LG ? MekaLedger.evaluate(LG, ME, wk, TR.records) : null;
+    if (!ev || !ev.participating) return out;
+    const it = LG.settlements[wk] && LG.settlements[wk].items[ME];
+    const missN = it && it.status === 'settled' ? ev.absences : 0;   // 仅周结算确认后才显示红色 X
+    const sT = ev.targetS, cT = ev.targetC;
+    const sDone = Math.min(ev.actS, Math.max(0, sT - ev.exS));
+    const sEx = Math.min(ev.exS, sT - sDone);
+    for (let i = 0; i < sT; i++) {
+      const state = i < sDone ? 'done' : i < sDone + sEx ? 'exempt' : i >= sT - missN ? 'missed' : 'pending';
+      out.push({ type: 'strength', state, done: state === 'done' });
+    }
+    const cDone = Math.min(ev.actC, Math.max(0, cT - ev.exC));
+    const cEx = Math.min(ev.exC, cT - cDone);
+    for (let i = 0; i < cT; i++) {
+      const state = i < cDone ? 'done' : i < cDone + cEx ? 'exempt' : 'pending';
+      out.push({ type: 'cardio', state, done: state === 'done' });
+    }
+    return out.map((x, i) => ({ ...x, n: i + 1 }));
   }
   const ICON_DUMBBELL = '<path d="M14.4 14.4 9.6 9.6"/><path d="M18.66 21.49a2 2 0 1 1-2.83-2.83l-1.77 1.77a2 2 0 1 1-2.83-2.83l6.36-6.36a2 2 0 1 1 2.83 2.83l-1.77 1.77a2 2 0 1 1 2.83 2.83z"/><path d="M6.4 12.77a2 2 0 1 1-2.83-2.83l1.77-1.77a2 2 0 1 1-2.83-2.83l6.36-6.36a2 2 0 1 1 2.83 2.83l-1.77 1.77a2 2 0 1 1 2.83 2.83z"/>';
   const ICON_HEART = '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/>';
   const ICON_CHECK = '<path d="M20 6 9 17l-5-5"/>';
   const prevDone = new Set();
   let questInit = false;
+  let questTally = { done: 0, total: 0 };
+  const BADGE = { strength: '../public/assets/icons/training/quest-strength.webp', cardio: '../public/assets/icons/training/quest-cardio.webp', done: '../public/assets/icons/training/quest-complete.webp', exempt: '../public/assets/icons/training/quest-exempt.webp', missed: '../public/assets/icons/training/quest-missed.webp' };
+  const CHEST_CLOSED = '../public/assets/icons/training/weekly-chest-closed.webp', CHEST_OPEN = '../public/assets/icons/training/weekly-chest-open.webp';
 
   // 方案 B：Horizontal Wave Quest Map。所有坐标在 SVG viewBox 内统一计算。
-  const QM = { W: 320, H: 150, x0: 40, x1: 280, cy: 75, off: 30, rMax: 19, rMin: 11 };
+  const QM = { W: 320, H: 150, x0: 40, x1: 280, cy: 75, off: 30, rMax: 24, rMin: 14 };
 
   // 关卡布局：第 1 关在下方，之后上下交替；超过 6 关才分多行蛇形，且每行数量尽量均衡
   function layoutStages(list) {
@@ -1683,7 +1735,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     if (!n) return { items: [], r: QM.rMax };
     const step = n > 1 ? (QM.x1 - QM.x0) / (n - 1) : 0;
     // 节点半径随数量缩小，保证同一行内不重叠，地图高度始终固定
-    const r = n > 1 ? Math.max(QM.rMin, Math.min(QM.rMax, step * 0.34)) : QM.rMax;
+    const r = n > 1 ? Math.max(QM.rMin, Math.min(QM.rMax, step * 0.42)) : QM.rMax;
     const items = list.map((st, i) => {
       const x = n > 1 ? QM.x0 + i * step : (QM.x0 + QM.x1) / 2;
       const below = i % 2 === 0;
@@ -1711,20 +1763,13 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
         svg += `<path class="${lit ? 'qm-lit' : 'qm-dash'}" d="${d}"/>`;
       }
 
-      // 关卡节点：训练类型由图标区分，完成状态由实际记录判断，不限制顺序
+      // 关卡节点：徽章素材按状态切换；未完成为降饱和的类型徽章，已完成/豁免/确认缺席为对应状态徽章
       stages.forEach(st => {
-        const cardio = st.type === 'cardio';
-        const fill = st.done ? (cardio ? '#0E2233' : '#1E2D0C') : '#1B1E24';
-        const ring = st.done ? (cardio ? '#7CC8FF' : '#C4FF32') : '#3A404B';
-        const icon = st.done ? ICON_CHECK : (cardio ? ICON_HEART : ICON_DUMBBELL);
-        const iconColor = st.done ? ring : (cardio ? 'rgba(124,200,255,.5)' : 'rgba(196,255,50,.45)');
-        const just = st.done && !prevDone.has(st.type + st.n) && questInit;
         const ly = st.below ? st.y + R + 12 : st.y - R - 7;
-        const k = R / 19 * 0.8333, ik = 12 * k; // 图标随节点等比缩放
-        svg += `<g class="stg ${st.done ? 'done' : 'pending'}${just ? ' just' : ''}">
-          ${just ? `<circle class="halo" cx="${st.x}" cy="${st.y}" r="${R}" fill="none" stroke="${ring}" stroke-width="2"/>` : ''}
-          <circle cx="${st.x}" cy="${st.y}" r="${R}" fill="${fill}" stroke="${ring}" stroke-width="2"${st.done ? '' : ' stroke-dasharray="3 3"'}/>
-          <g class="ico" style="color:${iconColor}" transform="translate(${st.x - ik} ${st.y - ik}) scale(${k})">${icon}</g>
+        const src = BADGE[st.state === 'pending' ? st.type : st.state];
+        const just = st.state === 'done' && !prevDone.has(st.type + st.n) && questInit;
+        svg += `<g class="stg ${st.state}">
+          <image class="bd ${st.state}${just ? ' just' : ''}" href="${src}" x="${st.x - R}" y="${st.y - R}" width="${2 * R}" height="${2 * R}"/>
           <text class="qm-lab" x="${st.x}" y="${ly}" text-anchor="middle">STAGE ${String(st.n).padStart(2, '0')}</text>
         </g>`;
       });
@@ -1736,20 +1781,21 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     stages.forEach(st => { if (st.done) prevDone.add(st.type + st.n); });
     questInit = true;
 
-    // 统计
-    const sT = stages.filter(st => st.type === 'strength').length, cT = stages.filter(st => st.type === 'cardio').length;
-    const sD = stages.filter(st => st.type === 'strength' && st.done).length, cD = stages.filter(st => st.type === 'cardio' && st.done).length;
-    const total = sT + cT, doneAll = sD + cD;
-    const pct = total ? Math.round(doneAll / total * 100) : 0;
-    document.getElementById('questPct').textContent = pct + '%';
+    // 统计：与「预计扣罚」同一份 ledger 数据，请假豁免不计入应完成次数
+    const sT = stages.filter(x => x.type === 'strength').length, cT = stages.filter(x => x.type === 'cardio').length;
+    const sD = stages.filter(x => x.type === 'strength' && x.done).length, cD = stages.filter(x => x.type === 'cardio' && x.done).length;
+    const ev = LG ? MekaLedger.evaluate(LG, ME, MekaLedger.curWeek(nowMs()), TR.records) : null;
+    const sEx = ev ? ev.exS : 0, cEx = ev ? ev.exC : 0;
+    const total = Math.max(0, sT + cT - sEx - cEx), doneAll = sD + cD;
+    questTally = { done: doneAll, total };
+    document.getElementById('questPct').textContent = (ev && ev.task != null ? Math.round(ev.task * 100) : 0) + '%';
     document.getElementById('questCount').textContent = `${doneAll} / ${total} 次`;
-    document.getElementById('catS').textContent = `${sD} / ${sT}`;
-    document.getElementById('catC').textContent = `${cD} / ${cT}`;
-    document.getElementById('catSBar').style.width = (sT ? sD / sT * 100 : 0) + '%';
-    document.getElementById('catCBar').style.width = (cT ? cD / cT * 100 : 0) + '%';
+    document.getElementById('catS').textContent = `${sD} / ${Math.max(0, sT - sEx)}`;
+    document.getElementById('catC').textContent = `${cD} / ${Math.max(0, cT - cEx)}`;
+    document.getElementById('catSBar').style.width = (sT - sEx > 0 ? Math.min(1, sD / (sT - sEx)) * 100 : 0) + '%';
+    document.getElementById('catCBar').style.width = (cT - cEx > 0 ? Math.min(1, cD / (cT - cEx)) * 100 : 0) + '%';
     document.querySelector('.cat.cardio').style.display = cT ? '' : 'none';
     document.querySelector('.cat.strength').style.display = sT ? '' : 'none';
-
     renderChest(total > 0 && doneAll >= total);
   }
 
@@ -1762,8 +1808,12 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     const opened = !!TR.chestOpened[trWeekStart(klToday())];
     const state = opened ? 'claimed' : allDone ? 'unlocked' : 'locked';
     chest.dataset.state = state;
+    document.getElementById('chestImg').src = state === 'locked' ? CHEST_CLOSED : CHEST_OPEN;
     const msg = { locked: '完成全部训练目标后解锁', unlocked: '本周已达标 · 点击查看庆祝', claimed: '本周达标已庆祝' }[state];
     document.getElementById('chestState').textContent = msg;
+    const { done, total } = questTally;
+    document.getElementById('chestCount').textContent = `${Math.min(done, total)} / ${total}`;
+    document.getElementById('chestBar').style.width = (total ? Math.min(1, done / total) * 100 : 0) + '%';
   }
   // 宝箱只展示达标庆祝，不自动增加 GC 或 RT（奖励规则待 Owner 配置）
   function claimChest() {
@@ -2058,7 +2108,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     const g = trWeekGoal(ME, klToday());
     return `<img class="tr-fx-chest show${fresh && motion ? ' pop' : ''}" src="../public/assets/icons/training/weekly-chest-open.webp" alt="">` +
       `<div class="tr-fx-title">本周任务已达标</div>` +
-      `<div class="tr-fx-sub">力量 ${g.s}/${g.sT}，有氧 ${g.k}/${g.cT}。奖励规则由 Owner 配置，本次不自动发放 GC 或 RT。</div>` +
+      `<div class="tr-fx-sub">力量 ${g.s}/${g.sT}，有氧 ${g.k}/${g.cT}。</div>` +
       trBarsHTML(g);
   }
   function trCelebrate(rec, before) {
@@ -2073,7 +2123,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     if (newlyAll && !TR.chestOpened[wk]) {
       TR.chestOpened[wk] = true; trSave();
       html += `<img class="tr-fx-chest show${motion ? ' pop' : ''}" src="../public/assets/icons/training/weekly-chest-open.webp" alt="">` +
-        `<div class="tr-fx-title">本周任务已达标</div><div class="tr-fx-sub">奖励规则由 Owner 配置，本次不自动发放 GC 或 RT。</div>`;
+        `<div class="tr-fx-title">本周任务已达标</div>`;
     }
     trFxOpen(html);
   }
@@ -2131,9 +2181,13 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     document.getElementById('statStreak').textContent = DATA.streakWeeks + ' 周';
     pillS.textContent = `连续达标 ${DATA.streakWeeks} 周`;
     document.getElementById('statRank').textContent = `第 ${DATA.rank} 名`;
+    // 本月游戏币变动 = 本月获得 + 本月扣除（与钱包页「本月净变动」同一口径）
     const coin = document.getElementById('statCoin');
-    coin.textContent = (DATA.monthCoins > 0 ? '+' : '') + DATA.monthCoins;
-    coin.classList.toggle('neg', DATA.monthCoins < 0);
+    const mv = LG ? (() => { const v = MekaLedger.walletView(LG, ME, nowMs()); return v.monthIn + v.monthOut; })() : DATA.monthCoins;
+    coin.textContent = (mv > 0 ? '+' : '') + mv.toLocaleString('en-US');
+    coin.classList.toggle('neg', mv < 0);
+    coin.classList.toggle('pos', mv > 0);
+    document.getElementById('statCoinIco').src = mv < 0 ? '../public/assets/icons/currency/coin-change.webp' : '../public/assets/icons/currency/gold-coin.webp';
 
     const t = DATA.team;
     const tDone = Math.min(t.done, t.target);
@@ -2251,7 +2305,47 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   function closeWallet() { sheet.classList.remove('open'); sheetMask.classList.remove('open'); }
   document.getElementById('hudGold').addEventListener('click', () => openWallet('gold'));
   document.getElementById('hudTicket').addEventListener('click', () => openWallet('ticket'));
-  document.getElementById('hudVault').addEventListener('click', () => openWallet('vault'));
+  document.getElementById('hudVault').addEventListener('click', () => openVault());
+  // ===== Club Vault 展示页：从首页与 Profile 进入，同一页面 =====
+  const vsEl = document.getElementById('vaultStage');
+  const vsPanel = document.getElementById('vsPanel');
+  const wkRange = wk => {
+    const f = d => `${String(d.getUTCMonth() + 1).padStart(2, '0')}/${String(d.getUTCDate()).padStart(2, '0')}`;
+    const st = new Date(wk + 'T00:00:00Z');
+    return `${f(st)}–${f(new Date(st.getTime() + 6 * 864e5))}`;
+  };
+  // 缺席扣罚记录：只取已结算且有缺席的成员（即实际扣罚来源）
+  function vsAbsenceRows() {
+    if (!LG) return [];
+    const rows = [];
+    for (const wk of Object.keys(LG.settlements)) {
+      const items = LG.settlements[wk].items || {};
+      for (const name of Object.keys(items)) {
+        const it = items[name];
+        if (it.status !== 'settled' || !it.snapshot || !it.snapshot.absences) continue;
+        rows.push({ name, wk, absences: it.snapshot.absences, owed: it.owed || 0 });
+      }
+    }
+    return rows.sort((a, b) => (a.wk < b.wk ? 1 : a.wk > b.wk ? -1 : a.name.localeCompare(b.name)));
+  }
+  function renderVault() {
+    const bal = LG ? LG.vault.balance : 0;
+    document.getElementById('vsBal').innerHTML = `${bal.toLocaleString('en-US')}<small> GC</small>`;
+    const rows = vsAbsenceRows();
+    document.getElementById('vsList').innerHTML = rows.length
+      ? rows.map(r => `<li class="vs-row"><div><b>${trEsc(r.name)}</b><small>${wkRange(r.wk)} · 缺席 ${r.absences} 次</small></div><span class="vs-amt">${r.owed.toLocaleString('en-US')} GC</span></li>`).join('')
+      : '<li class="vs-empty">暂无缺席扣罚记录</li>';
+    document.getElementById('vsOwner').hidden = role !== 'owner';
+  }
+  function openVault() { renderVault(); vsPanel.hidden = true; vsEl.hidden = false; }
+  function closeVault() { vsEl.hidden = true; vsPanel.hidden = true; }
+  document.getElementById('vsMenu').addEventListener('click', () => {
+    if (!vsPanel.hidden) { vsPanel.hidden = true; return; }
+    renderVault(); vsPanel.hidden = false;
+  });
+  document.getElementById('vsClose').addEventListener('click', closeVault);
+  document.getElementById('vsWallet').addEventListener('click', () => { closeVault(); openWallet('vault'); });
+  document.getElementById('vsOwner').addEventListener('click', () => { closeVault(); openMgmt('currency'); });
   document.getElementById('walletClose').addEventListener('click', closeWallet);
   document.getElementById('walMember').addEventListener('change', e => { walMember = e.target.value; renderWallet(); });
   sheetMask.addEventListener('click', closeWallet);
@@ -3246,9 +3340,10 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   };
   const pfIco = (k, col) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="color:${col}">${PF_ICO[k]}</svg>`;
   // 头像：复用首页的玩家头像与正式 RPG 头像边框；素材缺失时仅显示头像底
-  const pfAvatarHTML = () =>
-    `<span class="pf-av"><span class="avatar-photo">${PROFILE.nick.charAt(0)}</span>` +
-    `<img class="avatar-frame-img" src="../public/assets/avatar-frames/default-frame.webp" alt="" onerror="this.parentNode.classList.add('no-frame');this.remove()"></span>`;
+  const avatarHTML = (initial, cls) =>
+    `<span class="av ${cls}"><span class="av-photo">${initial}</span>` +
+    `<img class="av-frame" src="${FRAME_SRC}" alt="" onerror="this.parentNode.classList.add('no-frame');this.remove()"></span>`;
+  const pfAvatarHTML = () => avatarHTML(PROFILE.nick.charAt(0), 'pf-av');
   const sceneSummary = () => {
     const th = settings.theme === 'auto' ? '自动' : (THEME_ZH[settings.theme] || '');
     const mo = { animated: '动态', static: '静态', off: '关闭' }[settings.motion] || '';
@@ -3274,7 +3369,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     const badge = document.getElementById('mgBadge');
     const pendN = PENDING.length + TR.apps.filter(a => a.status === 'pending').length;
     if (badge) badge.textContent = pendN ? pendN : '';
-    document.querySelector('.me-card .avatar-photo').textContent = PROFILE.nick.charAt(0);
+    document.querySelector('.me-card .av-photo').textContent = PROFILE.nick.charAt(0);
     document.getElementById('devRole').hidden = !/[?&]dev\b/.test(location.search);
   }
 
@@ -3390,7 +3485,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     if (b.dataset.trApp) { openTrApp('修改', b.dataset.id); return; }
     if (b.dataset.rf) { recFilter = b.dataset.rf; pfBody.innerHTML = recordsHTML(); }
     else if (b.dataset.apf) { apFilter = b.dataset.apf; pfBody.innerHTML = applyHTML(); }
-    else if (b.dataset.wal) { closePf(); openWallet(b.dataset.wal); }
+    else if (b.dataset.wal) { closePf(); if (b.dataset.wal === 'vault') openVault(); else openWallet(b.dataset.wal); }
     else if (b.dataset.act) pfAct(b.dataset.act);
   });
   pfBody.addEventListener('change', e => {
@@ -3473,12 +3568,12 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     RULES.strengthTarget = LG.clubRules.strengthTarget;
     RULES.cardioTarget = LG.clubRules.cardioTarget;
     lgSave();
-    renderHud(); renderPenHint(); renderBellDot();
+    renderHud(); renderPenHint(); renderBellDot(); renderQuest(); renderHome();
   }
   function lgRefresh() {
     if (!LG) return;
     lgSyncMembers(); lgSave();
-    renderHud(); renderPenHint(); renderBellDot();
+    renderHud(); renderPenHint(); renderBellDot(); renderQuest(); renderHome();
     if (sheet.classList.contains('open')) renderWallet();
     if (noticeSheet.classList.contains('open')) renderNotices();
     if (leaveSheet.classList.contains('open')) renderLeave();
