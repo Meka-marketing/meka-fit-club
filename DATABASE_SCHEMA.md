@@ -28,8 +28,6 @@
 | min_duration_min | int | 最低训练分钟，默认 30 |
 | checkin_start_time | time | 允许开始时间，默认 05:00 |
 | checkin_end_time | time | 默认 23:59 |
-| photo_required | boolean | 默认 true |
-| photo_retention_days | int | 默认 30 |
 | settle_weekday | int | 周日 = 7，默认 7 |
 | settle_time | time | 默认 23:59 |
 | created_by | uuid FK profiles | |
@@ -62,7 +60,6 @@
 | business_date | date | 按 KL 时区计算的训练日期 |
 | duration_min | int null | 结束时计算 |
 | note | text null | |
-| photo_path | text null | |
 | status | text | `active` / `valid` / `invalid` / `pending_review` |
 | invalid_reason | text null | 如：时长不足、不在允许时段 |
 | source | text | `live`（实时）/ `backfill`（补卡） |
@@ -199,8 +196,7 @@ V1 只保留"打卡王"等称号的数据结构，规则待讨论后再定。
 | 表 | 成员 | 管理员 |
 |---|---|---|
 | profiles | 读：全部（昵称、头像）；改：自己（昵称、头像） | 全部读写 |
-| sessions | 读写自己的；读团队的（不含照片） | 全部 |
-| photos（Storage） | 只能看自己的 | 全部，签名链接有效期 5 分钟 |
+| sessions | 读写自己的；读团队的 | 全部 |
 | requests | 读写自己的；`reason` 仅本人和管理员可见 | 全部 |
 | rule_versions | 读 | 新增 |
 | penalties | 读自己的；团队总额通过视图提供 | 全部读写 |
@@ -217,7 +213,6 @@ V1 只保留"打卡王"等称号的数据结构，规则待讨论后再定。
 - `end_session(id)` / `start_session(category, note)`
 - `submit_request(...)` / `review_request(id, decision, note)`
 - `settle_week(starts_on)`（定时任务）
-- `purge_expired_photos()`（每日定时任务，删除 30 天前的照片和 Storage 文件）
 
 ## 5. 迁移与版本
 
@@ -226,5 +221,4 @@ V1 只保留"打卡王"等称号的数据结构，规则待讨论后再定。
 - `rule_versions` 的初始数据在 seed 文件中插入。
 
 ## 6. 待确认后再细化
-- 照片删除的具体实现（Storage 删除 + 数据库标记）
 - 通知的生成时机（由数据库触发器还是应用层发送）

@@ -178,6 +178,27 @@
     transition: transform var(--dur-fast) var(--ease), filter var(--dur-fast) var(--ease);
   }
   .btn-primary:active { transform: scale(.98); filter: brightness(.94); }
+  /* 品牌启动画面 */
+  .splash {
+    position: fixed; inset: 0; z-index: 200; background: #000; overflow: hidden;
+    animation: splashIn 400ms ease both; transition: opacity 400ms ease;
+  }
+  .splash img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; object-position: 50% 50%; /* 等比裁切，不拉伸 */
+    user-select: none; -webkit-user-drag: none;
+  }
+  .splash.hide { opacity: 0; pointer-events: none; }
+  .splash-bar {
+    position: absolute; left: 24%; right: 24%; height: 3px; border-radius: 3px;
+    bottom: calc(env(safe-area-inset-bottom) + 64px);
+    background: rgba(196,255,50,.16); overflow: hidden;
+  }
+  .splash-bar span {
+    display: block; height: 100%; width: 0; background: #C4FF32;
+    box-shadow: 0 0 8px rgba(196,255,50,.85); transition: width 300ms linear;
+  }
+  @keyframes splashIn { from { opacity: 0; } to { opacity: 1; } }
   /* 新版本提示条 */
   .update-bar {
     position: fixed; z-index: 120; left: 50%; transform: translateX(-50%);
@@ -466,9 +487,9 @@
   .floating-nav {
     position: fixed; z-index: 50; left: 50%; transform: translateX(-50%);
     bottom: calc(16px + env(safe-area-inset-bottom));
-    width: min(calc(min(100vw, 430px) - 32px), 398px); height: 64px;
+    width: min(calc(min(100vw, 430px) - 32px), 398px); height: 56px;
     border-radius: var(--radius-nav);
-    display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
+    display: grid; grid-template-columns: repeat(4, 1fr); align-items: center;
     background: rgba(14, 16, 20, 0.5);
     -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%);
     border: 1px solid rgba(255,255,255,.10);
@@ -476,22 +497,12 @@
   }
   .nav-item {
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-    height: 100%; background: none; border: 0; font: inherit; font-size: 10.5px; color: var(--color-text-2);
+    height: 100%; background: none; border: 0; font: inherit; font-size: 11px; line-height: 1; color: #7D8595;
     transition: transform var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
   }
   .nav-item:active { transform: scale(.94); }
   .nav-item.on { color: var(--color-primary); }
   .nav-item svg.i { width: 22px; height: 22px; }
-  .nav-item.checkin { color: var(--color-primary-contrast); }
-  .fab {
-    width: 56px; height: 56px; border-radius: 50%; margin-top: -26px;
-    display: grid; place-items: center; background: var(--color-primary); color: var(--color-primary-contrast);
-    box-shadow: 0 6px 16px rgba(196,255,50,.22), 0 0 0 4px rgba(0,0,0,.55);
-    transition: transform var(--dur-fast) var(--ease);
-  }
-  .fab svg.i { width: 26px; height: 26px; stroke-width: 2.4; }
-  .nav-item.checkin:active .fab, .fab:active { transform: scale(.94); }
-  .nav-item.checkin.on .fab { box-shadow: 0 6px 16px rgba(196,255,50,.3), 0 0 0 4px rgba(0,0,0,.55); }
 
   /* ===================== Player HUD V3（方案 A：无边框悬浮货币栏） ===================== */
   .topbar { background: linear-gradient(180deg, rgba(0,0,0,.5) 0%, rgba(0,0,0,.18) 70%, rgba(0,0,0,0) 100%); padding-bottom: 4px; }
@@ -812,6 +823,43 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 </head>
 <body>
 
+<!-- ===================== 品牌启动画面（S1 竖屏素材，全屏等比显示；资源加载完成后淡出） ===================== -->
+<div class="splash" id="splash" aria-hidden="true">
+  <img src="../public/assets/brand/splash-s1.webp" alt="" id="splashImg">
+  <div class="splash-bar"><span id="splashFill"></span></div>
+</div>
+<script>
+(function () {
+  var splash = document.getElementById('splash');
+  var fill = document.getElementById('splashFill');
+  if (!splash) return;
+  // 只在应用启动时显示一次；切换页面不会重新播放（页面内切换不刷新整页）
+  var urls = [
+    '../public/assets/brand/splash-s1.webp',
+    '../public/assets/backgrounds/gym/gym-morning.webp',
+    '../public/assets/icons/currency/gold-coin.webp',
+    '../public/assets/icons/currency/reward-ticket.webp',
+    '../public/assets/icons/currency/club-vault.webp'
+  ];
+  var done = 0, finished = false;
+  function setProgress() { fill.style.width = Math.round(done / urls.length * 100) + '%'; }
+  function finish() {
+    if (finished) return;
+    finished = true;
+    fill.style.width = '100%';
+    splash.classList.add('hide');
+    splash.addEventListener('transitionend', function () { splash.remove(); }, { once: true });
+  }
+  urls.forEach(function (u) {
+    var im = new Image();
+    im.onload = im.onerror = function () { done++; setProgress(); if (done >= urls.length) finish(); };
+    im.src = u;
+  });
+  // 兜底：页面全部资源加载完成时也结束（不额外等待）
+  window.addEventListener('load', finish);
+})();
+</script>
+
 <div class="app" id="app">
 
   <!-- 新版本提示条（Service Worker 检测到新版本时显示，默认隐藏） -->
@@ -1077,7 +1125,6 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     </header>
     <div id="schBody" class="sch-body"></div>
   </div>
-  <div class="view" id="view-checkin"><div class="placeholder"><h2>Check-in</h2>打卡页面（下一轮设计）</div></div>
   <div class="view" id="view-ranking">
     <header class="rk-head"><img class="rk-header-art" src="../public/assets/icons/ranking/ranking-header.webp" alt="Ranking 训练排行榜"></header>
     <div class="rk-body">
@@ -1190,9 +1237,6 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   <button class="nav-item" data-view="schedule">
     <svg class="i" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
     <span>Schedule</span>
-  </button>
-  <button class="nav-item checkin" data-view="checkin" aria-label="Check-in">
-    <span class="fab"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></span>
   </button>
   <button class="nav-item" data-view="ranking">
     <svg class="i" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
@@ -1689,7 +1733,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     { id: 5, name: 'Sam',  role: 'member', active: false, sessions: 4,  coins: 600,  editing: false },
   ];
   const RULES = { strengthTarget: 4, cardioTarget: 1, minMinutes: 30, windowStart: '05:00', windowEnd: '23:59',
-                  photoRequired: true, reviewRequired: true, allowBackfill: true, allowLeave: true,
+                  reviewRequired: true, allowBackfill: true, allowLeave: true,
                   settleDay: '日', settleTime: '23:59', effectiveFrom: '2026-12-22' };
   const CURRENCY = { initialBalance: 400, strengthReward: 20, cardioReward: 10, weeklyBonus: 100,
                      strengthMiss: -100, cardioMiss: 0, chestEnabled: true };
@@ -1782,7 +1826,6 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       ${F.num('minMinutes', '最低有效训练时长', RULES.minMinutes, '分钟')}
       <div class="sec-h">打卡规则</div>
       <div class="grid2">${F.tm('windowStart', '有效打卡开始', RULES.windowStart)}${F.tm('windowEnd', '有效打卡结束', RULES.windowEnd)}</div>
-      ${F.sw('photoRequired', '是否需要上传照片', RULES.photoRequired)}
       ${F.sw('reviewRequired', '是否需要管理员审核', RULES.reviewRequired)}
       ${F.sw('allowBackfill', '是否允许补卡', RULES.allowBackfill)}
       ${F.sw('allowLeave', '是否允许请假及豁免', RULES.allowLeave)}
@@ -1866,13 +1909,11 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
         <div class="row-note">${p.date} · ${p.note}</div>
         <div class="acts">
           ${p.status === '待审核' ? `<button class="mini ok" data-act="approve" data-id="${i}">通过</button><button class="mini warn" data-act="reject" data-id="${i}">驳回</button>` : ''}
-          <button class="mini" data-act="photo">查看照片</button>
         </div></div></div>`).join('');
     const recs = RECORDS.map((r, i) => `<div class="frow"><div>${r.m} · ${r.d}<small>${r.t}</small></div>
         <select class="inp" data-rec="${i}" style="width:auto;min-height:34px;font-size:13px;">${['有效', '待审核', '时长不足', '已修正'].map(s => `<option ${r.s === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>`).join('');
     return `<div class="sec-h">待审核（补卡 / 请假 / 豁免）</div>${pend}
-      <div class="sec-h">打卡记录（异常可直接修正）</div>${recs}
-      <div class="row-note" style="margin-top:8px;">健身照片只有 Owner 可见，保留 30 天后自动删除。</div>`;
+      <div class="sec-h">打卡记录（异常可直接修正）</div>${recs}`;
   }
 
   function rankingHTML() {
@@ -2012,7 +2053,6 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       const p = PENDING[id]; p.status = act === 'approve' ? '已通过' : '已驳回';
       pushAudit('考勤审核', `${p.type}（${p.member} · ${p.date}）${p.status}`); renderMgmt(); showToast(p.status);
     }
-    if (act === 'photo') showToast('健身照片仅 Owner 可见（原型占位）');
     if (act === 'adjustCoin') {
       const member = document.getElementById('adjMember').value;
       const amount = Number(document.getElementById('adjAmount').value);
@@ -2304,7 +2344,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     const t = findTask(ds, key); if (!t) return;
     const mine = statusFor(ds, ME, t), st = SST[mine], ty = STYPE[t.type];
     const memberActs = `
-      ${ds === SCH_TODAY && mine === 'pending' ? `<button class="btn-primary" data-sa="checkin" data-ds="${ds}" data-key="${key}">打卡（模拟，需上传照片）</button>` : ''}
+      ${ds === SCH_TODAY && mine === 'pending' ? `<button class="btn-primary" data-sa="checkin" data-ds="${ds}" data-key="${key}">打卡</button>` : ''}
       ${mine === 'absent' ? `<button class="mini" data-sa="makeup" data-ds="${ds}" data-key="${key}">申请补签（需 Owner 审核）</button>` : ''}
       ${ds >= SCH_TODAY && mine === 'pending' ? `<button class="mini" data-sa="leave" data-ds="${ds}" data-key="${key}">申请请假（需提前申请）</button>` : ''}`;
     const ownerActs = role === 'owner' ? `
@@ -2330,7 +2370,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       const s = SST[statusFor(ds, name, t)];
       return `<div class="sch-kv"><span>${t.time} ${STYPE[t.type].t}</span><span style="color:${s.c}">${s.t}</span></div>`;
     }).join('') : '<div class="sch-rest"><b>休息日</b><span>当天没有训练安排</span></div>';
-    openSchSheet(`${name} · ${sMD(ds)}`, `<div class="sch-detail">${rows}<div class="row-note" style="margin-top:6px;">训练照片仅 Owner 可见，保留 30 天后自动删除。</div></div>`);
+    openSchSheet(`${name} · ${sMD(ds)}`, `<div class="sch-detail">${rows}</div>`);
   }
 
   // Owner：训练计划表单（新增 / 编辑；编辑重复训练时可选择只改此日）
@@ -2402,7 +2442,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   schSheetBody.addEventListener('click', e => {
     const b = e.target.closest('[data-sa]'); if (!b) return;
     const a = b.dataset.sa, ds = b.dataset.ds, key = b.dataset.key;
-    if (a === 'checkin') { SCH.log[`${ds}|${ME}|${key}`] = 'done'; closeSchSheet(); renderSchedule(); showToast('已打卡（模拟，未上传照片）'); }
+    if (a === 'checkin') { SCH.log[`${ds}|${ME}|${key}`] = 'done'; closeSchSheet(); renderSchedule(); showToast('已打卡（模拟）'); }
     else if (a === 'makeup') showToast('已提交补签申请，等待 Owner 审核（模拟）');
     else if (a === 'leave') showToast('已提交请假申请，等待 Owner 审核（模拟）');
     else if (a === 'edit') { const t = findTask(ds, key); openPlanForm({ ds, editing: { ds, key, repeat: t.repeat }, v: { ds, time: t.time, type: t.type, part: t.part, dur: t.dur, members: t.members, repeat: t.repeat } }); }
