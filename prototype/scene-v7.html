@@ -516,15 +516,13 @@
   .me-card .date { font-size: 13px; font-weight: 500; color: #EEF2F7; letter-spacing: .02em; text-shadow: 0 1px 4px rgba(0,0,0,.7); }
   .me-card .greet { font-size: 19px; font-weight: 700; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.75); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  /* 头像：图片层 + 边框层两个独立图层 */
-  .avatar-wrap { position: relative; width: 54px; height: 54px; flex-shrink: 0; }
-  .avatar-photo {
-    position: absolute; inset: 8px; border-radius: 50%; display: grid; place-items: center; overflow: hidden;
-    font-size: 17px; font-weight: 800; color: var(--color-primary);
-    background: radial-gradient(circle at 35% 28%, #3a4b20, #0e1109 72%);
-  }
-  .avatar-frame-ph { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
-  .avatar-frame-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+  /* 统一头像组件 .av（首页与 Profile 共用，尺寸由 --av 控制）。
+     内孔参数取自 default-frame.webp：内孔中心 (261, 228.5)/512，直径约 220/512；
+     头像放在内孔中心，框图层 inset:0 不缩放、不偏移。 */
+  .av { --av: 54px; position: relative; display: block; width: var(--av); height: var(--av); flex: none; }
+  .av-photo { position: absolute; left: 29.5%; top: 23.15%; width: 43%; height: 43%; border-radius: 50%; display: grid; place-items: center; overflow: hidden; font-size: calc(var(--av) * .3); font-weight: 800; color: var(--color-primary); background: radial-gradient(circle at 35% 28%, #3a4b20, #0e1109 72%); }
+  .av-frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 1; }
+  .av.no-frame .av-photo { box-shadow: 0 0 0 2px rgba(196,255,50,.5); }
 
   /* 无边框悬浮货币栏 */
   .hud { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; margin-top: 12px; min-height: 40px; }
@@ -559,8 +557,7 @@
     background: rgba(10,14,18,.30); border: 1px solid rgba(255,255,255,.12);
     box-shadow: none; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
   }
-  .avatar-wrap { width: 44px; height: 44px; }
-  .avatar-photo { inset: 6.5px; font-size: 14px; }
+  .me-card .av { --av: 44px; }
   .me-text { gap: 1px; }
   .me-card .date { font-size: 11.5px; font-weight: 500; color: #DCE3EC; text-shadow: 0 1px 3px rgba(0,0,0,.45); }
   .me-card .greet { font-size: 17.5px; font-weight: 700; text-shadow: 0 1px 4px rgba(0,0,0,.45); }
@@ -729,10 +726,7 @@
   .nav-item:focus-visible { outline: 2px solid rgba(196,255,50,.7); outline-offset: 3px; border-radius: 14px; }
   .pf-card { padding: 14px; border-radius: 24px; background: rgba(10,14,18,.52); border: 1px solid rgba(255,255,255,.10); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: flex; flex-direction: column; gap: 14px; }
   .pf-top { display: flex; align-items: center; gap: 12px; min-width: 0; }
-  .pf-av { position: relative; display: block; width: 68px; height: 68px; flex: none; }
-  .pf-av .avatar-photo { position: absolute; inset: 12%; border-radius: 50%; display: grid; place-items: center; font-size: 22px; font-weight: 800; color: var(--color-primary); background: radial-gradient(circle at 35% 28%, #3a4b20, #0e1109 72%); overflow: hidden; }
-  .pf-av.no-frame .avatar-photo { box-shadow: 0 0 0 2px rgba(196,255,50,.5); }
-  .pf-av .avatar-frame-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+  .pf-av { --av: 68px; }
   .pf-id { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
   .pf-name { font-size: 19px; font-weight: 700; color: #F5F7FA; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .pf-role { font-size: 11px; font-weight: 700; letter-spacing: .08em; color: var(--color-primary); }
@@ -767,7 +761,7 @@
   .pf-app-n { font-size: 12px; color: #C9D1DC; }
   .pf-app-r { font-size: 12px; color: #AEB6C2; }
   .pf-edit-av { display: flex; justify-content: center; margin: 4px 0 10px; }
-  .pf-edit-av .pf-av { width: 84px; height: 84px; }
+  .pf-edit-av .pf-av { --av: 84px; }
   .sc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .sc-card { display: block; position: relative; padding: 0; min-height: 0; height: auto; overflow: hidden; border-radius: 18px; border: 1px solid rgba(255,255,255,.10); background: rgba(10,14,18,.4); }
   .sc-card img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: center 40%; }
@@ -785,7 +779,7 @@
   .mg-badge:empty { display: none; }
   .mg-link { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 46px; padding: 0 14px; margin-top: 8px; border-radius: 14px; background: rgba(255,255,255,.04); border: 1px solid var(--card-border); font-size: 14px; color: #E6EBF2; }
   .mg-link span { color: #8F98A6; font-size: 18px; }
-  @media (max-width: 340px) { .pf-av { width: 60px; height: 60px; } .pf-stats b { font-size: 17px; } .pf-st span { font-size: 10px; } .seg-chips .chip { font-size: 11px; } }
+  @media (max-width: 340px) { .pf-av { --av: 60px; } .pf-stats b { font-size: 17px; } .pf-st span { font-size: 10px; } .seg-chips .chip { font-size: 11px; } }
   /* ===================== V0.4 货币数字：像素字体 + 渐变 + 位置与宽度预留 ===================== */
   @font-face {
     font-family: 'MekaPixel';
@@ -918,6 +912,26 @@
   .seg-row { display: flex; gap: 8px; flex-wrap: wrap; }
   .goal-bar { height: 10px; border-radius: 6px; background: rgba(255,255,255,.08); overflow: hidden; margin-top: 8px; }
   .goal-bar span { display: block; height: 100%; background: linear-gradient(90deg, #FF9EC7, #C4FF32); }
+  /* ===== Club Vault 全屏展示页（储钱罐 + 余额；详情与管理入口在下拉面板） ===== */
+  .vault-stage { position: fixed; top: 0; bottom: 0; left: 50%; transform: translateX(-50%); width: min(100vw, 430px); z-index: 60; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(180deg, rgba(4,7,10,.66), rgba(4,7,10,.88)); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+  .vs-top { position: absolute; top: calc(env(safe-area-inset-top) + 12px); right: 12px; display: flex; gap: 8px; z-index: 2; }
+  .vs-ico { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,.14); background: rgba(10,14,18,.55); color: #E6EBF2; display: grid; place-items: center; cursor: pointer; padding: 0; }
+  .vs-ico svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .vs-center { display: flex; flex-direction: column; align-items: center; }
+  .vs-pig { display: block; width: calc(min(100vw, 430px) * .7 * 512 / 332); height: auto; max-width: none; animation: vsFloat 3.6s ease-in-out infinite; }
+  @keyframes vsFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  body.still .vs-pig { animation: none; }
+  .vs-bal { margin-top: -4px; font-family: 'MekaPixel', var(--font-sans); font-weight: 700; font-size: clamp(40px, 12vw, 52px); line-height: 1; color: #FFC2DF; text-shadow: 0 0 14px rgba(255,146,199,.45), 0 2px 6px rgba(0,0,0,.7); font-variant-numeric: tabular-nums; }
+  .vs-bal small { font-size: .45em; color: #FFD0E6; margin-left: 4px; }
+  .vs-panel { position: absolute; left: 14px; right: 14px; bottom: calc(env(safe-area-inset-bottom) + 16px); max-height: 60%; overflow-y: auto; border-radius: 22px; padding: 16px; background: rgba(10,14,18,.92); border: 1px solid rgba(255,255,255,.12); z-index: 2; }
+  .vs-ph b { font-size: 16px; color: #F5F7FA; }
+  .vs-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .vs-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); }
+  .vs-row b { display: block; font-size: 14px; color: #F5F7FA; }
+  .vs-row small { display: block; font-size: 11.5px; color: #AEB6C2; margin-top: 2px; }
+  .vs-amt { font-weight: 700; color: #FF9EC7; white-space: nowrap; }
+  .vs-empty { font-size: 13px; color: #AEB6C2; text-align: center; padding: 14px 0; }
+  .vs-links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
 </style>
 <script>
 // Service Worker：注册、检测新版本并提示更新（新版本不会自动打断使用，由用户点击后刷新）
@@ -1016,19 +1030,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     <header class="topbar">
       <!-- 第一层：Player Profile（玻璃卡片，仅包含个人资料） -->
       <div class="me-card">
-        <div class="avatar-wrap" aria-hidden="true">
-          <span class="avatar-photo">阿</span>
-          <svg class="avatar-frame-ph" viewBox="0 0 54 54">
-            <defs><linearGradient id="frameMetal" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#9aa4b2"/><stop offset=".45" stop-color="#23272e"/><stop offset=".75" stop-color="#6b7480"/><stop offset="1" stop-color="#1b1e23"/></linearGradient></defs>
-            <circle cx="27" cy="27" r="25.5" fill="none" stroke="url(#frameMetal)" stroke-width="3.5"/>
-            <circle cx="27" cy="27" r="21.6" fill="none" stroke="#C4FF32" stroke-width="1.2" opacity=".9"/>
-            <circle cx="27" cy="27" r="19.8" fill="none" stroke="#2a2f37" stroke-width="1"/>
-            <path d="M8 16 A22 22 0 0 1 22 6" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.2" stroke-linecap="round"/>
-            <path d="M27 .5l2.2 2.2L27 4.9l-2.2-2.2z M53.5 27l-2.2 2.2-2.2-2.2 2.2-2.2z M27 53.5l-2.2-2.2 2.2-2.2 2.2 2.2z M.5 27l2.2-2.2 2.2 2.2-2.2 2.2z" fill="#C4FF32"/>
-          </svg>
-          <img class="avatar-frame-img" src="../public/assets/avatar-frames/default-frame.webp" alt="" onerror="this.remove()">
-        </div>
+        <div class="av" aria-hidden="true"><span class="av-photo">阿</span><img class="av-frame" src="../public/assets/avatar-frames/default-frame.webp" alt="" onerror="this.parentNode.classList.add('no-frame');this.remove()"></div>
         <div class="me-text">
           <div class="date" id="dateText"></div>
           <div class="greet" id="greet">你好，阿明</div>
@@ -1284,6 +1286,21 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 
 <!-- ===================== 游戏币钱包 Bottom Sheet（模拟数据，未接数据库） ===================== -->
 <div class="sheet-mask" id="sheetMask"></div>
+<section class="vault-stage" id="vaultStage" aria-label="Club Vault 储钱罐" hidden>
+  <div class="vs-top">
+    <button class="vs-ico" id="vsMenu" aria-label="缺席扣罚记录"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <button class="vs-ico" id="vsClose" aria-label="关闭"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="vs-center">
+    <img class="vs-pig" src="../public/assets/icons/currency/club-vault.webp" alt="">
+    <div class="vs-bal" id="vsBal">0</div>
+  </div>
+  <div class="vs-panel" id="vsPanel" hidden>
+    <div class="vs-ph"><b>缺席扣罚记录</b></div>
+    <ul class="vs-list" id="vsList"></ul>
+    <div class="vs-links"><button class="mini" id="vsWallet">完整储币流水</button><button class="mini" id="vsOwner" hidden>储币管理（Owner）</button></div>
+  </div>
+</section>
 <section class="sheet" id="wallet" role="dialog" aria-modal="true" aria-label="货币详情">
   <div class="grab"></div>
   <div class="sheet-head">
@@ -1502,6 +1519,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     theme: 'auto', weather: 'sunny',
     motion: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'static' : 'animated',
   };
+  const FRAME_SRC = '../public/assets/avatar-frames/default-frame.webp';
   let settings = { ...defaults, ...(JSON.parse(localStorage.getItem(KEY) || '{}')) };
   const save = () => localStorage.setItem(KEY, JSON.stringify(settings));
 
@@ -2251,7 +2269,47 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   function closeWallet() { sheet.classList.remove('open'); sheetMask.classList.remove('open'); }
   document.getElementById('hudGold').addEventListener('click', () => openWallet('gold'));
   document.getElementById('hudTicket').addEventListener('click', () => openWallet('ticket'));
-  document.getElementById('hudVault').addEventListener('click', () => openWallet('vault'));
+  document.getElementById('hudVault').addEventListener('click', () => openVault());
+  // ===== Club Vault 展示页：从首页与 Profile 进入，同一页面 =====
+  const vsEl = document.getElementById('vaultStage');
+  const vsPanel = document.getElementById('vsPanel');
+  const wkRange = wk => {
+    const f = d => `${String(d.getUTCMonth() + 1).padStart(2, '0')}/${String(d.getUTCDate()).padStart(2, '0')}`;
+    const st = new Date(wk + 'T00:00:00Z');
+    return `${f(st)}–${f(new Date(st.getTime() + 6 * 864e5))}`;
+  };
+  // 缺席扣罚记录：只取已结算且有缺席的成员（即实际扣罚来源）
+  function vsAbsenceRows() {
+    if (!LG) return [];
+    const rows = [];
+    for (const wk of Object.keys(LG.settlements)) {
+      const items = LG.settlements[wk].items || {};
+      for (const name of Object.keys(items)) {
+        const it = items[name];
+        if (it.status !== 'settled' || !it.snapshot || !it.snapshot.absences) continue;
+        rows.push({ name, wk, absences: it.snapshot.absences, owed: it.owed || 0 });
+      }
+    }
+    return rows.sort((a, b) => (a.wk < b.wk ? 1 : a.wk > b.wk ? -1 : a.name.localeCompare(b.name)));
+  }
+  function renderVault() {
+    const bal = LG ? LG.vault.balance : 0;
+    document.getElementById('vsBal').innerHTML = `${bal.toLocaleString('en-US')}<small> GC</small>`;
+    const rows = vsAbsenceRows();
+    document.getElementById('vsList').innerHTML = rows.length
+      ? rows.map(r => `<li class="vs-row"><div><b>${trEsc(r.name)}</b><small>${wkRange(r.wk)} · 缺席 ${r.absences} 次</small></div><span class="vs-amt">${r.owed.toLocaleString('en-US')} GC</span></li>`).join('')
+      : '<li class="vs-empty">暂无缺席扣罚记录</li>';
+    document.getElementById('vsOwner').hidden = role !== 'owner';
+  }
+  function openVault() { renderVault(); vsPanel.hidden = true; vsEl.hidden = false; }
+  function closeVault() { vsEl.hidden = true; vsPanel.hidden = true; }
+  document.getElementById('vsMenu').addEventListener('click', () => {
+    if (!vsPanel.hidden) { vsPanel.hidden = true; return; }
+    renderVault(); vsPanel.hidden = false;
+  });
+  document.getElementById('vsClose').addEventListener('click', closeVault);
+  document.getElementById('vsWallet').addEventListener('click', () => { closeVault(); openWallet('vault'); });
+  document.getElementById('vsOwner').addEventListener('click', () => { closeVault(); openMgmt('currency'); });
   document.getElementById('walletClose').addEventListener('click', closeWallet);
   document.getElementById('walMember').addEventListener('change', e => { walMember = e.target.value; renderWallet(); });
   sheetMask.addEventListener('click', closeWallet);
@@ -3246,9 +3304,10 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   };
   const pfIco = (k, col) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="color:${col}">${PF_ICO[k]}</svg>`;
   // 头像：复用首页的玩家头像与正式 RPG 头像边框；素材缺失时仅显示头像底
-  const pfAvatarHTML = () =>
-    `<span class="pf-av"><span class="avatar-photo">${PROFILE.nick.charAt(0)}</span>` +
-    `<img class="avatar-frame-img" src="../public/assets/avatar-frames/default-frame.webp" alt="" onerror="this.parentNode.classList.add('no-frame');this.remove()"></span>`;
+  const avatarHTML = (initial, cls) =>
+    `<span class="av ${cls}"><span class="av-photo">${initial}</span>` +
+    `<img class="av-frame" src="${FRAME_SRC}" alt="" onerror="this.parentNode.classList.add('no-frame');this.remove()"></span>`;
+  const pfAvatarHTML = () => avatarHTML(PROFILE.nick.charAt(0), 'pf-av');
   const sceneSummary = () => {
     const th = settings.theme === 'auto' ? '自动' : (THEME_ZH[settings.theme] || '');
     const mo = { animated: '动态', static: '静态', off: '关闭' }[settings.motion] || '';
@@ -3274,7 +3333,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     const badge = document.getElementById('mgBadge');
     const pendN = PENDING.length + TR.apps.filter(a => a.status === 'pending').length;
     if (badge) badge.textContent = pendN ? pendN : '';
-    document.querySelector('.me-card .avatar-photo').textContent = PROFILE.nick.charAt(0);
+    document.querySelector('.me-card .av-photo').textContent = PROFILE.nick.charAt(0);
     document.getElementById('devRole').hidden = !/[?&]dev\b/.test(location.search);
   }
 
@@ -3390,7 +3449,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     if (b.dataset.trApp) { openTrApp('修改', b.dataset.id); return; }
     if (b.dataset.rf) { recFilter = b.dataset.rf; pfBody.innerHTML = recordsHTML(); }
     else if (b.dataset.apf) { apFilter = b.dataset.apf; pfBody.innerHTML = applyHTML(); }
-    else if (b.dataset.wal) { closePf(); openWallet(b.dataset.wal); }
+    else if (b.dataset.wal) { closePf(); if (b.dataset.wal === 'vault') openVault(); else openWallet(b.dataset.wal); }
     else if (b.dataset.act) pfAct(b.dataset.act);
   });
   pfBody.addEventListener('change', e => {
