@@ -893,6 +893,16 @@
   /* Owner 纠正 / 申请表单 */
   .tr-own { display: grid; gap: 8px; padding: 12px; border-radius: 18px; background: rgba(10,14,18,.6); border: 1px solid rgba(255,255,255,.08); margin: 8px 0 12px; }
   .tr-own .inp { width: 100%; }
+  /* ===== 首页货币 HUD 局部排版（仅布局，覆盖在最后）=====
+     三列等宽 Grid；每组为独立 Flex（图标 + 数字，align-items: center，gap: 6px）；
+     数字预留 5 位宽（9,999 不挤压），数值变化时图标位置不跳动；RT 数字改为左对齐，缩短图标与数字距离 */
+  .hud { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hud-item { display: flex; align-items: center; justify-content: flex-start; gap: 6px; min-width: 0; }
+  .hud-gold { justify-self: start; }
+  .hud-ticket { justify-self: center; }
+  .hud-vault { justify-self: end; gap: 6px; }
+  .hud-num { display: block; flex: none; min-width: 5ch; text-align: left; white-space: nowrap; }
+  .hud-ticket .hud-num { text-align: left; }
 </style>
 <script>
 // Service Worker：注册、检测新版本并提示更新（新版本不会自动打断使用，由用户点击后刷新）
