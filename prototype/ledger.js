@@ -286,6 +286,8 @@
     return out;
   }
 
+  // 可结算：有训练或请假记录、取整已确认、已设置扣罚金额
+  const isSettleable = ev => ev.participating && !ev.unconfirmed && ev.owed != null && (ev.actS + ev.actC + ev.exS + ev.exC) > 0;
   function batchView(S, wk, records) {
     const b = S.settlements[wk];
     const rows = Object.keys(S.members).map(name => {
@@ -298,13 +300,16 @@
     }).filter(r => r.ev.participating);
     const settledN = rows.filter(r => r.settled).length;
     const status = rows.length === 0 || settledN === rows.length ? 'settled' : settledN > 0 ? 'partial' : 'pending';
-    const sum = f => rows.reduce((a, r) => a + (f(r) || 0), 0);
+    // 汇总只统计「可以结算」的成员；无训练记录、未确认取整或未设置扣罚的成员单独列出
+    const ok = rows.filter(r => isSettleable(r.ev));
+    const sum = f => ok.reduce((a, r) => a + (f(r) || 0), 0);
     return {
       week: wk, status, rows,
       totals: {
         participants: rows.length,
-        metCount: rows.filter(r => r.ev.metAttendance && !r.ev.unconfirmed).length,
-        needPenaltyCount: rows.filter(r => r.ev.absences > 0).length,
+        blockedCount: rows.length - ok.length,
+        metCount: ok.filter(r => r.ev.metAttendance).length,
+        needPenaltyCount: ok.filter(r => r.ev.absences > 0).length,
         owed: sum(r => r.ev.owed), deductable: sum(r => r.deductable), pendingAfter: sum(r => r.pendingAfter),
         vaultExpected: sum(r => r.deductable),
       },
@@ -320,6 +325,7 @@
     if (!ev.participating) err(`${name} 本周不参加考勤`);
     if (ev.unconfirmed) err('新成员中途加入的取整规则尚未确认，暂不能结算');
     if (ev.owed == null) err('尚未设置扣罚金额，不能执行扣款');
+    if (!isSettleable(ev)) err('本周没有训练或请假记录，请先核对记录后再结算');
     if (opts && opts.openSession && opts.openSession.member === name && opts.openSession.week === wk) err('该成员的跨午夜训练仍在进行，请先完成或处理后再结算');
     const ref = `${wk}|${name}`;
     const r = ev.owed > 0 ? chargePenalty(S, c, name, ev.owed, ref, '每周考勤扣罚') : { deducted: 0, pending: 0 };

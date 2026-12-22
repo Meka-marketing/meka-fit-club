@@ -24,6 +24,9 @@ function setBal(S, c, name, target) {
   else if (target < cur) L.adjustDeduct(S, c, name, cur - target, '测试扣除');
 }
 const rec = (member, date, type) => ({ member, date, type, status: 'valid' });
+// 有记录才能结算：每位成员给一条有氧记录（力量仍缺席，扣罚不变）
+const ANY = name => [rec(name, '2026-12-22', 'cardio')];
+const ALL = ['阿明', '小李', '小王'].reduce((a, n) => a.concat(ANY(n)), []);
 
 // 标准测试环境：周一 2026-12-21 至周日 12-27；两名正式成员
 function setup(now = T('2026-12-23 10:00')) {
@@ -114,6 +117,14 @@ test('同一周外的记录不计入', () => {
   const recs = [rec('阿明', '2026-12-20', 'strength'), rec('阿明', '2026-12-28', 'strength')];
   assert.strictEqual(L.evaluate(S, '阿明', WK, recs).actS, 0);
 });
+test('本周没有任何训练或请假记录的成员不能结算（避免误扣）', () => {
+  const { S, c, now } = setup();
+  L.ensureBatches(S, { now: T('2026-12-29 10:00') });
+  throwsMsg(() => L.settleMember(S, c(), WK, '小王', []), /没有训练或请假记录/);
+  const r = L.batchView(S, WK, []);
+  assert.strictEqual(r.totals.owed, 0);                 // 无记录成员不计入应扣总额
+  assert.strictEqual(r.totals.blockedCount, 3);
+});
 test('未设置扣罚金额时预计扣罚为 null，结算被阻止', () => {
   const { S, c, now } = setup();
   S.clubRules.penaltyPerMiss = null;
@@ -163,7 +174,7 @@ test('余额不足：个人余额不为负，剩余登记待补扣款，Vault �
   const { S, c, now } = setup();
   L.ensureBatches(S, { now: T('2026-12-29 10:00') });
   setBal(S, c(), '阿明', 150);
-  const item = L.settleMember(S, c(), WK, '阿明', []);            // 缺 4 次 → 400
+  const item = L.settleMember(S, c(), WK, '阿明', ANY('阿明'));            // 缺 4 次 → 400
   assert.strictEqual(S.wallets['阿明'].balance, 0);
   assert.strictEqual(item.deducted, 150); assert.strictEqual(item.pending, 250);
   assert.strictEqual(S.vault.balance, 150);
@@ -179,7 +190,7 @@ test('Owner 增加金币：先显示预览，确认后优先补扣，剩余进�
   const { S, c, now } = setup();
   L.ensureBatches(S, { now: T('2026-12-29 10:00') });
   setBal(S, c(), '阿明', 0);
-  L.settleMember(S, c(), WK, '阿明', []);                          // 待补扣 400
+  L.settleMember(S, c(), WK, '阿明', ANY('阿明'));                          // 待补扣 400
   const pv = L.topUpPreview(S, '阿明', 150);
   assert.deepStrictEqual([pv.repay, pv.balanceAfter, pv.vaultAdd], [150, 0, 150]);
   L.topUp(S, c(), '阿明', 500, '小李私下结算');                    // 补扣 400，剩余 100 入余额
@@ -216,7 +227,7 @@ console.log('\n退款与纠正');
 test('错误考勤扣款通过关联退款流水纠正，不删除旧流水', () => {
   const { S, c, now } = setup();
   L.ensureBatches(S, { now: T('2026-12-29 10:00') });
-  L.settleMember(S, c(), WK, '阿明', []);                          // 扣 400（余额 400 全部扣）
+  L.settleMember(S, c(), WK, '阿明', ANY('阿明'));                          // 扣 400（余额 400 全部扣）
   const pen = S.txs.find(t => t.type === 'penalty');
   const count = S.txs.length;
   L.refundPenaltyTx(S, c(), pen.id, '考勤记录漏登');
@@ -230,7 +241,7 @@ test('Vault 余额不足时退款：只退已有储币，剩余登记待退款�
   const { S, c, now } = setup();
   L.ensureBatches(S, { now: T('2026-12-29 10:00') });
   setBal(S, c(), '阿明', 400);
-  L.settleMember(S, c(), WK, '阿明', []);                          // 扣 400 进 Vault
+  L.settleMember(S, c(), WK, '阿明', ANY('阿明'));                          // 扣 400 进 Vault
   L.vaultSpend(S, c(), 300, '团队聚餐', '预订');                    // Vault 剩 100
   const pen = S.txs.find(t => t.type === 'penalty');
   const r = L.refundPenaltyTx(S, c(), pen.id, '错误扣罚');
@@ -240,7 +251,7 @@ test('Vault 余额不足时退款：只退已有储币，剩余登记待退款�
   assert.ok(L.checkConservation(S).ok);
   // Vault 之后有新收入，先补发待退款
   setBal(S, c(), '小王', 300);
-  L.settleMember(S, c(), WK, '小王', []);                          // 小王缺 4 次 → 实扣 300，Vault 收到真实扣罚
+  L.settleMember(S, c(), WK, '小王', ANY('小王'));                          // 小王缺 4 次 → 实扣 300，Vault 收到真实扣罚
   assert.strictEqual(S.pendingRefunds[0].remaining, 0);
   assert.strictEqual(S.wallets['阿明'].balance, 400);
   assert.ok(L.checkConservation(S).ok);
@@ -249,7 +260,7 @@ test('退款不会重复计入（已退 + 未退 不超过原扣款）', () => {
   const { S, c, now } = setup();
   L.ensureBatches(S, { now: T('2026-12-29 10:00') });
   setBal(S, c(), '阿明', 400);
-  L.settleMember(S, c(), WK, '阿明', []);
+  L.settleMember(S, c(), WK, '阿明', ANY('阿明'));
   const pen = S.txs.find(t => t.type === 'penalty');
   L.refundPenaltyTx(S, c(), pen.id, 'x');
   assert.strictEqual(L.refundedSoFar(S, pen.id), 400);
@@ -266,7 +277,7 @@ test('正常支出：余额足够时扣减并记录', () => {
   const { S, c, now } = setup();
   L.ensureBatches(S, { now: T('2026-12-29 10:00') });
   setBal(S, c(), '阿明', 400);
-  L.settleMember(S, c(), WK, '阿明', []);
+  L.settleMember(S, c(), WK, '阿明', ANY('阿明'));
   const r = L.vaultSpend(S, c(), 120, '团队聚餐', '预订餐厅');
   assert.strictEqual(r.balanceAfter, 280);
   assert.ok(S.notices.some(n => n.to === 'ALL' && n.cat === 'currency'), '支出后应通知所有成员');
@@ -345,8 +356,8 @@ test('一键结算全部成员，并跳过已单独结算的成员', () => {
   const { S, c, now } = setup();
   L.ensureBatches(S, { now: T('2026-12-29 10:00') });
   setBal(S, c(), '阿明', 400);
-  L.settleMember(S, c(), WK, '阿明', []);
-  const r = L.settleAll(S, c(), WK, []);
+  L.settleMember(S, c(), WK, '阿明', ANY('阿明'));
+  const r = L.settleAll(S, c(), WK, ALL);
   assert.deepStrictEqual(r.skipped, ['阿明']);
   assert.deepStrictEqual(r.done.sort(), ['小李', '小王']);
   assert.strictEqual(L.batchView(S, WK, []).status, 'settled');
@@ -354,16 +365,16 @@ test('一键结算全部成员，并跳过已单独结算的成员', () => {
 test('同一成员同一周不能重复结算', () => {
   const { S, c, now } = setup();
   L.ensureBatches(S, { now: T('2026-12-29 10:00') });
-  L.settleMember(S, c(), WK, '小李', []);
-  throwsMsg(() => L.settleMember(S, c(), WK, '小李', []), /不能重复结算/);
+  L.settleMember(S, c(), WK, '小李', ANY('小李'));
+  throwsMsg(() => L.settleMember(S, c(), WK, '小李', ANY('小李')), /不能重复结算/);
 });
 test('部分结算状态正确，剩余成员仍可继续处理', () => {
   const { S, c, now } = setup();
   L.ensureBatches(S, { now: T('2026-12-29 10:00') });
-  L.settleMember(S, c(), WK, '小李', []);
+  L.settleMember(S, c(), WK, '小李', ANY('小李'));
   assert.strictEqual(L.batchView(S, WK, []).status, 'partial');
-  L.settleMember(S, c(), WK, '阿明', []);
-  L.settleMember(S, c(), WK, '小王', []);
+  L.settleMember(S, c(), WK, '阿明', ANY('阿明'));
+  L.settleMember(S, c(), WK, '小王', ANY('小王'));
   assert.strictEqual(L.batchView(S, WK, []).status, 'settled');
 });
 test('余额不足的成员不影响其他成员结算', () => {
@@ -371,7 +382,7 @@ test('余额不足的成员不影响其他成员结算', () => {
   L.ensureBatches(S, { now: T('2026-12-29 10:00') });
   setBal(S, c(), '小李', 0);
   setBal(S, c(), '阿明', 1000);
-  const r = L.settleAll(S, c(), WK, []);
+  const r = L.settleAll(S, c(), WK, ALL);
   assert.deepStrictEqual(r.failed, []);
   assert.strictEqual(S.settlements[WK].items['小李'].pending, 400);
   assert.strictEqual(S.settlements[WK].items['阿明'].deducted, 400);
@@ -380,7 +391,7 @@ test('结算后发现错误：生成差额补扣流水，保留原结算金额',
   const { S, c, now } = setup();
   L.ensureBatches(S, { now: T('2026-12-29 10:00') });
   setBal(S, c(), '阿明', 1000);
-  L.settleMember(S, c(), WK, '阿明', []);                           // 原应扣 400
+  L.settleMember(S, c(), WK, '阿明', ANY('阿明'));                           // 原应扣 400
   const recs = ['21', '22', '23'].map(d => rec('阿明', `2026-12-${d}`, 'strength'));
   // 训练记录被纠正为完成 3 次 → 新应扣 100
   L.correctSettlement(S, c(), WK, '阿明', recs, '记录漏登');
@@ -396,7 +407,7 @@ test('结算纠正为退款时，先取消待补扣款，再退回', () => {
   const { S, c, now } = setup();
   L.ensureBatches(S, { now: T('2026-12-29 10:00') });
   setBal(S, c(), '阿明', 100);
-  L.settleMember(S, c(), WK, '阿明', []);                           // 扣 100，待补 300
+  L.settleMember(S, c(), WK, '阿明', ANY('阿明'));                           // 扣 100，待补 300
   assert.strictEqual(L.pendingOf(S, '阿明'), 300);
   const recs = ['21', '22', '23'].map(d => rec('阿明', `2026-12-${d}`, 'strength'));
   L.correctSettlement(S, c(), WK, '阿明', recs, '误扣');            // 差额 -300
@@ -406,7 +417,7 @@ test('结算纠正为退款时，先取消待补扣款，再退回', () => {
 test('结算报告发送给全部参与成员', () => {
   const { S, c, now } = setup();
   L.ensureBatches(S, { now: T('2026-12-29 10:00') });
-  L.settleAll(S, c(), WK, []);
+  L.settleAll(S, c(), WK, ALL);
   ['阿明', '小李', '小王'].forEach(n => assert.ok(S.notices.some(x => x.to === n && /结算报告/.test(x.title)), n));
 });
 test('未结算提醒每天只生成一次', () => {
@@ -421,7 +432,7 @@ test('未结算提醒每天只生成一次', () => {
 test('跨午夜仍在进行的上周训练会话会阻止该成员结算', () => {
   const { S, c, now } = setup();
   L.ensureBatches(S, { now: T('2026-12-29 10:00') });
-  throwsMsg(() => L.settleMember(S, c(), WK, '阿明', [], { openSession: { member: '阿明', week: WK } }), /仍在进行/);
+  throwsMsg(() => L.settleMember(S, c(), WK, '阿明', ANY('阿明'), { openSession: { member: '阿明', week: WK } }), /仍在进行/);
 });
 
 console.log('\n通知与数据');
@@ -443,7 +454,7 @@ test('相同 key 的通知不重复生成', () => {
 test('通知 90 天后清理，不影响货币流水与结算报告', () => {
   const { S, c, now } = setup();
   L.ensureBatches(S, { now: T('2026-12-29 10:00') });
-  L.settleAll(S, c(), WK, []);
+  L.settleAll(S, c(), WK, ALL);
   const txCount = S.txs.length;
   L.addNotice(S, { now: now - 100 * L.DAY, by: 'system' }, { cat: 'system', title: 'old', to: 'ALL' });
   L.purgeNotices(S, now);
@@ -455,7 +466,7 @@ test('已结算后修改规则不改变历史结算金额', () => {
   const { S, c, now } = setup();
   L.ensureBatches(S, { now: T('2026-12-29 10:00') });
   setBal(S, c(), '阿明', 1000);
-  L.settleMember(S, c(), WK, '阿明', []);
+  L.settleMember(S, c(), WK, '阿明', ANY('阿明'));
   L.setRule(S, c(), 'club', 'penaltyPerMiss', 50);
   assert.strictEqual(S.settlements[WK].items['阿明'].owed, 400);
 });
@@ -463,7 +474,7 @@ test('守恒检查：多次扣罚、补扣、退款、支出后总额一致', ()
   const { S, c, now } = setup();
   L.ensureBatches(S, { now: T('2026-12-29 10:00') });
   setBal(S, c(), '阿明', 150);
-  L.settleAll(S, c(), WK, []);                                      // 扣罚 + 待补
+  L.settleAll(S, c(), WK, ALL);                                      // 扣罚 + 待补
   L.topUp(S, c(), '阿明', 300, '私下结算');
   L.vaultSpend(S, c(), 100, '聚餐', 'x');
   L.adjustDeduct(S, c(), '阿明', 10, '纠正');

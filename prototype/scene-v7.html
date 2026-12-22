@@ -906,6 +906,18 @@
   /* 今日训练已完成：低亮度绿色按钮，左侧为完成勾号，仍可点击查看记录 */
   #btnStart.is-done { background: linear-gradient(180deg, #4E6B1E 0%, #3B5216 100%); color: #DDEFB0; box-shadow: none; }
   #btnStart.is-done svg { color: #DDEFB0; }
+  /* ===== V0.3 账务 ===== */
+  [hidden] { display: none !important; }
+  .pen-hint { display: flex; align-items: center; gap: 12px; margin: 10px 0 2px; padding: 12px 14px; border-radius: 16px; background: rgba(12, 16, 22, 0.55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .pen-hint .pen-main { flex: none; min-width: 84px; }
+  .pen-hint .pen-k { font-size: 11px; letter-spacing: .08em; color: #9AA3AD; }
+  .pen-hint #penAmt { font-size: 22px; font-weight: 700; color: #FFC93C; }
+  .pen-hint .pen-meta { flex: 1; min-width: 0; font-size: 12px; color: #9AA3AD; line-height: 1.5; }
+  .nt-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #C4FF32; margin-right: 6px; vertical-align: middle; }
+  .nt-body { white-space: normal; margin-top: 6px; color: #C9D1D9; font-size: 13px; line-height: 1.5; }
+  .seg-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .goal-bar { height: 10px; border-radius: 6px; background: rgba(255,255,255,.08); overflow: hidden; margin-top: 8px; }
+  .goal-bar span { display: block; height: 100%; background: linear-gradient(90deg, #FF9EC7, #C4FF32); }
 </style>
 <script>
 // Service Worker：注册、检测新版本并提示更新（新版本不会自动打断使用，由用户点击后刷新）
@@ -1021,7 +1033,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
           <div class="date" id="dateText"></div>
           <div class="greet" id="greet">你好，阿明</div>
         </div>
-        <button class="icon-btn" aria-label="通知">
+        <button class="icon-btn" id="btnBell" aria-label="通知">
           <svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
           <span class="dot"></span>
         </button>
@@ -1108,6 +1120,13 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
             <div class="mini-bar"><span id="catCBar"></span></div>
           </div>
         </div>
+      </section>
+
+      <!-- 预计扣罚提示（考勤达标后自动隐藏） -->
+      <section class="pen-hint" id="penHint" hidden>
+        <div class="pen-main"><div class="pen-k">预计扣罚</div><div><b id="penAmt">0</b> <span class="muted" style="font-size:12px;">GC</span></div></div>
+        <div class="pen-meta" id="penMeta"></div>
+        <button class="mini ok" id="penLeave" type="button">请假</button>
       </section>
 
       <!-- Weekly Reward Chest（Owner 关闭宝箱时整块隐藏） -->
@@ -1240,6 +1259,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
         <button data-mode="week" role="tab"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 10h18M8 2v4M16 2v4M7 14h2M11 14h2M15 14h2"/></svg>周视图</button>
         <button data-mode="month" role="tab"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 10h18M8 2v4M16 2v4M7 14h10M7 18h10"/></svg>月视图</button>
       </div>
+      <button class="mini ok" id="schLeave" type="button" style="margin-left:8px;">请假</button>
     </header>
     <div id="schBody" class="sch-body"></div>
   </div>
@@ -1279,8 +1299,24 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     <div class="cell"><div class="k">本月扣除</div><div class="v minus" id="monthOut">-500</div></div>
   </div>
   <div class="net-note">本月净变动 <b id="monthNet">-200</b>（获得 + 扣除，仅用于本月统计，不等于余额）</div>
+  <div class="field" id="walMemberWrap"><label>查看成员（只读）</label><select class="inp" id="walMember"></select></div>
+  <div class="row-note" id="walNote"></div>
+  <div id="walExtra"></div>
   <div class="tx-title">交易记录</div>
   <ul class="tx-list" id="txList"></ul>
+</section>
+
+<section class="sheet" id="noticeSheet" role="dialog" aria-modal="true" aria-label="通知中心">
+  <div class="grab"></div>
+  <div class="sheet-head"><div class="card-title">通知</div><button class="close-btn" id="noticeClose">关闭</button></div>
+  <div class="seg-row" id="ntSeg" style="margin-bottom:8px;"><button class="mini on" data-cat="all">全部</button><button class="mini" data-cat="training">训练</button><button class="mini" data-cat="currency">货币</button><button class="mini" data-cat="club">俱乐部</button><button class="mini" data-cat="system">系统</button></div>
+  <div style="margin-bottom:6px;"><button class="mini" id="ntReadAll">全部标记已读</button></div>
+  <ul class="tx-list" id="ntList"></ul>
+</section>
+<section class="sheet" id="leaveSheet" role="dialog" aria-modal="true" aria-label="请假">
+  <div class="grab"></div>
+  <div class="sheet-head"><div class="card-title">请假 · 训练豁免</div><button class="close-btn" id="leaveClose">关闭</button></div>
+  <div id="leaveBody"></div>
 </section>
 
 <!-- ===================== Club Management 管理面板（Bottom Sheet，模拟数据） ===================== -->
@@ -1408,6 +1444,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   </button>
 </nav>
 
+<script src="ledger.js?v=dev2"></script>
 <script>
 (() => {
   // =====================================================================
@@ -2042,7 +2079,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   }
 
   // ---- 统一刷新 ----
-  function trRefresh() { renderHome(); renderSchedule(); renderRanking(); renderProfile(); }
+  function trRefresh() { renderHome(); renderSchedule(); renderRanking(); renderProfile(); lgRefresh(); }
 
   // ---- 个人中心：补签 / 修改申请（Owner 审核） ----
   function openTrApp(kind, recId) {
@@ -2133,33 +2170,27 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   });
 
   // =====================================================================
-  // 游戏币钱包（模拟数据；余额与本月统计分开计算，未来独立为 coin ledger）
-  // amount：正数=获得，负数=扣除。余额 = 历史累计，这里用 2800 作为模拟当前余额
-  // =====================================================================
-  // 三种货币（模拟数据）。金币 GC；分数币 RT（未开发获取/兑换）；团队储币为公共 GC 账户
-  const CURRENCIES = {
-    gold: { name: '金币 Gold Coin（GC）', color: '#FFC93C', balance: 400, tx: [
-      { date: '12/21', why: '力量训练缺席 · 第 4 次未完成', amount: -100 },
-      { date: '12/17', why: '管理员调整 · 伤病豁免返还', amount: 200 },
-      { date: '12/16', why: '力量训练缺席 · 第 3 次未完成', amount: -100 },
-      { date: '12/13', why: '力量训练缺席 · 第 2 次未完成', amount: -100 },
-      { date: '12/10', why: '管理员调整 · 请假返还', amount: 100 },
-      { date: '12/09', why: '力量训练缺席 · 第 1 次未完成', amount: -100 },
-      { date: '12/03', why: '力量训练缺席 · 上周未完成', amount: -100 },
-    ] },
-    ticket: { name: '分数币 Reward Ticket（RT）', color: '#B98CFF', balance: 0, tx: [] },
-    vault: { name: '团队储币 Club Vault（GC）', color: '#FF9EC7', balance: 120, tx: [
-      { date: '12/21', why: '成员缺席扣除转入 · 小王', amount: 100 },
-      { date: '12/17', why: '成员未达标扣除转入 · Sam', amount: 20 },
-    ] },
-  };
+  // ===================== V0.3 账务接入：钱包 / Vault 数字与流水来自 ledger.js（localStorage: meka.ledger.v3） =====================
+  let LG = null;                                   // 账务状态；lgBoot() 在脚本末尾初始化
+  const LG_KEY = 'meka.ledger.v3';
   const CUR_ICO = {
     gold: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/></svg>',
     ticket: '<svg class="i" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 17v2M13 11v2"/></svg>',
     vault: '<svg class="i" viewBox="0 0 24 24"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2h0V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/><path d="M16 10h.01"/></svg>',
   };
   const LABEL_HUD = { gold: '金币 Gold Coin（GC）', ticket: '分数币 Reward Ticket（RT）', vault: '团队储币 Club Vault（GC）' };
+  const TX_LABEL = {
+    initial_grant: '初始金币', topup: 'Owner 增加金币', adjust_deduct: 'Owner 普通扣除', penalty: '考勤扣罚', penalty_in: '考勤扣罚入账',
+    pending_create: '登记待补扣款', pending_repay: '补扣待补扣款', pending_in: '待补扣款入账', pending_cancel: '取消待补扣款',
+    refund_in: '错误扣罚退款', refund_out: 'Vault 退款', refund_pending_create: '登记待退款', spend: 'Vault 支出',
+  };
+  const CURRENCIES = {
+    gold: { name: '金币 Gold Coin（GC）', color: '#FFC93C', get balance() { return LG ? MekaLedger.walletView(LG, ME, nowMs()).balance : 0; } },
+    ticket: { name: '分数币 Reward Ticket（RT）', color: '#B98CFF', balance: 0, tx: [] },
+    vault: { name: '团队储币 Club Vault（GC）', color: '#FF9EC7', get balance() { return LG ? LG.vault.balance : 0; } },
+  };
   function fmt(n) { return (n > 0 ? '+' : n < 0 ? '-' : '') + Math.abs(n).toLocaleString('en-US'); }
+  const fmtAt = ms => new Intl.DateTimeFormat('zh-Hans', { timeZone: 'Asia/Kuala_Lumpur', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(ms));
   function renderHud() {
     const set = (k, id, btn) => {
       const v = CURRENCIES[k].balance;
@@ -2170,23 +2201,49 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     set('ticket', 'hudTicketNum', 'hudTicket');
     set('vault', 'hudVaultNum', 'hudVault');
   }
-  let curKey = 'gold';
+  let curKey = 'gold', walMember = null;
+  function txHTML(t) {
+    const label = TX_LABEL[t.type] || t.type;
+    const amt = t.amount === 0 ? '<span class="amt">—</span>' : `<span class="amt ${t.amount > 0 ? 'plus' : 'minus'}">${fmt(t.amount)}</span>`;
+    const bal = t.cur === 'vault' ? `Vault ${t.before} → ${t.after}` : `余额 ${t.before} → ${t.after}`;
+    return `<li class="tx"><div><div class="why">${trEsc(label)}${t.reason ? ' · ' + trEsc(t.reason) : ''}</div>` +
+      `<div class="date">${fmtAt(t.at)}${t.member ? ' · ' + trEsc(t.member) : ''} · ${bal} · 操作人 ${trEsc(t.by)} · ${trEsc(t.id)}</div></div>${amt}</li>`;
+  }
   function renderWallet(key) {
     if (key) curKey = key;
-    const c = CURRENCIES[curKey], tx = c.tx;
-    const inSum = tx.filter(t => t.amount > 0).reduce((x, t) => x + t.amount, 0);
-    const outSum = tx.filter(t => t.amount < 0).reduce((x, t) => x + t.amount, 0);
+    if (!walMember) walMember = ME;
+    const c = CURRENCIES[curKey], now = nowMs();
     document.getElementById('walletTitle').textContent = c.name;
     document.getElementById('walletIco').innerHTML = CUR_ICO[curKey];
     document.getElementById('walletIco').style.color = c.color;
-    document.getElementById('walletBig').textContent = c.balance.toLocaleString('en-US');
-    document.getElementById('monthIn').textContent = fmt(inSum);
-    document.getElementById('monthOut').textContent = fmt(outSum);
-    document.getElementById('monthNet').textContent = fmt(inSum + outSum);
-    document.getElementById('txList').innerHTML = tx.length ? tx.map(t =>
-      `<li class="tx"><div><div class="why">${t.why}</div><div class="date">${t.date}</div></div>` +
-      `<span class="amt ${t.amount > 0 ? 'plus' : 'minus'}">${fmt(t.amount)}</span></li>`).join('')
-      : '<li class="tx"><div><div class="why">暂无记录</div></div></li>';
+    document.getElementById('walMemberWrap').hidden = curKey !== 'gold';
+    let big = c.balance, inV = 0, outV = 0, list = [], note = '', goal = '';
+    if (curKey === 'gold' && LG) {
+      const sel = document.getElementById('walMember');
+      if (!sel.options.length) sel.innerHTML = Object.keys(LG.members).map(n => `<option>${trEsc(n)}</option>`).join('');
+      sel.value = walMember;
+      const v = MekaLedger.walletView(LG, walMember, now);
+      big = v.balance; inV = v.monthIn; outV = v.monthOut; list = v.txs;
+      note = `待补扣款 ${v.pending} GC（余额不足时登记，Owner 增加金币时优先补扣）`;
+      if (walMember !== ME) note += ' · 正在查看其他成员的流水（只读）';
+    } else if (curKey === 'vault' && LG) {
+      const s = MekaLedger.vaultStats(LG, now);
+      inV = s.monthIn; outV = s.monthOut;
+      list = LG.txs.filter(t => t.cur === 'vault').slice().reverse();
+      note = `累计收入 ${s.income} · 累计支出 ${s.expense} GC`;
+      if (s.goal) {
+        goal = `<div class="why" style="margin-top:12px;">${trEsc(s.goal.name)} · ${s.balance.toLocaleString('en-US')} / ${s.goal.target.toLocaleString('en-US')} GC${s.goal.reached ? ' · 已达成' : ''}</div>` +
+          `<div class="goal-bar"><span style="width:${Math.round(s.goal.pct * 100)}%"></span></div>` +
+          (s.goal.note ? `<div class="row-note">${trEsc(s.goal.note)}</div>` : '');
+      }
+    }
+    document.getElementById('walletBig').textContent = big.toLocaleString('en-US');
+    document.getElementById('monthIn').textContent = fmt(inV);
+    document.getElementById('monthOut').textContent = fmt(outV);
+    document.getElementById('monthNet').textContent = fmt(inV + outV);
+    document.getElementById('walNote').textContent = note;
+    document.getElementById('walExtra').innerHTML = goal;
+    document.getElementById('txList').innerHTML = list.length ? list.map(txHTML).join('') : '<li class="tx"><div><div class="why">暂无记录</div></div></li>';
   }
   const sheet = document.getElementById('wallet');
   const sheetMask = document.getElementById('sheetMask');
@@ -2196,9 +2253,10 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   document.getElementById('hudTicket').addEventListener('click', () => openWallet('ticket'));
   document.getElementById('hudVault').addEventListener('click', () => openWallet('vault'));
   document.getElementById('walletClose').addEventListener('click', closeWallet);
+  document.getElementById('walMember').addEventListener('change', e => { walMember = e.target.value; renderWallet(); });
   sheetMask.addEventListener('click', closeWallet);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeWallet(); });
-  renderHud();
+  // renderHud() 在 lgBoot() 中调用：此时 ME 等常量已经初始化
 
   // =====================================================================
   // Club Management（原型：模拟数据。权限只在前端演示，正式版必须由后端校验）
@@ -2345,29 +2403,6 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       ${team}
       <div class="sec-h">休息日</div>
       ${rest}`;
-  }
-
-  function currencyHTML() {
-    const adj = ADJ.map(a => `<div class="frow"><div>${a.reason}<small>${a.t} · ${a.member} · 操作人 ${a.operator}</small></div><span style="font-weight:700;color:${a.amount > 0 ? 'var(--color-primary)' : 'var(--color-danger)'}">${fmtN(a.amount)} GC</span></div>`).join('');
-    const memberOpts = MEMBERS.map(m => `<option value="${m.name}">${m.name}</option>`).join('');
-    return `<div class="note-box">Gold Coin（GC）仅为内部虚拟积分，不支持充值、提现或真实货币兑换。每一次调整都会记录原因、时间、操作人和数量。</div>
-      <div class="sec-h">基础设置</div>
-      ${F.num('initialBalance', '新成员初始金币（不影响现有成员余额）', CURRENCY.initialBalance, 'GC')}
-      <div class="sec-h">奖励与扣除</div>
-      ${F.num('strengthReward', '完成力量训练奖励', CURRENCY.strengthReward, 'GC')}
-      ${F.num('cardioReward', '完成有氧训练奖励', CURRENCY.cardioReward, 'GC')}
-      ${F.num('weeklyBonus', '每周达标宝箱奖励', CURRENCY.weeklyBonus, 'GC')}
-      ${F.sw('chestEnabled', '开启每周达标宝箱', CURRENCY.chestEnabled, '关闭后首页隐藏宝箱模块')}
-      ${F.num('strengthMiss', '力量未完成每次扣除', CURRENCY.strengthMiss, 'GC')}
-      ${F.num('cardioMiss', '有氧未完成每次扣除', CURRENCY.cardioMiss, 'GC')}
-      ${saveBtn}
-      <div class="sec-h">手动增加 / 扣除</div>
-      <div class="field"><label>成员</label><select class="inp" id="adjMember">${memberOpts}</select></div>
-      <div class="field"><label>数量（正数增加，负数扣除）</label><input class="inp" id="adjAmount" type="number" placeholder="例如 -50 或 100"></div>
-      <div class="field"><label>原因（必填）</label><input class="inp" id="adjReason" type="text" placeholder="例如：活动奖励"></div>
-      <button class="mini ok" data-act="adjustCoin" style="margin-bottom:6px;">提交调整</button>
-      <div class="sec-h">调整记录</div>
-      ${adj}`;
   }
 
   function penaltyHTML() {
@@ -2548,9 +2583,9 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 
   const MODS = {
     members:    { title: '成员管理', html: membersHTML },
-    rules:      { title: 'Fitness Rules', html: rulesHTML, store: RULES, audit: '规则修改', after: () => renderQuest() },
+    rules:      { title: 'Fitness Rules', html: rulesHTML, store: RULES, audit: '规则修改', after: () => { syncRulesToLedger(); renderQuest(); } },
     schedule:   { title: 'Schedule Management', html: scheduleHTML },
-    currency:   { title: 'Game Currency Settings', html: currencyHTML, store: CURRENCY, audit: '游戏币设置', after: () => renderQuest() },
+    currency:   { title: '货币管理', html: currencyHTML },
     penalty:    { title: 'Penalty Settings', html: penaltyHTML, store: PENALTY, audit: '罚款设置' },
     attendance: { title: 'Attendance & Approval', html: attendanceHTML },
     ranking:    { title: 'Ranking Settings', html: rankingHTML, store: RANKCFG, audit: '排行奖励设置', after: () => renderRanking() },
@@ -2569,8 +2604,14 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   }
 
   function renderMgmt() {
+    if (LG) lgSyncMembers();
     const y = mgmtBody.scrollTop;
+    // 重新渲染前保存已填写的输入值（二次确认不应清空表单）
+    const keep = {};
+    mgmtBody.querySelectorAll('input[id], select[id]').forEach(el => { keep[el.id] = el.value; });
     mgmtBody.innerHTML = MODS[CTX.mod].html();
+    Object.keys(keep).forEach(id => { const el = document.getElementById(id); if (el) el.value = keep[id]; });
+    ['ledTopAmt', 'ledSpAmt'].forEach(id => { const el = document.getElementById(id); if (el && el.value) el.dispatchEvent(new Event('input', { bubbles: true })); });
     mgmtBody.scrollTop = y;
   }
   function openMgmt(mod) {
@@ -2635,17 +2676,6 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     if (act === 'approve' || act === 'reject') {
       const p = PENDING[id]; p.status = act === 'approve' ? '已通过' : '已驳回';
       pushAudit('考勤审核', `${p.type}（${p.member} · ${p.date}）${p.status}`); renderMgmt(); showToast(p.status);
-    }
-    if (act === 'adjustCoin') {
-      const member = document.getElementById('adjMember').value;
-      const amount = Number(document.getElementById('adjAmount').value);
-      const reason = document.getElementById('adjReason').value.trim();
-      if (!amount) { showToast('请填写数量'); return; }
-      if (!reason) { showToast('请填写原因'); return; }
-      const m = MEMBERS.find(x => x.name === member); m.coins += amount;
-      ADJ.unshift({ t: nowStr(), member, amount, reason, operator: ME });
-      pushAudit('游戏币调整', `${member} ${fmtN(amount)} GC · ${reason}`);
-      renderMgmt(); showToast(`已${amount > 0 ? '增加' : '扣除'} ${Math.abs(amount)} GC`);
     }
     if (act === 'addSchedule') {
       SCHEDULE.push({ day: document.getElementById('schDay').value, time: document.getElementById('schTime').value, type: document.getElementById('schType').value });
@@ -3406,6 +3436,348 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   renderHome();
   applyMotion();
   imgs[front].addEventListener('load', () => { resize(); drawFrame(0); });
+  // ===================== V0.3 账务：启动、首页预计扣罚、通知、请假、货币管理（Owner） =====================
+  const BATCH_LABEL = { pending: '待结算', partial: '部分结算', settled: '已结算' };
+  const NT_LABEL = { training: '训练', currency: '货币', club: '俱乐部', system: '系统' };
+  const LG_UI = { week: null, member: null, confirm: null, timer: null };
+  const noticeSheet = document.getElementById('noticeSheet');
+  const leaveSheet = document.getElementById('leaveSheet');
+  let NT_CAT = 'all', NT_OPEN = null;
+  let LV = { type: 'strength', week: 'cur', count: 1, reason: '' }, LV_KEY = null;
+
+  const lgCtx = () => ({ now: nowMs(), by: ME, role });
+  const sysCtx = () => ({ now: nowMs(), by: 'system', role: 'owner' });
+  function lgSave() { localStorage.setItem(LG_KEY, JSON.stringify(LG)); }
+  function lgLoad() { try { const v = JSON.parse(localStorage.getItem(LG_KEY) || 'null'); if (v && v.v) return MekaLedger.migrate(v); } catch (e) {} return null; }
+  // 新增成员：从当天起参加考勤，并且只发放一次初始 400 GC
+  function lgSyncMembers() {
+    const today = MekaLedger.ymd(nowMs());
+    MEMBERS.forEach(m => {
+      if (!LG.members[m.name]) { LG.members[m.name] = { name: m.name, joinedDate: today, active: m.active }; MekaLedger.grantInitial(LG, sysCtx(), m.name, 400); }
+      else LG.members[m.name].active = m.active;
+    });
+  }
+  // 当前正在进行的训练会话（用于阻止跨午夜会话所在周的结算）
+  function openSessionInfo() {
+    const s = TR.session;
+    if (!s) return null;
+    return { member: s.member, week: MekaLedger.weekOf(MekaLedger.ymd(s.startedAt)) };
+  }
+  function lgBoot() {
+    LG = lgLoad();
+    if (!LG) LG = MekaLedger.create({ now: nowMs(), members: MEMBERS.map(m => ({ name: m.name, joinedDate: null, active: m.active })), startingBalance: 400 });
+    lgSyncMembers();
+    MekaLedger.ensureBatches(LG, sysCtx());
+    MekaLedger.remindUnsettled(LG, Object.assign(sysCtx(), { records: TR.records }));
+    MekaLedger.purgeNotices(LG, nowMs());
+    RULES.strengthTarget = LG.clubRules.strengthTarget;
+    RULES.cardioTarget = LG.clubRules.cardioTarget;
+    lgSave();
+    renderHud(); renderPenHint(); renderBellDot();
+  }
+  function lgRefresh() {
+    if (!LG) return;
+    lgSyncMembers(); lgSave();
+    renderHud(); renderPenHint(); renderBellDot();
+    if (sheet.classList.contains('open')) renderWallet();
+    if (noticeSheet.classList.contains('open')) renderNotices();
+    if (leaveSheet.classList.contains('open')) renderLeave();
+    if (mgmtSheet.classList.contains('open') && CTX && CTX.mod === 'currency') renderMgmt();
+  }
+  // 规则页（RULES）保存后，同步到账务规则（即时生效，并记录修改历史）
+  function syncRulesToLedger() {
+    if (!LG) return;
+    try {
+      [['strengthTarget', RULES.strengthTarget], ['cardioTarget', RULES.cardioTarget]].forEach(([f, v]) => {
+        if (LG.clubRules[f] !== v) MekaLedger.setRule(LG, lgCtx(), 'club', f, v);
+      });
+      lgSave();
+    } catch (x) {
+      RULES.strengthTarget = LG.clubRules.strengthTarget; RULES.cardioTarget = LG.clubRules.cardioTarget;
+      showToast(x.userMessage || x.message);
+    }
+  }
+
+  // ---- 首页：预计扣罚提示（考勤达标后自动隐藏） ----
+  function renderPenHint() {
+    const el = document.getElementById('penHint');
+    if (!LG || !el) return;
+    const wk = MekaLedger.curWeek(nowMs());
+    const ev = MekaLedger.evaluate(LG, ME, wk, TR.records);
+    el.hidden = !ev.participating || ev.absences === 0;
+    if (el.hidden) return;
+    const bal = CURRENCIES.gold.balance;
+    document.getElementById('penAmt').textContent = ev.owed == null ? '—' : ev.owed.toLocaleString('en-US');
+    let txt = `仍需完成力量训练 ${ev.stillNeedS} 次`;
+    if (ev.unconfirmed) txt += ' · 取整规则待 Owner 确认';
+    if (ev.owed == null) txt += ' · 待 Owner 设置扣罚金额';
+    else if (ev.owed > bal) txt += ` · 余额不足，${ev.owed - bal} GC 将登记为待补扣款`;
+    document.getElementById('penMeta').textContent = txt;
+  }
+  function renderBellDot() {
+    const d = document.querySelector('#btnBell .dot');
+    if (d && LG) d.hidden = MekaLedger.unreadCount(LG, ME, role) === 0;
+  }
+
+  // ---- 通知中心 ----
+  function renderNotices() {
+    const list = MekaLedger.noticesFor(LG, ME, role).filter(n => NT_CAT === 'all' || n.cat === NT_CAT);
+    document.getElementById('ntList').innerHTML = list.length ? list.map(n => {
+      const unread = !n.readBy[ME + '|' + role];
+      return `<li class="tx" data-nid="${n.id}"><div><div class="why">${unread ? '<span class="nt-dot"></span>' : ''}${trEsc(n.title)}</div>` +
+        `<div class="date">${NT_LABEL[n.cat] || n.cat} · ${fmtAt(n.t)}</div>${NT_OPEN === n.id ? `<div class="nt-body">${trEsc(n.body)}</div>` : ''}</div></li>`;
+    }).join('') : '<li class="tx"><div><div class="why">暂无通知</div></div></li>';
+    document.querySelectorAll('#ntSeg button').forEach(b => b.classList.toggle('on', b.dataset.cat === NT_CAT));
+  }
+  function openNotices() { renderNotices(); noticeSheet.classList.add('open'); sheetMask.classList.add('open'); }
+  function closeNotices() { noticeSheet.classList.remove('open'); if (!sheet.classList.contains('open')) sheetMask.classList.remove('open'); }
+  document.getElementById('btnBell').addEventListener('click', openNotices);
+  document.getElementById('noticeClose').addEventListener('click', closeNotices);
+  document.getElementById('ntSeg').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (!b) return; NT_CAT = b.dataset.cat; renderNotices(); });
+  document.getElementById('ntReadAll').addEventListener('click', () => { MekaLedger.markAllRead(LG, ME, role); lgSave(); renderNotices(); renderBellDot(); showToast('已全部标记为已读'); });
+  document.getElementById('ntList').addEventListener('click', e => {
+    const li = e.target.closest('[data-nid]'); if (!li) return;
+    const id = li.dataset.nid;
+    NT_OPEN = NT_OPEN === id ? null : id;
+    MekaLedger.markRead(LG, id, ME, role); lgSave(); renderNotices(); renderBellDot();
+  });
+
+  // ---- 请假（训练豁免，自动批准） ----
+  const leaveWeek = () => LV.week === 'next' ? MekaLedger.addDays(MekaLedger.curWeek(nowMs()), 7) : MekaLedger.curWeek(nowMs());
+  function renderLeave() {
+    const wk = leaveWeek(), t = MekaLedger.weekTargets(LG, ME, wk);
+    const target = LV.type === 'strength' ? t.s : t.c;
+    const remain = Math.max(0, target - MekaLedger.weekRecords(TR.records, ME, wk, LV.type) - MekaLedger.exemptOf(LG, ME, wk, LV.type));
+    const chip = (on, k, l, attr) => `<button class="mini ${on ? 'ok' : ''}" ${attr}="${k}">${l}</button>`;
+    document.getElementById('leaveBody').innerHTML = `
+      <div class="note-box">请假只用于训练豁免：点击确认后自动批准，不增加实际训练次数，并自动通知 Owner。</div>
+      <div class="field"><label>训练类型</label><div class="seg-row">${chip(LV.type === 'strength', 'strength', '力量训练', 'data-lt')}${chip(LV.type === 'cardio', 'cardio', '有氧训练', 'data-lt')}</div></div>
+      <div class="field"><label>周期</label><div class="seg-row">${chip(LV.week === 'cur', 'cur', '本周', 'data-lw')}${chip(LV.week === 'next', 'next', '下周', 'data-lw')}</div></div>
+      <div class="field"><label>豁免次数（当前最多 ${remain} 次）</label><input class="inp" id="lvCount" type="number" min="1" max="${remain}" value="${LV.count}"></div>
+      <div class="field"><label>原因（选填）</label><input class="inp" id="lvReason" type="text" value="${trEsc(LV.reason)}" placeholder="例如：出差"></div>
+      <button class="btn-primary" data-lsubmit ${remain < 1 ? 'disabled' : ''}>确认请假</button>`;
+  }
+  function openLeave() { LV_KEY = 'lv' + nowMs() + Math.random().toString(36).slice(2, 6); renderLeave(); leaveSheet.classList.add('open'); sheetMask.classList.add('open'); }
+  function closeLeave() { leaveSheet.classList.remove('open'); if (!sheet.classList.contains('open')) sheetMask.classList.remove('open'); }
+  document.getElementById('leaveClose').addEventListener('click', closeLeave);
+  document.getElementById('penLeave').addEventListener('click', openLeave);
+  document.getElementById('schLeave').addEventListener('click', openLeave);
+  sheetMask.addEventListener('click', () => { closeNotices(); closeLeave(); });
+  document.getElementById('leaveBody').addEventListener('click', e => {
+    const lt = e.target.closest('[data-lt]'), lw = e.target.closest('[data-lw]');
+    if (lt) { LV.type = lt.dataset.lt; renderLeave(); return; }
+    if (lw) { LV.week = lw.dataset.lw; renderLeave(); return; }
+    if (!e.target.closest('[data-lsubmit]')) return;
+    LV.count = Number(document.getElementById('lvCount').value);
+    LV.reason = document.getElementById('lvReason').value.trim();
+    try {
+      MekaLedger.createLeave(LG, lgCtx(), { member: ME, week: leaveWeek(), type: LV.type, count: LV.count, reason: LV.reason, key: LV_KEY }, TR.records);
+      LV_KEY = null; closeLeave(); lgRefresh();
+      showToast('请假已批准，已自动通知 Owner');
+    } catch (x) { showToast(x.userMessage || x.message); }
+  });
+
+  // ---- 货币管理（Owner）：结算 / 成员钱包 / 考勤扣罚纠正 / Club Vault / 规则 ----
+  function ledRow(r) {
+    const e = r.ev, it = r.item, nm = trEsc(e.member);
+    const noRecord = e.actS + e.actC + e.exS + e.exC === 0;
+    let state;
+    if (e.unconfirmed) state = '取整规则未确认，暂不能结算';
+    else if (e.owed == null) state = '未设置扣罚金额';
+    else if (noRecord) state = '本周没有训练或请假记录，核对后再结算';
+    else if (r.settled) state = `已结算 · 应扣 ${it.owed} · 实扣 ${it.deducted} · 待补 ${it.pending}` + (it.currentOwed !== e.owed ? ` · 记录已变化，现应扣 ${e.owed}` : '');
+    else state = `应扣 ${e.owed} · 余额可扣 ${r.deductable} · 待补 ${r.pendingAfter}`;
+    let btn = '';
+    if (r.settled && it.currentOwed !== e.owed) btn = `<button class="mini warn" data-led="correct" data-name="${nm}">${LG_UI.confirm === 'correct:' + e.member ? '确认纠正' : '纠正'}</button>`;
+    else if (!r.settled && !e.unconfirmed && e.owed != null && !noRecord) btn = `<button class="mini ok" data-led="settle" data-name="${nm}">${LG_UI.confirm === 'settle:' + e.member ? '确认结算' : '结算'}</button>`;
+    return `<div class="frow"><div>${nm}<small>力量 ${e.actS}/${e.targetS}${e.exS ? '（请假 ' + e.exS + '）' : ''} · 有氧 ${e.actC}/${e.targetC}${e.exC ? '（请假 ' + e.exC + '）' : ''} · 缺席 ${e.absences}</small></div>` +
+      `<div style="text-align:right;"><div class="row-note" style="margin:0 0 4px;">${state}</div>${btn}</div></div>`;
+  }
+  function currencyHTML() {
+    const wks = Object.keys(LG.settlements).sort().reverse();
+    if (!LG_UI.week || !LG.settlements[LG_UI.week]) LG_UI.week = wks.find(w => MekaLedger.batchView(LG, w, TR.records).status !== 'settled') || wks[0] || null;
+    const wk = LG_UI.week;
+    const v = wk ? MekaLedger.batchView(LG, wk, TR.records) : null;
+    if (!LG_UI.member || !LG.members[LG_UI.member]) LG_UI.member = ME;
+    const mem = LG_UI.member, wv = MekaLedger.walletView(LG, mem, nowMs());
+    const mr = LG.memberRules[mem] || {};
+    const cr = LG.clubRules;
+    const btnTxt = (key, txt, confirmTxt) => LG_UI.confirm === key ? confirmTxt : txt;
+
+    const weekSel = wks.length
+      ? `<div class="field"><label>结算周期（周一至周日）</label><select class="inp" id="ledWeek">${wks.map(w => `<option value="${w}" ${w === wk ? 'selected' : ''}>${w} 周 · ${BATCH_LABEL[MekaLedger.batchView(LG, w, TR.records).status]}</option>`).join('')}</select></div>`
+      : '<div class="row-note">暂无结算周期。上一周结束后，App 启动或进入本页时会自动生成结算清单。</div>';
+    const settleBody = v ? `
+      <div class="frow"><div>参与考勤人数</div><b>${v.totals.participants}</b></div>
+      <div class="frow"><div>考勤达标 / 需扣罚</div><b>${v.totals.metCount} / ${v.totals.needPenaltyCount}</b></div>
+      <div class="frow"><div>应扣总额 / 实际可扣<small>待补扣款 ${v.totals.pendingAfter} GC</small></div><b>${v.totals.owed} / ${v.totals.deductable} GC</b></div>
+      <div class="frow"><div>Club Vault 预计入账<small>仅实际扣除的金币进入 Vault</small></div><b>${v.totals.vaultExpected} GC</b></div>
+      <div class="sec-h">成员明细（结算前可检查并纠正训练记录）</div>
+      ${v.rows.map(ledRow).join('') || '<div class="row-note">本周没有参与考勤的成员</div>'}
+      <div style="margin-top:10px;"><button class="btn-primary" data-led="settleAll" ${v.status === 'settled' ? 'disabled' : ''}>${btnTxt('settleAll', '一键结算全部未结算成员', '再点一次：确认一键结算')}</button></div>
+      <div class="row-note">一键结算会跳过已单独结算的成员；单人失败不影响其他成员。原型阶段只使用真实训练与请假记录计算，不使用模拟数据。</div>` : '';
+
+    const pens = LG.txs.filter(t => t.type === 'penalty').slice().reverse().slice(0, 12);
+    const penRows = pens.map(t => {
+      const left = -t.amount - MekaLedger.refundedSoFar(LG, t.id);
+      return `<div class="frow"><div>${trEsc(t.member)} · 考勤扣罚<small>${fmtAt(t.at)} · 扣除 ${-t.amount} GC · 可退 ${Math.max(0, left)} GC</small></div>` +
+        (left > 0 ? `<button class="mini warn" data-led="refund" data-id="${t.id}">${btnTxt('refund:' + t.id, '退回', '确认退回')}</button>` : '<small>已全部退回</small>') + '</div>';
+    }).join('') || '<div class="row-note">暂无考勤扣罚记录</div>';
+
+    const vs = MekaLedger.vaultStats(LG, nowMs());
+    const goal = LG.vaultGoal;
+    const audit = LG.audit.slice().reverse().slice(0, 12).map(a =>
+      `<div class="frow"><div>${trEsc(a.action)}<small>${fmtAt(a.t)} · ${trEsc(a.by)} · ${trEsc(a.detail)}</small></div></div>`).join('') || '<div class="row-note">暂无操作记录</div>';
+
+    return `<div class="note-box">Gold Coin（GC）仅为内部虚拟积分，不接入充值、提现或真实支付。金额为非负整数；每次操作都需要原因，并生成流水。</div>
+      <div class="sec-h">每周结算</div>
+      ${weekSel}${settleBody}
+      <div class="field" style="margin-top:10px;"><label>原因（纠正 / 退回时必填）</label><input class="inp" id="ledReason" type="text" placeholder="例如：训练记录漏登"></div>
+      <div class="sec-h">成员钱包</div>
+      <div class="field"><label>成员</label><select class="inp" id="ledMember">${Object.keys(LG.members).map(n => `<option ${n === mem ? 'selected' : ''}>${trEsc(n)}</option>`).join('')}</select></div>
+      <div class="frow"><div>当前余额<small>待补扣款 ${wv.pending} GC</small></div><b>${wv.balance} GC</b></div>
+      <div class="field"><label>增加金币（先预览补扣）</label><input class="inp" id="ledTopAmt" type="number" min="1" placeholder="例如 500"></div>
+      <div class="row-note" id="ledTopPrev">输入金额后显示补扣预览</div>
+      <div class="field"><label>增加原因（必填）</label><input class="inp" id="ledTopReason" type="text" placeholder="例如：私下结算"></div>
+      <button class="mini ok" data-led="topup" style="margin-bottom:10px;">确认增加</button>
+      <div class="field"><label>普通扣除（不进入 Vault，不能扣成负数）</label><input class="inp" id="ledDedAmt" type="number" min="1" placeholder="例如 50"></div>
+      <div class="field"><label>扣除原因（必填）</label><input class="inp" id="ledDedReason" type="text" placeholder="例如：纠正"></div>
+      <button class="mini warn" data-led="deduct" style="margin-bottom:10px;">${btnTxt('deduct', '确认扣除', '再点一次：确认扣除')}</button>
+      <div class="sec-h">考勤扣罚纠正（关联退款流水，不删除原记录）</div>
+      ${penRows}
+      <div class="sec-h">Club Vault</div>
+      <div class="frow"><div>团队储币余额<small>累计收入 ${vs.income} · 累计支出 ${vs.expense}</small></div><b>${vs.balance} GC</b></div>
+      <div class="field"><label>支出金额</label><input class="inp" id="ledSpAmt" type="number" min="1" placeholder="例如 300"></div>
+      <div class="row-note" id="ledSpPrev">输入金额后显示支出后余额</div>
+      <div class="field"><label>支出用途</label><input class="inp" id="ledSpPurpose" type="text" placeholder="例如：团队聚餐"></div>
+      <div class="field"><label>操作原因</label><input class="inp" id="ledSpReason" type="text" placeholder="例如：预订餐厅"></div>
+      <button class="mini warn" data-led="spend" style="margin-bottom:10px;">${btnTxt('spend', '确认支出', '再点一次：确认支出')}</button>
+      <div class="field"><label>储币目标名称</label><input class="inp" id="ledGoalName" type="text" value="${trEsc(goal ? goal.name : '')}" placeholder="例如：团队聚餐基金"></div>
+      <div class="field"><label>目标金额（GC）</label><input class="inp" id="ledGoalTarget" type="number" min="1" value="${goal ? goal.target : ''}" placeholder="例如 2000"></div>
+      <div class="field"><label>目标说明（选填）</label><input class="inp" id="ledGoalNote" type="text" value="${trEsc(goal ? goal.note : '')}"></div>
+      <button class="mini ok" data-led="goalSave" style="margin-bottom:6px;">保存目标</button>
+      ${goal ? `<button class="mini warn" data-led="goalClose">${btnTxt('goalClose', '关闭目标', '再点一次：关闭目标')}</button>` : ''}
+      <div class="sec-h">扣罚与取整规则（修改后立即生效，历史结算不改变）</div>
+      <div class="field"><label>俱乐部默认：每次缺席扣罚（留空 = 未设置，阻止正式扣款）</label><input class="inp" id="ledPen" type="number" min="0" value="${cr.penaltyPerMiss == null ? '' : cr.penaltyPerMiss}"></div>
+      <div class="field"><label>新成员中途加入的取整方式</label><select class="inp" id="ledRound">
+        <option value="" ${cr.rounding == null ? 'selected' : ''}>未确认（阻止结算）</option>
+        <option value="floor" ${cr.rounding === 'floor' ? 'selected' : ''}>向下取整</option>
+        <option value="ceil" ${cr.rounding === 'ceil' ? 'selected' : ''}>向上取整</option>
+        <option value="round" ${cr.rounding === 'round' ? 'selected' : ''}>四舍五入</option></select></div>
+      <button class="mini ok" data-led="clubSave" style="margin-bottom:10px;">保存俱乐部规则</button>
+      <div class="field"><label>成员专属规则：${trEsc(mem)}（留空 = 跟随俱乐部默认）</label>
+        <div class="grid2"><input class="inp" id="ledMemS" type="number" min="0" max="7" placeholder="力量 ${cr.strengthTarget}" value="${mr.strengthTarget == null ? '' : mr.strengthTarget}">
+        <input class="inp" id="ledMemC" type="number" min="0" max="7" placeholder="有氧 ${cr.cardioTarget}" value="${mr.cardioTarget == null ? '' : mr.cardioTarget}"></div>
+        <input class="inp" id="ledMemP" type="number" min="0" placeholder="扣罚金额（GC）" value="${mr.penaltyPerMiss == null ? '' : mr.penaltyPerMiss}" style="margin-top:6px;"></div>
+      <button class="mini ok" data-led="memSave" style="margin-bottom:10px;">保存成员规则</button>
+      <div class="sec-h">账务操作记录（Owner）</div>
+      ${audit}`;
+  }
+
+  // Owner 操作：两次点击确认；每次操作都由账务引擎校验并写入流水
+  function ledAsk(key) {
+    if (LG_UI.confirm === key) { LG_UI.confirm = null; clearTimeout(LG_UI.timer); return true; }
+    LG_UI.confirm = key; renderMgmt();
+    clearTimeout(LG_UI.timer);
+    LG_UI.timer = setTimeout(() => { if (LG_UI.confirm === key) { LG_UI.confirm = null; if (CTX && CTX.mod === 'currency') renderMgmt(); } }, 5000);
+    return false;
+  }
+  function ledRun(fn, msg) {
+    try { const r = fn(); lgSave(); lgRefresh(); showToast(typeof msg === 'function' ? msg(r) : msg); }
+    catch (x) { LG_UI.confirm = null; renderMgmt(); showToast(x.userMessage || x.message); }
+  }
+  const ledVal = id => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
+  const noChange = () => { const e = new Error('没有需要保存的变更'); e.userMessage = '没有需要保存的变更'; throw e; };
+  mgmtBody.addEventListener('click', e => {
+    const b = e.target.closest('[data-led]'); if (!b) return;
+    const act = b.dataset.led, id = b.dataset.id, name = b.dataset.name, wk = LG_UI.week, c = lgCtx();
+    if (act === 'settleAll') {
+      if (!ledAsk('settleAll')) return;
+      ledRun(() => MekaLedger.settleAll(LG, c, wk, TR.records, { openSession: openSessionInfo() }),
+        r => `已结算 ${r.done.length} 人，跳过 ${r.skipped.length} 人${r.failed.length ? '；未结算：' + r.failed.map(f => f.name + '（' + f.reason + '）').join('；') : ''}`);
+    }
+    if (act === 'settle') {
+      if (!ledAsk('settle:' + name)) return;
+      ledRun(() => MekaLedger.settleMember(LG, c, wk, name, TR.records, { openSession: openSessionInfo() }), `${name} 已结算`);
+    }
+    if (act === 'correct') {
+      const reason = ledVal('ledReason');
+      if (!reason) { showToast('请先填写纠正原因'); return; }
+      if (!ledAsk('correct:' + name)) return;
+      ledRun(() => MekaLedger.correctSettlement(LG, c, wk, name, TR.records, reason), '已生成纠正流水，原结算记录已保留');
+    }
+    if (act === 'topup') {
+      const mem = LG_UI.member, amt = Number(ledVal('ledTopAmt')), reason = ledVal('ledTopReason');
+      ledRun(() => MekaLedger.topUp(LG, c, mem, amt, reason), r => `已增加 ${amt} GC${r.repaid ? `，其中 ${r.repaid} GC 补扣待补扣款（进入 Vault）` : ''}`);
+    }
+    if (act === 'deduct') {
+      if (!ledAsk('deduct')) return;
+      const mem = LG_UI.member, amt = Number(ledVal('ledDedAmt')), reason = ledVal('ledDedReason');
+      ledRun(() => MekaLedger.adjustDeduct(LG, c, mem, amt, reason), `已扣除 ${amt} GC`);
+    }
+    if (act === 'refund') {
+      const reason = ledVal('ledReason');
+      if (!reason) { showToast('请先填写退回原因'); return; }
+      if (!ledAsk('refund:' + id)) return;
+      ledRun(() => MekaLedger.refundPenaltyTx(LG, c, id, reason),
+        r => `已退回 ${r.paid} GC 到个人余额${r.pendingRefund ? `，${r.pendingRefund} GC 待退款（Vault 余额不足）` : ''}${r.pendingCancelled ? `，取消待补 ${r.pendingCancelled} GC` : ''}`);
+    }
+    if (act === 'spend') {
+      const amt = Number(ledVal('ledSpAmt')), purpose = ledVal('ledSpPurpose'), reason = ledVal('ledSpReason');
+      if (!ledAsk('spend')) return;
+      ledRun(() => MekaLedger.vaultSpend(LG, c, amt, purpose, reason), r => `已支出 ${amt} GC，Vault 余额 ${r.balanceAfter} GC`);
+    }
+    if (act === 'goalSave') {
+      ledRun(() => MekaLedger.setVaultGoal(LG, c, { name: ledVal('ledGoalName'), target: Number(ledVal('ledGoalTarget')), note: ledVal('ledGoalNote') }), '储币目标已保存');
+    }
+    if (act === 'goalClose') {
+      if (!ledAsk('goalClose')) return;
+      ledRun(() => MekaLedger.setVaultGoal(LG, c, null), '已关闭储币目标');
+    }
+    if (act === 'clubSave') {
+      ledRun(() => {
+        let n = 0;
+        const pen = ledVal('ledPen') === '' ? null : Number(ledVal('ledPen'));
+        const round = ledVal('ledRound') || null;
+        if (pen !== LG.clubRules.penaltyPerMiss) { MekaLedger.setRule(LG, c, 'club', 'penaltyPerMiss', pen); n++; }
+        if (round !== LG.clubRules.rounding) { MekaLedger.setRule(LG, c, 'club', 'rounding', round); n++; }
+        if (!n) noChange();
+        return n;
+      }, '已保存，立即生效');
+    }
+    if (act === 'memSave') {
+      const mem = LG_UI.member;
+      ledRun(() => {
+        let n = 0;
+        [['strengthTarget', ledVal('ledMemS')], ['cardioTarget', ledVal('ledMemC')], ['penaltyPerMiss', ledVal('ledMemP')]].forEach(([f, raw]) => {
+          const nv = raw === '' ? null : Number(raw);
+          const cur = (LG.memberRules[mem] || {})[f];
+          if ((cur == null ? null : cur) !== nv) { MekaLedger.setRule(LG, c, mem, f, nv); n++; }
+        });
+        if (!n) noChange();
+        return n;
+      }, `已保存 ${mem} 的专属规则，立即生效`);
+    }
+  });
+  mgmtBody.addEventListener('input', e => {
+    const t = e.target;
+    if (t.id === 'ledTopAmt') {
+      const p = MekaLedger.topUpPreview(LG, LG_UI.member, Number(t.value) || 0);
+      document.getElementById('ledTopPrev').textContent = `补扣待补扣款 ${p.repay} GC（进入 Vault），个人余额增加 ${p.credited - p.repay} GC，操作后余额 ${p.balanceAfter} GC（当前待补 ${p.pendingTotal} GC）`;
+    }
+    if (t.id === 'ledSpAmt') {
+      const left = LG.vault.balance - (Number(t.value) || 0);
+      document.getElementById('ledSpPrev').textContent = left < 0 ? `超过当前 Vault 余额 ${LG.vault.balance} GC，不能支出` : `支出后 Vault 余额 ${left} GC`;
+    }
+  });
+  mgmtBody.addEventListener('change', e => {
+    const t = e.target;
+    if (t.id === 'ledWeek') { LG_UI.week = t.value; LG_UI.confirm = null; renderMgmt(); }
+    if (t.id === 'ledMember') { LG_UI.member = t.value; LG_UI.confirm = null; renderMgmt(); }
+  });
+
+
+  lgBoot();
 })();
 </script>
 </body>

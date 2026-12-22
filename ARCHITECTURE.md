@@ -166,3 +166,10 @@ export const features = {
 - Supabase 免费项目如果长期无访问会暂停，每周使用通常不会触发，但上线前需确认。
 - iOS 推送要求添加到主屏幕（iOS 16.4 及以上），需要在引导页明确说明。
 - 个人数据（照片、伤病原因）属于敏感信息，建议上线前请 HR 或律师确认 PDPA 合规要求。
+
+
+## V0.3 账务模块
+- `prototype/ledger.js`：账务引擎（纯逻辑，不操作页面）。所有金额为非负整数 GC；所有操作接收 `ctx = {now, by, role}`，Owner 操作在引擎内校验角色。
+- `prototype/scene-v7.html`：只负责展示与交互，数字与流水全部来自引擎（钱包、Vault、首页预计扣罚、通知、请假、货币管理）。
+- `tests/ledger.test.js`：账务引擎自动化测试（`node tests/ledger.test.js`）。
+- 正式版需把引擎移到服务端，并使用数据库事务与服务端权限校验；前端不得作为权限依据。

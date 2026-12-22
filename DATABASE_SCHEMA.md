@@ -222,3 +222,8 @@ V1 只保留"打卡王"等称号的数据结构，规则待讨论后再定。
 
 ## 6. 待确认后再细化
 - 通知的生成时机（由数据库触发器还是应用层发送）
+
+
+## V0.3 账务数据（原型 localStorage：`meka.ledger.v3`）
+完整说明见 `V0.3_CHANGELOG.md` 第三节。集合：members、clubRules、memberRules、ruleHistory、wallets、vault、vaultGoal、txs（货币流水）、pending（待补扣款）、pendingRefunds（待退款）、leaves（请假）、settlements（每周结算批次与明细）、notices（通知）、audit（Owner 操作）、opKeys（防重复提交）。
+原型阶段数据仅保存在本机，不是正式数据库；正式版需迁移到服务端事务表并由服务端校验权限。
