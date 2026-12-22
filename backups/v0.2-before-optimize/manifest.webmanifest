@@ -1,0 +1,17 @@
+{
+  "name": "MEKA FIT CLUB",
+  "short_name": "MEKA",
+  "description": "MEKA FIT CLUB 内部健身俱乐部原型",
+  "start_url": "./prototype/scene-v7.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080B0E",
+  "theme_color": "#080B0E",
+  "lang": "zh-Hans",
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "./icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

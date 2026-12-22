@@ -51,20 +51,21 @@
     --scene-h: calc(var(--app-w) * 1.7949);   /* 936 : 1680 原始比例 */
   }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body { background: var(--color-bg); }
   body {
     color: var(--color-text);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
+    overscroll-behavior-y: none;
   }
   svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
 
   /* ===================== App 外框 ===================== */
   .app {
     position: relative; max-width: 430px; margin: 0 auto;
-    min-height: 100vh; background: var(--color-bg); overflow: hidden;
+    min-height: 100vh; min-height: 100dvh; background: var(--color-bg); overflow: hidden;
   }
 
   /* ===================== BackgroundScene（沿用 v2，不改） ===================== */
@@ -97,7 +98,7 @@
   .l6top { position: absolute; left: 0; right: 0; top: 0; height: 22%; background: linear-gradient(180deg, rgba(0,0,0,.6) 0%, rgba(0,0,0,0) 100%); }
 
   /* ===================== 视图 ===================== */
-  .view { position: relative; z-index: 2; display: none; padding-bottom: 150px; animation: viewIn var(--dur-base) var(--ease); }
+  .view { position: relative; z-index: 2; display: none; padding-bottom: calc(150px + env(safe-area-inset-bottom)); animation: viewIn var(--dur-base) var(--ease); }
   .view.active { display: block; }
   @keyframes viewIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
@@ -137,7 +138,7 @@
 
   /* ===================== Scene Display（独立区域，未来放角色） ===================== */
   .scene-display {
-    position: relative; height: calc(var(--scene-h) * 0.34); min-height: 150px; margin-top: 4px;
+    position: relative; height: calc(var(--scene-h) * 0.28); min-height: 120px; margin-top: 4px;
     /* 预留：角色立绘、待机动画挂载点 */
     /* data-slot="character" */
   }
@@ -165,7 +166,7 @@
   }
   .train-name { font-size: 18px; font-weight: 700; }
   .tag { font-size: 12px; padding: 4px 9px; border-radius: var(--radius-chip); background: rgba(255,255,255,.07); color: var(--color-text-2); white-space: nowrap; }
-  .train-meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .train-meta { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
   .meta-cell { background: rgba(255,255,255,.04); border-radius: 12px; padding: 6px 8px; }
   .meta-cell .k { font-size: 11px; color: var(--color-text-2); display: flex; align-items: center; gap: 4px; }
   .meta-cell .v { font-size: 14px; font-weight: 600; margin-top: 2px; }
@@ -177,6 +178,22 @@
     transition: transform var(--dur-fast) var(--ease), filter var(--dur-fast) var(--ease);
   }
   .btn-primary:active { transform: scale(.98); filter: brightness(.94); }
+  /* 新版本提示条 */
+  .update-bar {
+    position: fixed; z-index: 120; left: 50%; transform: translateX(-50%);
+    top: calc(10px + env(safe-area-inset-top)); width: min(calc(100vw - 24px), 406px);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 8px 8px 16px; border-radius: 16px;
+    background: rgba(14,16,20,.92); border: 1px solid rgba(196,255,50,.45);
+    color: var(--color-text); font-size: 14px; box-shadow: 0 10px 24px rgba(0,0,0,.5);
+  }
+  .update-bar[hidden] { display: none; }
+  .update-bar button {
+    min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px;
+    background: var(--color-primary); color: var(--color-primary-contrast); font: inherit; font-weight: 700; font-size: 13px;
+  }
+  /* 首页「开始训练」：降低高度，保持足够点击区域（44px 以上） */
+  #btnStart { min-height: 44px; padding: 10px 16px; font-size: 15px; }
 
   /* 双圆环 */
   .rings-card { display: flex; flex-direction: column; gap: 14px; }
@@ -452,8 +469,8 @@
     width: min(calc(min(100vw, 430px) - 32px), 398px); height: 64px;
     border-radius: var(--radius-nav);
     display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
-    background: rgba(14, 16, 20, 0.62);
-    -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%);
+    background: rgba(14, 16, 20, 0.5);
+    -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%);
     border: 1px solid rgba(255,255,255,.10);
     box-shadow: 0 14px 34px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.05);
   }
@@ -501,11 +518,11 @@
   /* 无边框悬浮货币栏 */
   .hud { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; margin-top: 12px; min-height: 40px; }
   .hud { isolation: isolate; position: relative; }
-  .hud::before { content: ''; position: absolute; inset: -8px -10px; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, rgba(0,0,0,.42), rgba(0,0,0,0)); }
+  .hud::before { content: ''; position: absolute; inset: -8px -10px; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, rgba(0,0,0,.62), rgba(0,0,0,0)); }
   .hud-item {
     all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 7px;
     min-height: 40px; min-width: 0; cursor: pointer; -webkit-tap-highlight-color: transparent;
-    text-shadow: 0 1px 6px rgba(0,0,0,.8), 0 0 2px rgba(0,0,0,.6);
+    text-shadow: 0 1px 4px rgba(0,0,0,.9), 0 0 8px rgba(0,0,0,.7);
   }
   .hud-item:focus-visible { outline: 1px solid rgba(196,255,50,.6); outline-offset: 4px; border-radius: 8px; }
   .hud-item:active { transform: scale(.97); }
@@ -529,7 +546,7 @@
   .me-card {
     min-height: 60px; padding: 8px 12px 8px 8px; gap: 10px; border-radius: 30px;
     background: rgba(10,14,18,.30); border: 1px solid rgba(255,255,255,.12);
-    box-shadow: none; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    box-shadow: none; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
   }
   .avatar-wrap { width: 44px; height: 44px; }
   .avatar-photo { inset: 6.5px; font-size: 14px; }
@@ -760,9 +777,35 @@
   @media (max-width: 340px) { .pf-av { width: 60px; height: 60px; } .pf-stats b { font-size: 17px; } .pf-st span { font-size: 10px; } .seg-chips .chip { font-size: 11px; } }
 </style>
 <script>
+// Service Worker：注册、检测新版本并提示更新（新版本不会自动打断使用，由用户点击后刷新）
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  let swRefreshing = false;
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (swRefreshing) return;
+    swRefreshing = true;
+    location.reload();
+  });
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register(new URL('../sw.js', location.href).pathname, { scope: new URL('../', location.href).pathname }).catch(function () {});
+    navigator.serviceWorker.register(new URL('../sw.js', location.href).pathname, { scope: new URL('../', location.href).pathname })
+      .then(function (reg) {
+        function offerUpdate() {
+          var bar = document.getElementById('updateBar');
+          if (!bar) return;
+          bar.hidden = false;
+          document.getElementById('updateBtn').onclick = function () {
+            if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+          };
+        }
+        if (reg.waiting && navigator.serviceWorker.controller) offerUpdate();
+        reg.addEventListener('updatefound', function () {
+          var nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener('statechange', function () {
+            if (nw.state === 'installed' && navigator.serviceWorker.controller) offerUpdate();
+          });
+        });
+      })
+      .catch(function () {});
   });
 }
 </script>
@@ -770,6 +813,12 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 <body>
 
 <div class="app" id="app">
+
+  <!-- 新版本提示条（Service Worker 检测到新版本时显示，默认隐藏） -->
+  <div class="update-bar" id="updateBar" hidden>
+    <span>发现新版本</span>
+    <button type="button" id="updateBtn">立即更新</button>
+  </div>
 
   <!-- ===================== BackgroundScene（挂载一次，不随视图重新加载） ===================== -->
   <div class="scene" id="scene" aria-hidden="true">
@@ -851,9 +900,8 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
           </div>
         </div>
         <div class="train-meta">
-          <div class="meta-cell"><div class="k"><svg class="i" viewBox="0 0 24 24" style="width:12px;height:12px;"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>时间</div><div class="v">19:00</div></div>
+          <div class="meta-cell"><div class="k"><svg class="i" viewBox="0 0 24 24" style="width:12px;height:12px;"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>时间</div><div class="v">自选时段</div></div>
           <div class="meta-cell"><div class="k"><svg class="i" viewBox="0 0 24 24" style="width:12px;height:12px;"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg>时长</div><div class="v">约 60 分钟</div></div>
-          <div class="meta-cell"><div class="k"><svg class="i" viewBox="0 0 24 24" style="width:12px;height:12px;"><path d="M6.5 6.5h11M6.5 17.5h11M4 9v6M20 9v6M2 11v2M22 11v2"/></svg>部位</div><div class="v">胸 · 背</div></div>
         </div>
         <button class="btn-primary" id="btnStart">
           <svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px;"><path d="M5 3l14 9-14 9V3z" fill="currentColor" stroke="none"/></svg>
@@ -2706,7 +2754,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 
   document.addEventListener('visibilitychange', applyMotion);
   window.addEventListener('resize', () => { resize(); drawFrame(0); renderQuest(); });
-  setInterval(() => { if (settings.theme === 'auto') refreshTheme(false); }, 60 * 1000);
+  setInterval(() => { if (!document.hidden && settings.theme === 'auto') refreshTheme(false); }, 60 * 1000);
 
   // 启动
   resize();
