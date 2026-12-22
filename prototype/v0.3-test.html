@@ -1560,6 +1560,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     motion: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'static' : 'animated',
   };
   const FRAME_SRC = '../public/assets/avatar-frames/default-frame.webp';
+  const BUILD_LABEL = 'V0.3 test · meka-proto-v13';
   let settings = { ...defaults, ...(JSON.parse(localStorage.getItem(KEY) || '{}')) };
   const save = () => localStorage.setItem(KEY, JSON.stringify(settings));
 
@@ -3295,6 +3296,9 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   try { AV_SEL = JSON.parse(localStorage.getItem(AV_KEY) || '{}') || {}; } catch (e) { AV_SEL = {}; }
   let AV_REG = [];     // 头像注册表（只读自 registry.json）
   let avDraft = null;  // 选择面板中的临时选择（头像 id；null = 默认字母头像）
+  let avPending;       // 已点「确认使用」但尚未「保存资料」的头像（undefined = 没有待保存的选择）
+  let avPendingNick = null; // 进入选择面板前编辑中的昵称，返回时保留
+  const avEffectiveId = () => avPending !== undefined ? avPending : ((AV_SEL[ME_ID] && AV_SEL[ME_ID].id) || null);
   const avRegOf = id => AV_REG.find(x => x.id === id) || null;
   const avMemberId = name => { const m = MEMBERS.find(x => x.name === name); return m ? m.id : null; };
   const ME_ID = avMemberId(ME);
@@ -3444,7 +3448,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     const cb = document.getElementById('pfSheetClose'); cb.textContent = '关闭'; cb.removeAttribute('aria-label');
     pfSheet.classList.add('open'); sheetMask.classList.add('open');
   }
-  function closePf() { pfSheet.classList.remove('open'); if (!anyOpen()) sheetMask.classList.remove('open'); }
+  function closePf() { avPending = undefined; pfSheet.classList.remove('open'); if (!anyOpen()) sheetMask.classList.remove('open'); }
   function openScene() { sceneSheet.classList.add('open'); sheetMask.classList.add('open'); }
   function closeScene() { sceneSheet.classList.remove('open'); if (!anyOpen()) sheetMask.classList.remove('open'); }
   document.getElementById('pfSheetClose').addEventListener('click', closePf);
@@ -3521,25 +3525,34 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     document.querySelectorAll('#avGrid .av-cell').forEach(b => b.classList.toggle('on', avDraft === b.dataset.avPick));
   }
   function openAvatar() {
-    avDraft = (AV_SEL[ME_ID] && AV_SEL[ME_ID].id) || null;
+    avDraft = avEffectiveId();
+    const nk = document.getElementById('pfNick'); avPendingNick = nk ? nk.value : null;
     openPf('更换头像', avPickHTML());
     const x = document.getElementById('pfSheetClose'); x.textContent = '✕'; x.setAttribute('aria-label', '关闭');
   }
   function avPickOfficial(id) { avDraft = id; avRefreshPick(); }
   function avConfirm() {
+    avPending = avDraft;               // 只记为待保存；点击「保存资料」后才写入 localStorage
+    openEditProfile();
+    showToast('已选择头像，点击「保存资料」后生效');
+  }
+  // 保存资料时一并提交待保存的头像
+  function avCommitPending() {
+    if (avPending === undefined) return true;
     const prev = AV_SEL[ME_ID];
-    if (avDraft) AV_SEL[ME_ID] = { id: avDraft }; else delete AV_SEL[ME_ID];
-    if (!avPersist()) {
-      if (prev) AV_SEL[ME_ID] = prev; else delete AV_SEL[ME_ID];
-      showToast('保存失败：本机存储空间不足'); return;
-    }
-    avRenderAll(); openEditProfile(); showToast('头像已更新');
+    if (avPending) AV_SEL[ME_ID] = { id: avPending }; else delete AV_SEL[ME_ID];
+    if (!avPersist()) { if (prev) AV_SEL[ME_ID] = prev; else delete AV_SEL[ME_ID]; return false; }
+    avPending = undefined;
+    return true;
   }
 
   function editProfileHTML() {
-    return `<div class="pf-edit-av">${pfAvatarHTML()}</div>
-      <div class="field"><label>昵称</label><input class="inp" id="pfNick" maxlength="12" value="${PROFILE.nick}"></div>
-      <div class="frow"><div>头像<small>官方像素头像库，或从相册 / 电脑上传</small></div><button class="mini" data-act="avatarPick">更换</button></div>
+    const eff = avEffectiveId(), it = eff ? avRegOf(eff) : null;
+    const nick = avPendingNick !== null ? avPendingNick : PROFILE.nick;
+    avPendingNick = null;
+    return `<div class="pf-edit-av">${avatarHTML(PROFILE.nick.charAt(0), 'pf-av', it ? it.image : null)}</div>
+      <div class="field"><label>昵称</label><input class="inp" id="pfNick" maxlength="12" value="${nick}"></div>
+      <div class="frow"><div>头像<small>选择你喜欢的角色头像</small></div><button class="mini" data-act="avatarPick">更换</button></div>
       <button class="btn-primary btn-save" data-act="saveProfile">保存资料</button>`;
   }
   function openEditProfile() { openPf('编辑个人资料', editProfileHTML()); }
@@ -3551,8 +3564,9 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   }
   function accountHTML() {
     const row = (act, t, s) => `<button class="pf-row" data-act="${act}"><span class="pf-row-ico">${pfIco('check', '')}</span><span class="pf-row-txt"><span class="pf-row-t">${t}</span><span class="pf-row-s">${s}</span></span><span class="pf-row-a">›</span></button>`;
-    return `<div class="pf-list">${row('editProfile', '修改昵称', '当前：' + PROFILE.nick)}${row('avatarPick', '修改头像', '像素头像库 / 自定义上传')}${row('pwdSoon', '修改密码', '正式版开放')}</div>` +
-      '<div class="row-note" style="margin-top:8px;">暂不提供手机号或邮箱绑定。角色与权限由后端账号决定。</div>';
+    return `<div class="pf-list">${row('editProfile', '修改昵称', '当前：' + PROFILE.nick)}${row('avatarPick', '修改头像', '选择你喜欢的角色头像')}${row('pwdSoon', '修改密码', '正式版开放')}</div>` +
+      '<div class="row-note" style="margin-top:8px;">暂不提供手机号或邮箱绑定。角色与权限由后端账号决定。</div>' +
+      `<div class="row-note" style="margin-top:6px;opacity:.6;">版本 ${BUILD_LABEL}</div>`;
   }
 
   function pfAct(a) {
@@ -3570,7 +3584,8 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     else if (a === 'saveProfile') {
       const nick = document.getElementById('pfNick').value.trim();
       if (!nick) { showToast('昵称不能为空'); return; }
-      PROFILE.nick = nick; pfSave(); renderProfile(); renderGreeting(); closePf();
+      if (!avCommitPending()) { showToast('保存失败：本机存储空间不足'); return; }
+      PROFILE.nick = nick; pfSave(); avRenderAll(); renderGreeting(); closePf();
       showToast('个人资料已保存');
     }
     else if (a === 'logout') showToast('已退出登录（原型模拟，未清除本地数据）');

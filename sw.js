@@ -5,7 +5,7 @@
 //   - 新版本安装后进入等待状态，由页面提示用户点击“立即更新”后才生效（不打断正在使用的页面）。
 //   - 每次发布新版本时，修改下面的 CACHE 版本号；旧版本缓存会在激活时清理。
 // 注意：仅为原型服务，不包含任何接口或真实数据。
-const CACHE = 'meka-proto-v12';
+const CACHE = 'meka-proto-v13';
 const PRECACHE = [
   './',
   './index.html',
@@ -53,8 +53,8 @@ const PRECACHE = [
 ];
 
 self.addEventListener('install', (e) => {
-  // 不自动 skipWaiting：等页面上的用户确认后再切换到新版本
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)));
+  // 新版本安装后立即接管（原型阶段）：避免手机长期停留在旧版 HTML / 旧素材缓存
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
 });
 
 // 页面收到用户点击“立即更新”后，发送此消息让新版本生效
@@ -83,8 +83,9 @@ self.addEventListener('fetch', (e) => {
 
   if (isPage(req, url)) {
     // 页面：先联网，失败时用缓存
+    // cache: 'no-cache' 强制向服务器校验，绕过浏览器 HTTP 缓存（GitHub Pages 默认缓存约 10 分钟）
     e.respondWith(
-      fetch(req).then((res) => {
+      fetch(req.url, { cache: 'no-cache' }).then((res) => {
         if (res && res.ok) {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put(req, copy));
